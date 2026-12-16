@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title desc">
+  <title id="title">ရွေးချယ် — Ballot Bloom</title>
+  <desc id="desc">Four choices orbit one selected center.</desc>
+  <defs><circle id="choice-dot" r="7" fill="currentColor"/></defs>
+  <g fill="none" stroke="currentColor" stroke-width="4">
+    <circle cx="50" cy="50" r="28" opacity=".28"/>
+    <path d="M50 22v56M22 50h56" opacity=".45"/>
+  </g>
+  <g>
+    <use href="#choice-dot" x="50" y="22" opacity=".42"/>
+    <use href="#choice-dot" x="78" y="50" opacity=".42"/>
+    <use href="#choice-dot" x="50" y="78" opacity=".42"/>
+    <use href="#choice-dot" x="22" y="50" opacity=".42"/>
+    <circle cx="50" cy="50" r="13" fill="currentColor"/>
+    <path d="m43 50 5 5 10-12" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")NEXUS Vote</title>
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")Yway Chay</title>
+    <link rel="icon" type="image/svg+xml" href="~/nexus-mark.svg" />
     
-    <!-- Google Fonts: Inter & Space Grotesk -->
+    <!-- NEXUS type system: display, UI and data -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     
     <!-- Font Awesome 6 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -40,18 +41,18 @@
         <div class="app is-active" id="app">
             <aside class="rail material" id="rail">
                 <div class="brand">
-                    <span class="brand-mark"><i class="fa-solid fa-n"></i></span>
+                    <span class="brand-mark"><i class="fa-regular fa-gem" aria-hidden="true"></i></span>
                     <div class="brand-copy">
-                        <strong>NEXUS</strong>
-                        <small>VOTING ADMIN</small>
+                        <strong>Yway Chay</strong>
+                        <small>COMMAND</small>
                     </div>
                 </div>
 
                 <nav class="nav" aria-label="Main navigation">
-                    <div class="nav-group">Workspace</div>
+                    <div class="nav-group">Core</div>
                     <a class="nav-item @(currentController == "Home" ? "is-active" : null)" asp-controller="Home" asp-action="Index">
                         <i class="fa-solid fa-grid-2 fa-gauge-high"></i>
-                        <span>Command center</span>
+                        <span>Command Center</span>
                     </a>
                     <a class="nav-item @(currentController == "Events" ? "is-active" : null)" asp-controller="Events" asp-action="Index">
                         <i class="fa-regular fa-calendar"></i>
@@ -141,7 +142,7 @@
                 </main>
 
                 <footer>
-                    © @DateTime.Now.Year NEXUS Vote · Secure innovation decision infrastructure
+                    © @DateTime.Now.Year Yway Chay · Secure innovation decision infrastructure
                 </footer>
             </div>
         </div>

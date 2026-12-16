@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title desc">
+  <title id="title">ရွေးချယ် — Selected Grid</title>
+  <desc id="desc">A ballot grid with one choice lifted forward.</desc>
+  <defs><rect id="cell" width="17" height="17" rx="5" fill="currentColor"/></defs>
+  <g opacity=".32">
+    <use href="#cell" x="18" y="18"/><use href="#cell" x="42" y="18"/><use href="#cell" x="66" y="18"/>
+    <use href="#cell" x="18" y="42"/><use href="#cell" x="66" y="42"/>
+    <use href="#cell" x="18" y="66"/><use href="#cell" x="42" y="66"/><use href="#cell" x="66" y="66"/>
+  </g>
+  <rect x="38" y="38" width="25" height="25" rx="7" fill="currentColor"/>
+  <path d="m44 50 5 5 9-11" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

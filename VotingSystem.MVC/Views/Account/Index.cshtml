@@ -6,10 +6,10 @@
 <section class="login-screen" id="loginScreen">
     <div class="login-world">
         <div class="brand">
-            <span class="brand-mark"><i class="fa-solid fa-n"></i></span>
+            <span class="brand-mark"><i class="fa-regular fa-gem" aria-hidden="true"></i></span>
             <div class="brand-copy">
-                <strong>NEXUS VOTE</strong>
-                <small>INNOVATION CONTROL</small>
+                <strong>Yway Chay</strong>
+                <small>BENTO COMMAND</small>
             </div>
         </div>
 
@@ -36,16 +36,17 @@
     <div class="login-panel">
         <div class="login-card">
             <div class="brand mobile-brand mb-4">
-                <span class="brand-mark"><i class="fa-solid fa-n"></i></span>
+                <span class="brand-mark"><i class="fa-regular fa-gem" aria-hidden="true"></i></span>
                 <div class="brand-copy">
-                    <strong>NEXUS VOTE</strong>
+                    <strong>Yway Chay</strong>
                     <small>INNOVATION CONTROL</small>
                 </div>
             </div>
 
+            <span class="login-version">v2.4</span>
             <span class="eyebrow">Secure operator access</span>
-            <h2>Enter the control room.</h2>
-            <p>Use your administrator or operator credentials to continue.</p>
+            <h2>Administrator Sign In</h2>
+            <p>Authenticate to manage events, projects, ballots and results.</p>
 
             <form class="login-form" asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" id="loginForm">
                 @Html.AntiForgeryToken()
