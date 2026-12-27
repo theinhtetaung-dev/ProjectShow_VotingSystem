@@ -1,149 +1,176 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebEnv
+@{
+    var assets = BrandAssets.Resolve(WebEnv);
+    var logoUrl = Url.Content(assets.LogoPath);
+    var bgUrl = Url.Content(assets.BackgroundPath);
+    ViewData["BrandLogoUrl"] = logoUrl;
+    ViewData["BrandBgUrl"] = bgUrl;
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isSuperAdmin = User.IsInRole("SuperAdmin");
+    var isAdmin = User.IsInRole("Admin");
+    var username = User.Identity?.Name ?? "User";
+    var initials = username.Length >= 2 ? username.Substring(0, 2).ToUpperInvariant() : username.ToUpperInvariant();
+    var roleName = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Voter";
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")Yway Chay</title>
-    <link rel="icon" type="image/svg+xml" href="~/nexus-mark.svg" />
-    
-    <!-- NEXUS type system: display, UI and data -->
+    <title>@(ViewData["Title"] != null ? ViewData["Title"] + " — " : "")Rway Hkyaal</title>
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico" asp-append-version="true" />
+    <link id="appFavicon" rel="icon" type="image/png" sizes="32x32" href="~/images/miit-favicon-32.png" asp-append-version="true" />
+    <link rel="icon" type="image/png" sizes="16x16" href="~/images/miit-favicon-16.png" asp-append-version="true" />
+    <link rel="apple-touch-icon" sizes="180x180" href="~/images/miit-apple-touch-icon.png" asp-append-version="true" />
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    
-    <!-- Bootstrap 5 for Grid & Utilities -->
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    
-    <!-- NEXUS UI Theme -->
+
+    <!-- Rway Hkyaal UI System -->
     <link rel="stylesheet" href="~/css/nexus.css" asp-append-version="true" />
 </head>
-<body>
-    <div class="ambient"></div>
-    @{
-        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-        var isAuthenticated = User.Identity?.IsAuthenticated == true;
-        var isSuperAdmin = User.IsInRole("SuperAdmin");
-        var isAdmin = User.IsInRole("Admin");
-        var username = User.Identity?.Name ?? "Operator";
-        var initials = username.Length >= 2 ? username.Substring(0, 2).ToUpperInvariant() : username.ToUpperInvariant();
-        var roleName = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "User";
-    }
+<body class="antialiased">
+    <img id="campusBg" class="campus-bg" src="@bgUrl" asp-append-version="true" data-default-src="@bgUrl" alt="Campus background" />
+    <div id="campusVeil" class="campus-veil dim-strong"></div>
 
     @if (!isAuthenticated)
     {
-        @RenderBody()
+        <div class="login-stage-wrap">
+            @RenderBody()
+        </div>
     }
     else
     {
-        <div class="app is-active" id="app">
-            <aside class="rail material" id="rail">
-                <div class="brand">
-                    <span class="brand-mark"><i class="fa-regular fa-gem" aria-hidden="true"></i></span>
-                    <div class="brand-copy">
-                        <strong>Yway Chay</strong>
-                        <small>COMMAND</small>
+        <div class="app-shell" id="app">
+            <div id="mobileOverlay" class="mobile-overlay" aria-hidden="true"></div>
+
+            <!-- Left Sidebar -->
+            <aside class="glass-shell rail" id="rail">
+                <div class="rail-top">
+                    <div class="brand">
+                        <div class="rk-logo-frame rk-logo-sm">
+                            <img class="rk-logo-img" src="@logoUrl" data-default-src="@logoUrl" alt="Rway Hkyaal Logo" />
+                        </div>
+                        <div class="brand-copy">
+                            <strong>Rway Hkyaal</strong>
+                        </div>
                     </div>
+
+                    <nav class="nav" aria-label="Main navigation">
+                        <div class="nav-group">Core</div>
+                        <a class="nav-item @(currentController == "Home" && currentAction == "Index" ? "is-active" : null)" asp-controller="Home" asp-action="Index">
+                            <i data-lucide="layout-grid"></i>
+                            <span>Dashboard</span>
+                        </a>
+                        <a class="nav-item @(currentController == "Events" ? "is-active" : null)" asp-controller="Events" asp-action="Index">
+                            <i data-lucide="calendar"></i>
+                            <span>Events</span>
+                        </a>
+                        <a class="nav-item @(currentController == "Projects" ? "is-active" : null)" asp-controller="Projects" asp-action="Index">
+                            <i data-lucide="folder"></i>
+                            <span>Projects</span>
+                        </a>
+                        <a class="nav-item @(currentController == "ProjectTypes" ? "is-active" : null)" asp-controller="ProjectTypes" asp-action="Index">
+                            <i data-lucide="layers"></i>
+                            <span>Project Types</span>
+                        </a>
+
+                        @if (isSuperAdmin || isAdmin)
+                        {
+                            <div class="nav-group">Management</div>
+                            <a class="nav-item @(currentController == "Users" ? "is-active" : null)" asp-controller="Users" asp-action="Index">
+                                <i data-lucide="users"></i>
+                                <span>Users</span>
+                            </a>
+                            <a class="nav-item @(currentController == "EmailAccounts" ? "is-active" : null)" asp-controller="EmailAccounts" asp-action="Index">
+                                <i data-lucide="mail"></i>
+                                <span>Email Accounts</span>
+                            </a>
+                            @if (isSuperAdmin)
+                            {
+                                <a class="nav-item @(currentController == "Roles" ? "is-active" : null)" asp-controller="Roles" asp-action="Index">
+                                    <i data-lucide="shield"></i>
+                                    <span>Roles</span>
+                                </a>
+                                <a class="nav-item @(currentController == "Permissions" ? "is-active" : null)" asp-controller="Permissions" asp-action="Index">
+                                    <i data-lucide="key"></i>
+                                    <span>Permissions</span>
+                                </a>
+                                <a class="nav-item @(currentController == "RolePermissions" ? "is-active" : null)" asp-controller="RolePermissions" asp-action="Index">
+                                    <i data-lucide="shield-check"></i>
+                                    <span>Role Permissions</span>
+                                </a>
+                            }
+                        }
+
+                        <div class="nav-group">Ballot</div>
+                        <a class="nav-item @(currentController == "Votings" ? "is-active" : null)" asp-controller="Votings" asp-action="Index">
+                            <i data-lucide="check-square"></i>
+                            <span>Voting</span>
+                        </a>
+                        <a class="nav-item @(currentController == "Results" ? "is-active" : null)" asp-controller="Results" asp-action="Index">
+                            <i data-lucide="trophy"></i>
+                            <span>Results</span>
+                        </a>
+                    </nav>
                 </div>
 
-                <nav class="nav" aria-label="Main navigation">
-                    <div class="nav-group">Core</div>
-                    <a class="nav-item @(currentController == "Home" ? "is-active" : null)" asp-controller="Home" asp-action="Index">
-                        <i class="fa-solid fa-grid-2 fa-gauge-high"></i>
-                        <span>Command Center</span>
-                    </a>
-                    <a class="nav-item @(currentController == "Events" ? "is-active" : null)" asp-controller="Events" asp-action="Index">
-                        <i class="fa-regular fa-calendar"></i>
-                        <span>Events</span>
-                    </a>
-                    <a class="nav-item @(currentController == "Projects" ? "is-active" : null)" asp-controller="Projects" asp-action="Index">
-                        <i class="fa-regular fa-folder-open"></i>
-                        <span>Projects</span>
-                    </a>
-                    <a class="nav-item @(currentController == "ProjectTypes" ? "is-active" : null)" asp-controller="ProjectTypes" asp-action="Index">
-                        <i class="fa-solid fa-shapes"></i>
-                        <span>Project types</span>
-                    </a>
-
-                    @if (isSuperAdmin || isAdmin)
-                    {
-                        <div class="nav-group">Access control</div>
-                        <a class="nav-item @(currentController == "Users" ? "is-active" : null)" asp-controller="Users" asp-action="Index">
-                            <i class="fa-regular fa-user"></i>
-                            <span>Users</span>
-                        </a>
-                        <a class="nav-item @(currentController == "EmailAccounts" ? "is-active" : null)" asp-controller="EmailAccounts" asp-action="Index">
-                            <i class="fa-regular fa-envelope"></i>
-                            <span>Email accounts</span>
-                        </a>
-                        @if (isSuperAdmin)
-                        {
-                            <a class="nav-item @(currentController == "Roles" ? "is-active" : null)" asp-controller="Roles" asp-action="Index">
-                                <i class="fa-solid fa-user-shield"></i>
-                                <span>Roles</span>
-                            </a>
-                            <a class="nav-item @(currentController == "Permissions" ? "is-active" : null)" asp-controller="Permissions" asp-action="Index">
-                                <i class="fa-solid fa-key"></i>
-                                <span>Permissions</span>
-                            </a>
-                            <a class="nav-item @(currentController == "RolePermissions" ? "is-active" : null)" asp-controller="RolePermissions" asp-action="Index">
-                                <i class="fa-solid fa-shield-halved"></i>
-                                <span>Role Permissions</span>
-                            </a>
-                        }
-                    }
-
-                    <div class="nav-group">Ballot</div>
-                    <a class="nav-item @(currentController == "Votings" ? "is-active" : null)" asp-controller="Votings" asp-action="Index">
-                        <i class="fa-solid fa-check-to-slot"></i>
-                        <span>Voting</span>
-                    </a>
-                    <a class="nav-item @(currentController == "Results" ? "is-active" : null)" asp-controller="Results" asp-action="Index">
-                        <i class="fa-solid fa-chart-column"></i>
-                        <span>Results</span>
-                    </a>
-                </nav>
-
-                <div class="rail-user">
-                    <span class="avatar">@initials</span>
-                    <div>
-                        <strong>@username</strong>
-                        <span>@roleName</span>
+                <div class="rail-footer">
+                    <div class="clay-card rail-user-card">
+                        <div class="rail-user-row">
+                            <span class="avatar">@initials</span>
+                            <div class="rail-user-meta">
+                                <strong title="@username">@username</strong>
+                                <span class="role-chip">@roleName</span>
+                            </div>
+                        </div>
                     </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="clay-btn clay-btn-white w-100 py-2 text-danger-soft">
+                            <i data-lucide="log-out"></i>
+                            <span>Sign Out</span>
+                        </button>
+                    </form>
                 </div>
             </aside>
 
+            <!-- Right Main Column -->
             <div class="shell" id="shell">
-                <header class="topbar">
+                <header class="glass-shell topbar">
                     <div class="top-left">
-                        <button class="btn btn-icon btn-ghost" id="railToggle" type="button" aria-label="Toggle sidebar">
-                            <i class="fa-solid fa-bars-staggered"></i>
+                        <button class="clay-btn clay-btn-white btn-icon" id="railToggle" type="button" aria-label="Toggle sidebar">
+                            <i data-lucide="menu"></i>
                         </button>
-                        <span class="crumb">Nexus / <b id="crumb">@(ViewData["Title"] ?? "Command center")</b></span>
+                        <div class="top-heading">
+                            <h2 class="top-title" id="crumb">@pageTitle</h2>
+                        </div>
                     </div>
+
                     <div class="top-actions">
-                        <button class="btn btn-icon btn-ghost notification" type="button" aria-label="Notifications">
-                            <i class="fa-regular fa-bell"></i>
-                        </button>
-                        <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0">
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="btn btn-ghost user-label">
-                                <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                                <span>Sign out</span>
-                            </button>
-                        </form>
+                        <span class="role-status-pill d-none d-sm-inline-flex">@roleName</span>
+
+                        <a asp-controller="Home" asp-action="Privacy" class="clay-btn clay-btn-white btn-icon" title="Security &amp; Privacy" aria-label="Security &amp; Privacy">
+                            <i data-lucide="shield-check" class="text-cobalt"></i>
+                        </a>
                     </div>
                 </header>
 
-                <main role="main">
+                <main class="glass-shell content-stage nice-scroll" role="main">
                     @RenderBody()
+                    <footer class="stage-footer">
+                        &copy; @DateTime.Now.Year Rway Hkyaal
+                    </footer>
                 </main>
-
-                <footer>
-                    © @DateTime.Now.Year Yway Chay · Secure innovation decision infrastructure
-                </footer>
             </div>
         </div>
     }
@@ -154,8 +181,10 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
     <script src="~/js/notification-service.js" asp-append-version="true"></script>
     <script src="~/js/nexus.js" asp-append-version="true"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

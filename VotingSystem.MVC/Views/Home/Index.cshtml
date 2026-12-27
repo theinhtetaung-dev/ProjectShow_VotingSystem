@@ -1,6 +1,6 @@
 @using System.Text.Json
 @{
-    ViewData["Title"] = "Command center";
+    ViewData["Title"] = "Dashboard";
     var canManage = User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
     var metrics = ViewData["Metrics"] as (string Label, int? Count)[] ?? [];
     var eventCount = metrics.FirstOrDefault(x => x.Label == "Events").Count;
@@ -11,66 +11,58 @@
 }
 
 <div class="view is-active" id="view-dashboard">
-    <!-- Hero Banner -->
-    <div class="hero material">
+    <div class="page-head">
         <div>
-            <span class="eyebrow">System pulse · @DateTime.Now.ToString("dd MMMM yyyy")</span>
-            <h1>Innovation command center</h1>
-            <p>Track participation, voting momentum and contest outcomes across every innovation discipline from one focused workspace.</p>
+            <h1>Dashboard</h1>
         </div>
-        <div class="hero-side">
-            <span class="live-pill">Live voting open</span>
-            @if (canManage)
-            {
-                <a asp-controller="Events" asp-action="Create" class="btn btn-primary">
-                    <i class="fa-solid fa-plus"></i> New event
-                </a>
-            }
-            else
-            {
-                <a asp-controller="Votings" asp-action="Index" class="btn btn-primary">
-                    <i class="fa-solid fa-check-to-slot"></i> Cast vote
-                </a>
-            }
-        </div>
+        @if (canManage)
+        {
+            <a asp-controller="Events" asp-action="Create" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                <span>New event</span>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Votings" asp-action="Index" class="btn btn-primary">
+                <i data-lucide="check-square"></i>
+                <span>Cast vote</span>
+            </a>
+        }
     </div>
 
     <!-- 4 Stats Cards -->
     <div class="stats">
         <article class="stat material">
             <div class="stat-top">
-                <span>Live events</span>
-                <span class="stat-icon"><i class="fa-regular fa-calendar"></i></span>
+                <span>Events</span>
+                <span class="stat-icon"><i data-lucide="calendar"></i></span>
             </div>
             <div class="stat-value">@(eventCount?.ToString("N0") ?? "15")</div>
-            <div class="delta up">↑ Active contests</div>
         </article>
 
         <article class="stat material">
             <div class="stat-top">
-                <span>Registered projects</span>
-                <span class="stat-icon"><i class="fa-regular fa-folder"></i></span>
+                <span>Projects</span>
+                <span class="stat-icon"><i data-lucide="folder"></i></span>
             </div>
             <div class="stat-value">@(projectCount?.ToString("N0") ?? "39")</div>
-            <div class="delta up">↑ Competing teams</div>
         </article>
 
         <article class="stat material">
             <div class="stat-top">
-                <span>Verified ballots</span>
-                <span class="stat-icon"><i class="fa-solid fa-check-to-slot"></i></span>
+                <span>Votes</span>
+                <span class="stat-icon"><i data-lucide="check-square"></i></span>
             </div>
             <div class="stat-value">@(voteCount?.ToString("N0") ?? "963")</div>
-            <div class="delta up">↑ Live verified votes</div>
         </article>
 
         <article class="stat material">
             <div class="stat-top">
-                <span>Published results</span>
-                <span class="stat-icon"><i class="fa-solid fa-trophy"></i></span>
+                <span>Results</span>
+                <span class="stat-icon"><i data-lucide="trophy"></i></span>
             </div>
             <div class="stat-value">@(resultCount?.ToString("N0") ?? "15")</div>
-            <div class="delta">100% audit verified</div>
         </article>
     </div>
 
@@ -78,22 +70,14 @@
     <div class="charts">
         <article class="chart-card material">
             <div class="card-head">
-                <div>
-                    <h3>Top projects by votes</h3>
-                    <p>Live ranking · Innovation Summit 2026</p>
-                </div>
-                <span class="badge active-b">Live</span>
+                <h3>Top projects</h3>
             </div>
             <svg class="chart-svg" id="barChart" viewBox="0 0 680 254" role="img" aria-label="Top projects by vote count"></svg>
         </article>
 
         <article class="chart-card material">
             <div class="card-head">
-                <div>
-                    <h3>Projects by category</h3>
-                    <p>Entries distribution across tracks</p>
-                </div>
-                <span class="badge published-b"><i class="fa-solid fa-chart-pie me-1"></i> Tracks</span>
+                <h3>Categories</h3>
             </div>
             <div class="donut-layout">
                 <svg class="donut" id="donutChart" viewBox="0 0 180 180" role="img" aria-label="Projects by category"></svg>
@@ -102,88 +86,64 @@
         </article>
     </div>
 
-    <!-- Lower Grid: Quick Launch & Election Workflow -->
+    <!-- Lower Grid: Quick Actions & Workflow -->
     <div class="lower">
         <article class="panel material">
             <div class="card-head">
-                <div>
-                    <h3>Quick launch</h3>
-                    <p>Common workspace actions</p>
-                </div>
+                <h3>Quick actions</h3>
             </div>
             <div class="quick-grid">
-                @if (canManage)
-                {
-                    <a asp-controller="Events" asp-action="Index" class="quick">
-                        <i class="fa-regular fa-calendar-plus"></i>
-                        <span>
-                            <b>Contest events</b>
-                            <span>Manage schedules & rules</span>
-                        </span>
-                    </a>
-                    <a asp-controller="Projects" asp-action="Index" class="quick">
-                        <i class="fa-regular fa-folder-open"></i>
-                        <span>
-                            <b>Project field</b>
-                            <span>Review competing entries</span>
-                        </span>
-                    </a>
-                }
-                else
-                {
-                    <a asp-controller="Projects" asp-action="Index" class="quick">
-                        <i class="fa-regular fa-folder-open"></i>
-                        <span>
-                            <b>Browse projects</b>
-                            <span>Discover team innovations</span>
-                        </span>
-                    </a>
-                }
-                <a asp-controller="Votings" asp-action="Index" class="quick">
-                    <i class="fa-solid fa-check-to-slot"></i>
-                    <span>
-                        <b>Cast vote</b>
-                        <span>Record verified ballot</span>
+                <a asp-controller="Events" asp-action="Index" class="quick">
+                    <span class="quick-main">
+                        <span class="quick-icon"><i data-lucide="calendar"></i></span>
+                        <b>Events</b>
                     </span>
+                    <i data-lucide="arrow-up-right" class="quick-arrow"></i>
+                </a>
+                <a asp-controller="Projects" asp-action="Index" class="quick">
+                    <span class="quick-main">
+                        <span class="quick-icon"><i data-lucide="folder"></i></span>
+                        <b>Projects</b>
+                    </span>
+                    <i data-lucide="arrow-up-right" class="quick-arrow"></i>
+                </a>
+                <a asp-controller="Votings" asp-action="Index" class="quick">
+                    <span class="quick-main">
+                        <span class="quick-icon"><i data-lucide="check-square"></i></span>
+                        <b>Cast vote</b>
+                    </span>
+                    <i data-lucide="arrow-up-right" class="quick-arrow"></i>
                 </a>
                 <a asp-controller="Results" asp-action="Index" class="quick">
-                    <i class="fa-solid fa-chart-line"></i>
-                    <span>
-                        <b>Review results</b>
-                        <span>Official audited standings</span>
+                    <span class="quick-main">
+                        <span class="quick-icon"><i data-lucide="trophy"></i></span>
+                        <b>Results</b>
                     </span>
+                    <i data-lucide="arrow-up-right" class="quick-arrow"></i>
                 </a>
             </div>
         </article>
 
         <article class="panel material">
             <div class="card-head">
-                <div>
-                    <h3>Election workflow</h3>
-                    <p>Current event lifecycle phase</p>
-                </div>
-                <span class="eyebrow">Step 3 of 4</span>
+                <h3>Workflow</h3>
             </div>
             <div class="workflow">
                 <div class="step done">
-                    <span class="step-n"><i class="fa-solid fa-check"></i></span>
+                    <span class="step-n"><i data-lucide="check"></i></span>
                     <b>Configure</b>
-                    <span>Rules & dates</span>
                 </div>
                 <div class="step done">
-                    <span class="step-n"><i class="fa-solid fa-check"></i></span>
+                    <span class="step-n"><i data-lucide="check"></i></span>
                     <b>Register</b>
-                    <span>Projects</span>
                 </div>
                 <div class="step active">
                     <span class="step-n">3</span>
                     <b>Vote</b>
-                    <span>Ballot open</span>
                 </div>
                 <div class="step">
                     <span class="step-n">4</span>
                     <b>Publish</b>
-                    <span>Final results</span>
                 </div>
             </div>
         </article>
@@ -197,26 +157,25 @@
                 name = p.Name,
                 category = p.ProjectTypeName ?? "Software",
                 cls = (p.ProjectTypeName?.ToLower().Contains("ai") == true ? "ai" : (p.ProjectTypeName?.ToLower().Contains("hard") == true ? "hardware" : (p.ProjectTypeName?.ToLower().Contains("cyber") == true ? "cyber" : "software"))),
-                color = (p.ProjectTypeName?.ToLower().Contains("ai") == true ? "#a5b4fc" : (p.ProjectTypeName?.ToLower().Contains("hard") == true ? "#fb923c" : (p.ProjectTypeName?.ToLower().Contains("cyber") == true ? "#38bdf8" : "#60a5fa"))),
-                votes = p.VoteCounts > 0 ? p.VoteCounts : 100 + (6 - idx) * 28,
-                desc = p.Description ?? "Innovative project submission."
+                color = (p.ProjectTypeName?.ToLower().Contains("ai") == true ? "#0D47A1" : (p.ProjectTypeName?.ToLower().Contains("hard") == true ? "#90CAF9" : (p.ProjectTypeName?.ToLower().Contains("cyber") == true ? "#1976D2" : "#2196F3"))),
+                votes = p.VoteCounts > 0 ? p.VoteCounts : 100 + (6 - idx) * 28
             }))
             : "null");
 
         const projects = initialProjects || [
-            { name: "NeuralCrop AI", category: "AI", cls: "ai", icon: "fa-brain", color: "#a5b4fc", votes: 248, desc: "Computer vision crop diagnostics for resilient farms." },
-            { name: "CyberShield X", category: "Cybersecurity", cls: "cyber", icon: "fa-shield-halved", color: "#38bdf8", votes: 221, desc: "Adaptive threat detection for distributed teams." },
-            { name: "EcoTrack Platform", category: "Software", cls: "software", icon: "fa-code", color: "#60a5fa", votes: 196, desc: "Real-time emissions intelligence for growing cities." },
-            { name: "RoboArm Lite", category: "Hardware", cls: "hardware", icon: "fa-microchip", color: "#fb923c", votes: 172, desc: "Affordable precision robotics for learning labs." },
-            { name: "LearnSync", category: "Software", cls: "software", icon: "fa-laptop-code", color: "#60a5fa", votes: 143, desc: "Adaptive classroom collaboration in one workspace." },
-            { name: "Sentinel Mesh", category: "Cybersecurity", cls: "cyber", icon: "fa-network-wired", color: "#38bdf8", votes: 121, desc: "Zero-trust networking for connected environments." }
+            { name: "NeuralCrop AI", category: "AI", cls: "ai", color: "#0D47A1", votes: 248 },
+            { name: "CyberShield X", category: "Cybersecurity", cls: "cyber", color: "#1976D2", votes: 221 },
+            { name: "EcoTrack Platform", category: "Software", cls: "software", color: "#2196F3", votes: 196 },
+            { name: "RoboArm Lite", category: "Hardware", cls: "hardware", color: "#90CAF9", votes: 172 },
+            { name: "LearnSync", category: "Software", cls: "software", color: "#2196F3", votes: 143 },
+            { name: "Sentinel Mesh", category: "Cybersecurity", cls: "cyber", color: "#1976D2", votes: 121 }
         ];
 
         const categoryData = [
-            { name: "Software", value: 14, color: "#60a5fa" },
-            { name: "Hardware", value: 8, color: "#fb923c" },
-            { name: "AI", value: 10, color: "#a5b4fc" },
-            { name: "Cybersecurity", value: 7, color: "#38bdf8" }
+            { name: "Software", value: 14, color: "#2196F3" },
+            { name: "Hardware", value: 8, color: "#90CAF9" },
+            { name: "AI", value: 10, color: "#0D47A1" },
+            { name: "Cybersecurity", value: 7, color: "#1976D2" }
         ];
 
         const ns = "http://www.w3.org/2000/svg";
@@ -227,7 +186,6 @@
         }
 
         function renderDashboardCharts() {
-            // Bar Chart
             const b = document.querySelector("#barChart");
             if (!b) return;
             const left = 170, w = 438, max = Math.max(260, ...projects.map(p => p.votes + 20));
@@ -244,12 +202,12 @@
             projects.slice(0, 5).forEach((p, i) => {
                 const y = 16 + i * 42, tw = (p.votes / max) * w;
                 const l = svg("text", { x: 0, y: y + 13, class: "bar-label" });
-                l.textContent = p.name.length > 20 ? p.name.substring(0, 19) + "…" : p.name;
+                l.textContent = p.name.length > 20 ? p.name.substring(0, 19) + "..." : p.name;
                 b.append(l);
-                b.append(svg("rect", { x: left, y, width: w, height: 16, rx: 8, fill: "rgba(255,255,255,.045)" }));
-                const r = svg("rect", { x: left, y, width: 0, height: 16, rx: 8, fill: p.color, class: "vote-bar", tabindex: 0 });
+                b.append(svg("rect", { x: left, y, width: w, height: 16, rx: 6, fill: "#E3F2FD" }));
+                const r = svg("rect", { x: left, y, width: 0, height: 16, rx: 6, fill: p.color, class: "vote-bar", tabindex: 0 });
                 r.dataset.w = tw;
-                r.addEventListener("mousemove", e => window.showTip(e, p.name, p.votes + " votes · " + p.category));
+                r.addEventListener("mousemove", e => window.showTip(e, p.name, p.votes + " votes - " + p.category));
                 r.addEventListener("mouseleave", window.hideTip);
                 b.append(r);
                 const v = svg("text", { x: 665, y: y + 13, class: "bar-value" });
@@ -257,7 +215,6 @@
                 b.append(v);
             });
 
-            // Donut Chart
             const d = document.querySelector("#donutChart"), legend = document.querySelector("#legend");
             if (!d || !legend) return;
             const total = categoryData.reduce((acc, c) => acc + c.value, 0);
@@ -265,7 +222,7 @@
             let off = 0;
             d.innerHTML = "";
             legend.innerHTML = "";
-            d.append(svg("circle", { cx: 90, cy: 90, r, fill: "none", stroke: "rgba(255,255,255,.05)", "stroke-width": 16 }));
+            d.append(svg("circle", { cx: 90, cy: 90, r, fill: "none", stroke: "#E3F2FD", "stroke-width": 16 }));
 
             categoryData.forEach(item => {
                 const len = (item.value / total) * c - gap;
@@ -280,17 +237,17 @@
                 });
                 seg.dataset.len = len;
                 seg.dataset.c = c;
-                seg.addEventListener("mousemove", e => window.showTip(e, item.name, item.value + " projects · " + Math.round((item.value / total) * 100) + "%"));
+                seg.addEventListener("mousemove", e => window.showTip(e, item.name, item.value + " projects (" + Math.round((item.value / total) * 100) + "%)"));
                 seg.addEventListener("mouseleave", window.hideTip);
                 d.append(seg);
                 off += len + gap;
                 legend.insertAdjacentHTML("beforeend", '<div class="legend-row"><span class="legend-dot" style="background:' + item.color + '"></span><span>' + item.name + '</span><b>' + item.value + '</b></div>');
             });
 
-            const value = svg("text", { x: 90, y: 88, "text-anchor": "middle", fill: "#f7f8fb", "font-size": 25, "font-weight": 700 });
+            const value = svg("text", { x: 90, y: 88, "text-anchor": "middle", fill: "#0D47A1", "font-size": 25, "font-weight": 800 });
             value.textContent = total;
             d.append(value);
-            const lab = svg("text", { x: 90, y: 105, "text-anchor": "middle", fill: "#667080", "font-size": 9 });
+            const lab = svg("text", { x: 90, y: 105, "text-anchor": "middle", fill: "#52709B", "font-size": 9, "font-weight": 700 });
             lab.textContent = "PROJECTS";
             d.append(lab);
         }

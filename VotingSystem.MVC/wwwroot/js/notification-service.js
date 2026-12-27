@@ -12,7 +12,7 @@ window.NotificationService = (() => {
             icon: options.icon || "info",
             title: options.title || titles[options.icon] || titles.info,
             text: options.message || "",
-            confirmButtonColor: "#0d6efd",
+            confirmButtonColor: "#2196F3",
             ...options
         };
         delete notification.message;
@@ -35,7 +35,7 @@ window.NotificationService = (() => {
         showCancelButton: true,
         confirmButtonText: options.confirmButtonText || "Yes, continue",
         cancelButtonText: options.cancelButtonText || "Cancel",
-        confirmButtonColor: options.confirmButtonColor || "#dc3545",
+        confirmButtonColor: options.confirmButtonColor || "#C2526B",
         focusCancel: true,
         allowOutsideClick: false,
         dedupe: false
@@ -110,8 +110,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (submitButton) {
                     submitButton.disabled = true;
                     submitButton.setAttribute("aria-busy", "true");
-                    const icon = document.createElement("i");
-                    icon.className = "fa-solid fa-spinner fa-spin";
+                    const icon = document.createElement("span");
+                    icon.className = "btn-spinner";
+                    icon.setAttribute("aria-hidden", "true");
                     submitButton.replaceChildren(icon);
                     if (loadingText) {
                         const label = document.createElement("span");

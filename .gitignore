@@ -367,3 +367,5 @@ FodyWeavers.xsd
 
 # Local credentials must never be committed
 VotingSystem_User_Credentials.txt
+/.agents/skills
+/.specify

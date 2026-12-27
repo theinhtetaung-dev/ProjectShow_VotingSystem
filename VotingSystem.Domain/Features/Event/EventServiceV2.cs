@@ -4,13 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace VotingSystem.Console.MemoryData;
-
-public static class Enums
+namespace VotingSystem.Domain.Features.Event
 {
-    public enum UserRoles
+    internal class EventServiceV2
     {
-        Admin,
-        User    
     }
 }

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Rway Hkyaal Logo">
+  <circle cx="60" cy="60" r="56" fill="#E3F2FD" stroke="#2196F3" stroke-width="5"/>
+  <circle cx="60" cy="60" r="46" fill="#FFFFFF" stroke="#90CAF9" stroke-width="2"/>
+  <path d="M60 22 90 36v24c0 19-13 31-30 38-17-7-30-19-30-38V36Z" fill="#0D47A1"/>
+  <path d="M30 37 60 56 90 37" fill="none" stroke="#E3F2FD" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 56v42" fill="none" stroke="#E3F2FD" stroke-width="2.5" stroke-opacity="0.45"/>
+  <path d="m43 60 11 11 24-26" fill="none" stroke="#90CAF9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

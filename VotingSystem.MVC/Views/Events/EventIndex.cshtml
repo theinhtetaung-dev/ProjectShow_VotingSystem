@@ -6,12 +6,10 @@
 <div class="view is-active">
     <div class="page-head">
         <div>
-            <span class="eyebrow">Workspace / Events</span>
-            <h1>Event registry</h1>
-            <p>Create, schedule and monitor innovation contests.</p>
+            <h1>Events</h1>
         </div>
         <a asp-action="Create" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i>
+            <i data-lucide="plus"></i>
             <span>Create event</span>
         </a>
     </div>
@@ -19,27 +17,26 @@
     @if (Model == null || Model.Items.Count == 0)
     {
         <div class="panel material text-center p-5">
-            <i class="fa-regular fa-calendar-xmark fa-2x mb-3 text-muted"></i>
-            <h3 class="h5 mb-2">No events found</h3>
-            <p class="text-muted small mb-4">Start by creating your first contest event to schedule voting and track projects.</p>
+            <i data-lucide="calendar" class="mb-3 text-muted" style="width:32px;height:32px"></i>
+            <h3 class="h5 mb-3">No events</h3>
             <a asp-action="Create" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Create first event
+                <i data-lucide="plus"></i>
+                <span>Create event</span>
             </a>
         </div>
     }
     else
     {
-        <!-- Toolbar & View Switcher -->
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <div class="d-flex align-items-center gap-2">
-                <span class="text-muted" style="font-size:14.5px">Showing <strong class="text-white">@Model.Items.Count</strong> of <strong class="text-white">@Model.TotalCount</strong> events</span>
-            </div>
+            <span class="text-muted" style="font-size:13.5px"><strong class="text-indigo">@Model.Items.Count</strong> of <strong class="text-indigo">@Model.TotalCount</strong> events</span>
             <div class="segmented">
                 <button type="button" class="active" id="eventsTableBtn" title="Table View">
-                    <i class="fa-solid fa-list"></i> Table
+                    <i data-lucide="list"></i>
+                    <span>Table</span>
                 </button>
                 <button type="button" id="eventsCardsBtn" title="Cards View">
-                    <i class="fa-solid fa-border-all"></i> Cards
+                    <i data-lucide="layout-grid"></i>
+                    <span>Cards</span>
                 </button>
             </div>
         </div>
@@ -55,39 +52,35 @@
                     "published" => "published-b",
                     _ => "ended-b"
                 };
-                var isLive = statusLower == "active";
 
                 <article class="event-card material">
                     <div class="event-card-top">
                         <div class="d-flex align-items-center gap-2">
-                            <span class="badge @badgeCls" style="font-size:12.5px">
-                                @if (isLive)
-                                {
-                                    <i class="fa-solid fa-circle-dot me-1 text-success"></i>
-                                }
-                                @item.Status
-                            </span>
-                            <span class="badge badge-code" title="Contest Code" style="font-size:12.5px">@item.Code</span>
+                            <span class="badge @badgeCls" style="font-size:12px">@item.Status</span>
+                            <span class="badge badge-code" title="Event Code" style="font-size:12px">@item.Code</span>
                         </div>
                         <div class="dropdown">
-                            <button class="btn btn-icon btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More options">
-                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                            <button class="btn btn-icon btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More options" aria-label="More options">
+                                <i data-lucide="more-vertical"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-dark dropdown-menu-end">
+                            <ul class="dropdown-menu dropdown-menu-end">
                                 <li>
-                                    <a class="dropdown-item" asp-action="Details" asp-route-id="@item.Id" style="font-size:14px">
-                                        <i class="fa-solid fa-sliders me-2 text-info"></i> Manage Portal
+                                    <a class="dropdown-item d-flex align-items-center gap-2" asp-action="Details" asp-route-id="@item.Id">
+                                        <i data-lucide="sliders" class="text-cobalt"></i>
+                                        <span>Manage Portal</span>
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item" asp-action="Edit" asp-route-id="@item.Id" style="font-size:14px">
-                                        <i class="fa-regular fa-pen-to-square me-2 text-muted"></i> Edit Event
+                                    <a class="dropdown-item d-flex align-items-center gap-2" asp-action="Edit" asp-route-id="@item.Id">
+                                        <i data-lucide="pencil" class="text-muted"></i>
+                                        <span>Edit</span>
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
-                                    <a class="dropdown-item text-danger" asp-action="Delete" asp-route-id="@item.Id" style="font-size:14px">
-                                        <i class="fa-regular fa-trash-can me-2"></i> Delete Event
+                                    <a class="dropdown-item text-danger d-flex align-items-center gap-2" asp-action="Delete" asp-route-id="@item.Id">
+                                        <i data-lucide="trash-2"></i>
+                                        <span>Delete</span>
                                     </a>
                                 </li>
                             </ul>
@@ -95,29 +88,29 @@
                     </div>
 
                     <h3 class="event-card-title">
-                        <a asp-action="Details" asp-route-id="@item.Id" style="font-size:20px">@item.Name</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" style="font-size:19px">@item.Name</a>
                     </h3>
 
                     <div class="event-card-schedule">
                         <div class="schedule-item">
-                            <i class="fa-regular fa-calendar-days text-info"></i>
+                            <i data-lucide="calendar" class="text-cobalt"></i>
                             <div>
-                                <span class="label" style="font-size:11.5px">Competition Window</span>
-                                <strong style="font-size:14px">@item.EventStartAt.ToString("dd MMM yyyy") — @item.EventEndAt.ToString("dd MMM yyyy")</strong>
+                                <span class="label">Schedule</span>
+                                <strong>@item.EventStartAt.ToString("dd MMM yyyy") - @item.EventEndAt.ToString("dd MMM yyyy")</strong>
                             </div>
                         </div>
                     </div>
 
                     <div class="event-card-footer">
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-portal flex-grow-1" title="Open Management Portal" style="font-size:14.5px;min-height:42px">
-                            <i class="fa-solid fa-sliders me-1"></i>
-                            <span>Manage Portal</span>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-portal flex-grow-1" title="Manage Portal">
+                            <i data-lucide="sliders"></i>
+                            <span>Manage</span>
                         </a>
                         <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-icon btn-ghost" title="Edit event" aria-label="Edit">
-                            <i class="fa-regular fa-pen-to-square"></i>
+                            <i data-lucide="pencil"></i>
                         </a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-icon btn-ghost text-danger" title="Delete event" aria-label="Delete">
-                            <i class="fa-regular fa-trash-can"></i>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-icon btn-outline-danger" title="Delete event" aria-label="Delete">
+                            <i data-lucide="trash-2"></i>
                         </a>
                     </div>
                 </article>
@@ -132,7 +125,7 @@
                         <tr>
                             <th>Event</th>
                             <th>Code</th>
-                            <th>Competition window</th>
+                            <th>Schedule</th>
                             <th>Status</th>
                             <th class="text-end" style="min-width: 190px;">Actions</th>
                         </tr>
@@ -150,31 +143,33 @@
 
                             <tr>
                                 <td>
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-white text-decoration-none" style="font-size:15.5px">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-indigo text-decoration-none" style="font-size:15px">
                                         @item.Name
                                     </a>
                                 </td>
                                 <td>
-                                    <span class="badge badge-code" style="font-size:13px">@item.Code</span>
+                                    <span class="badge badge-code">@item.Code</span>
                                 </td>
                                 <td>
-                                    <i class="fa-regular fa-calendar me-1 text-muted"></i>
-                                    <span style="font-size:14.5px">@item.EventStartAt.ToString("dd MMM yyyy") — @item.EventEndAt.ToString("dd MMM yyyy")</span>
+                                    <span class="d-inline-flex align-items-center gap-2">
+                                        <i data-lucide="calendar" class="text-muted"></i>
+                                        <span>@item.EventStartAt.ToString("dd MMM yyyy") - @item.EventEndAt.ToString("dd MMM yyyy")</span>
+                                    </span>
                                 </td>
                                 <td>
-                                    <span class="badge @badgeCls" style="font-size:13px">@item.Status</span>
+                                    <span class="badge @badgeCls">@item.Status</span>
                                 </td>
                                 <td>
                                     <div class="row-actions justify-content-end align-items-center">
-                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-portal d-inline-flex align-items-center gap-1" title="Manage Event Portal" aria-label="Portal" style="font-size:13px;padding:0 12px">
-                                            <i class="fa-solid fa-sliders"></i>
-                                            <span>Manage Portal</span>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-portal" title="Manage Portal">
+                                            <i data-lucide="sliders"></i>
+                                            <span>Manage</span>
                                         </a>
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit event" aria-label="Edit" style="font-size:15px">
-                                            <i class="fa-regular fa-pen-to-square"></i>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit event" aria-label="Edit">
+                                            <i data-lucide="pencil"></i>
                                         </a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete event" aria-label="Delete" style="font-size:15px">
-                                            <i class="fa-regular fa-trash-can text-danger"></i>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete event" aria-label="Delete" class="text-danger">
+                                            <i data-lucide="trash-2"></i>
                                         </a>
                                     </div>
                                 </td>

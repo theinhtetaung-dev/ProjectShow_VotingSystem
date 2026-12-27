@@ -11,13 +11,11 @@
 <div class="view is-active">
     <div class="page-head">
         <div>
-            <span class="eyebrow">Infrastructure / Email Pool</span>
-            <h1>Email accounts</h1>
-            <p>Configure Gmail sender accounts, priority order, and Round Robin delivery rotation.</p>
+            <h1>Email Accounts</h1>
         </div>
         <a asp-action="Create" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i>
-            <span>Add email account</span>
+            <i data-lucide="plus"></i>
+            <span>Add account</span>
         </a>
     </div>
 
@@ -26,50 +24,49 @@
         <div class="portal-kpi-grid">
             <div class="portal-kpi-card material">
                 <div class="kpi-icon blue">
-                    <i class="fa-regular fa-envelope"></i>
+                    <i data-lucide="mail"></i>
                 </div>
                 <div class="kpi-content">
                     <span class="kpi-val">@Model!.TotalCount</span>
-                    <span class="kpi-lbl">Configured Accounts</span>
+                    <span class="kpi-lbl">Total Accounts</span>
                 </div>
             </div>
 
             <div class="portal-kpi-card material">
                 <div class="kpi-icon green">
-                    <i class="fa-solid fa-rotate"></i>
+                    <i data-lucide="refresh-cw"></i>
                 </div>
                 <div class="kpi-content">
                     <span class="kpi-val">@activeOnPage</span>
-                    <span class="kpi-lbl">Active (This Page)</span>
+                    <span class="kpi-lbl">Active</span>
                 </div>
             </div>
 
             <div class="portal-kpi-card material">
                 <div class="kpi-icon amber">
-                    <i class="fa-solid fa-pause"></i>
+                    <i data-lucide="pause"></i>
                 </div>
                 <div class="kpi-content">
                     <span class="kpi-val">@disabledOnPage</span>
-                    <span class="kpi-lbl">Disabled (This Page)</span>
+                    <span class="kpi-lbl">Disabled</span>
                 </div>
             </div>
 
             <div class="portal-kpi-card material">
                 <div class="kpi-icon purple">
-                    <i class="fa-solid fa-paper-plane"></i>
+                    <i data-lucide="send"></i>
                 </div>
                 <div class="kpi-content">
                     <span class="kpi-val">@sentOnPage.ToString("N0")</span>
-                    <span class="kpi-lbl">Emails Sent (This Page)</span>
+                    <span class="kpi-lbl">Emails Sent</span>
                 </div>
             </div>
         </div>
     }
 
-    <!-- Filter & Segmented View Switcher -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <form asp-action="Index" method="get" class="filters m-0">
-            <select id="status" name="status" class="select" onchange="this.form.submit()" aria-label="Filter by account status">
+            <select id="status" name="status" class="select" onchange="this.form.submit()" aria-label="Filter by status">
                 <option value="">All statuses</option>
                 <option value="active" selected="@(string.Equals(selectedStatus, "active", StringComparison.OrdinalIgnoreCase))">Active only</option>
                 <option value="disabled" selected="@(string.Equals(selectedStatus, "disabled", StringComparison.OrdinalIgnoreCase))">Disabled only</option>
@@ -82,10 +79,12 @@
         {
             <div class="segmented">
                 <button type="button" class="active" id="emailAccountsTableBtn" title="Table View">
-                    <i class="fa-solid fa-list"></i> Table
+                    <i data-lucide="list"></i>
+                    <span>Table</span>
                 </button>
                 <button type="button" id="emailAccountsCardsBtn" title="Cards View">
-                    <i class="fa-solid fa-border-all"></i> Cards
+                    <i data-lucide="layout-grid"></i>
+                    <span>Cards</span>
                 </button>
             </div>
         }
@@ -94,11 +93,11 @@
     @if (items.Count == 0)
     {
         <div class="panel material text-center p-5">
-            <i class="fa-regular fa-envelope-open fa-2x mb-3 text-muted"></i>
-            <h3 class="h5 mb-2">No email accounts configured</h3>
-            <p class="text-muted small mb-4">Add one or more Gmail sender accounts to enable Round Robin email dispatch.</p>
+            <i data-lucide="mail" class="mb-3 text-muted" style="width:32px;height:32px"></i>
+            <h3 class="h5 mb-3">No email accounts</h3>
             <a asp-action="Create" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Add first email account
+                <i data-lucide="plus"></i>
+                <span>Add account</span>
             </a>
         </div>
     }
@@ -110,7 +109,7 @@
             {
                 <article class="user-card material">
                     <div class="user-card-header">
-                        <span class="badge upcoming-b">Order #@item.PriorityOrder</span>
+                        <span class="badge upcoming-b">#@item.PriorityOrder</span>
                         @if (item.IsActive)
                         {
                             <span class="badge active-b">Active</span>
@@ -124,43 +123,45 @@
                     <div class="user-card-body">
                         <strong class="text-truncate" title="@item.EmailAddress">@item.EmailAddress</strong>
                         <div class="text-muted small mb-2">
-                            @(string.IsNullOrWhiteSpace(item.DisplayName) ? "Default sender name" : item.DisplayName)
+                            @(string.IsNullOrWhiteSpace(item.DisplayName) ? "Default sender" : item.DisplayName)
                         </div>
                         <div class="d-flex justify-content-between small text-muted pt-2" style="border-top:1px solid var(--edge)">
-                            <span><i class="fa-solid fa-paper-plane me-1 text-info"></i> @item.TotalEmailsSent sent</span>
-                            <span>@(item.LastUsedAt.HasValue ? item.LastUsedAt.Value.ToLocalTime().ToString("dd MMM yyyy") : "Never used")</span>
+                            <span class="d-inline-flex align-items-center gap-1"><i data-lucide="send" class="text-cobalt"></i> @item.TotalEmailsSent sent</span>
+                            <span>@(item.LastUsedAt.HasValue ? item.LastUsedAt.Value.ToLocalTime().ToString("dd MMM yyyy") : "Never")</span>
                         </div>
                     </div>
 
                     <div class="user-card-footer">
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="View details">
-                            <i class="fa-regular fa-eye"></i> Details
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="Details">
+                            <i data-lucide="eye"></i>
+                            <span>Details</span>
                         </a>
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="Edit account">
-                            <i class="fa-regular fa-pen-to-square"></i> Edit
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="Edit">
+                            <i data-lucide="pencil"></i>
+                            <span>Edit</span>
                         </a>
                         <form asp-action="ToggleStatus" method="post" class="d-inline"
                               data-confirm-title="@(item.IsActive ? "Disable account?" : "Enable account?")"
                               data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip it until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation.")"
                               data-confirm-button-text="@(item.IsActive ? "Yes, disable" : "Yes, enable")"
-                              data-confirm-color="@(item.IsActive ? "#d97706" : "#0284c7")"
+                              data-confirm-color="@(item.IsActive ? "#d97706" : "#2196F3")"
                               data-loading-submit="">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
                             <input type="hidden" name="isActive" value="@(!item.IsActive ? "true" : "false")" />
-                            <button type="submit" class="btn btn-sm btn-ghost" title="@(item.IsActive ? "Disable account" : "Enable account")" data-submit-button>
-                                <i class="fa-solid @(item.IsActive ? "fa-pause text-warning" : "fa-play text-success")"></i>
+                            <button type="submit" class="btn btn-sm btn-ghost btn-icon" title="@(item.IsActive ? "Disable" : "Enable")" aria-label="@(item.IsActive ? "Disable" : "Enable")" data-submit-button>
+                                <i data-lucide="@(item.IsActive ? "pause" : "play")" class="@(item.IsActive ? "text-warning" : "text-success")"></i>
                             </button>
                         </form>
                         <form asp-action="Delete" method="post" class="d-inline"
                               data-confirm-title="Delete email account?"
-                              data-confirm-message="Remove @item.EmailAddress from the email sender pool?@(item.IsActive ? " This account is currently active and will be removed from Round Robin rotation." : "")"
+                              data-confirm-message="Remove @item.EmailAddress from the email sender pool?"
                               data-confirm-button-text="Yes, delete"
                               data-loading-submit="">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@item.Id" />
-                            <button type="submit" class="btn btn-sm btn-ghost text-danger" title="Delete account" data-submit-button>
-                                <i class="fa-regular fa-trash-can"></i>
+                            <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" aria-label="Delete" data-submit-button>
+                                <i data-lucide="trash-2"></i>
                             </button>
                         </form>
                     </div>
@@ -175,9 +176,9 @@
                     <thead>
                         <tr>
                             <th>Order</th>
-                            <th>Sender account</th>
+                            <th>Account</th>
                             <th>Status</th>
-                            <th>Total sent</th>
+                            <th>Sent</th>
                             <th>Last used</th>
                             <th>Credential</th>
                             <th class="text-end" style="min-width:210px">Actions</th>
@@ -187,11 +188,9 @@
                         @foreach (var item in items)
                         {
                             <tr>
+                                <td><span class="badge upcoming-b">#@item.PriorityOrder</span></td>
                                 <td>
-                                    <span class="badge upcoming-b">#@item.PriorityOrder</span>
-                                </td>
-                                <td>
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-white text-decoration-none d-block">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-indigo text-decoration-none d-block">
                                         @item.EmailAddress
                                     </a>
                                     @if (!string.IsNullOrWhiteSpace(item.DisplayName))
@@ -209,54 +208,53 @@
                                         <span class="badge ended-b">Disabled</span>
                                     }
                                 </td>
-                                <td>
-                                    <strong>@item.TotalEmailsSent.ToString("N0")</strong>
-                                </td>
+                                <td><strong>@item.TotalEmailsSent.ToString("N0")</strong></td>
                                 <td>
                                     @if (item.LastUsedAt.HasValue)
                                     {
-                                        <span>@item.LastUsedAt.Value.ToLocalTime().ToString("dd MMM yyyy · hh:mm tt")</span>
+                                        <span>@item.LastUsedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
                                     }
                                     else
                                     {
-                                        <span class="text-muted">Never used</span>
+                                        <span class="text-muted">Never</span>
                                     }
                                 </td>
                                 <td>
-                                    <span class="badge" style="background:rgba(14,165,233,0.12);color:var(--brand2)">
-                                        <i class="fa-solid fa-lock me-1"></i> @(item.HasCredential ? "Protected" : "Missing")
+                                    <span class="badge badge-soft-cobalt">
+                                        <i data-lucide="lock"></i>
+                                        <span>@(item.HasCredential ? "Protected" : "Missing")</span>
                                     </span>
                                 </td>
                                 <td>
                                     <div class="row-actions justify-content-end">
-                                        <a asp-action="Details" asp-route-id="@item.Id" title="View details" aria-label="View details">
-                                            <i class="fa-regular fa-eye"></i>
+                                        <a asp-action="Details" asp-route-id="@item.Id" title="Details" aria-label="Details">
+                                            <i data-lucide="eye"></i>
                                         </a>
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit account" aria-label="Edit account">
-                                            <i class="fa-regular fa-pen-to-square"></i>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit" aria-label="Edit">
+                                            <i data-lucide="pencil"></i>
                                         </a>
                                         <form asp-action="ToggleStatus" method="post" class="d-inline"
                                               data-confirm-title="@(item.IsActive ? "Disable email account?" : "Enable email account?")"
                                               data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation at order #{item.PriorityOrder}.")"
                                               data-confirm-button-text="@(item.IsActive ? "Yes, disable" : "Yes, enable")"
-                                              data-confirm-color="@(item.IsActive ? "#d97706" : "#0284c7")"
+                                              data-confirm-color="@(item.IsActive ? "#d97706" : "#2196F3")"
                                               data-loading-submit="">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id" />
                                             <input type="hidden" name="isActive" value="@(!item.IsActive ? "true" : "false")" />
-                                            <button type="submit" title="@(item.IsActive ? "Disable account" : "Enable account")" aria-label="@(item.IsActive ? "Disable" : "Enable")" data-submit-button>
-                                                <i class="fa-solid @(item.IsActive ? "fa-pause text-warning" : "fa-play text-success")"></i>
+                                            <button type="submit" title="@(item.IsActive ? "Disable" : "Enable")" aria-label="@(item.IsActive ? "Disable" : "Enable")" data-submit-button>
+                                                <i data-lucide="@(item.IsActive ? "pause" : "play")" class="@(item.IsActive ? "text-warning" : "text-success")"></i>
                                             </button>
                                         </form>
                                         <form asp-action="Delete" method="post" class="d-inline"
                                               data-confirm-title="Delete email account?"
-                                              data-confirm-message="Remove @item.EmailAddress from the email sender pool?@(item.IsActive ? " This account is currently active and will be removed from Round Robin rotation." : "")"
+                                              data-confirm-message="Remove @item.EmailAddress from the email sender pool?"
                                               data-confirm-button-text="Yes, delete"
                                               data-loading-submit="">
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="id" value="@item.Id" />
-                                            <button type="submit" title="Delete account" aria-label="Delete account" data-submit-button>
-                                                <i class="fa-regular fa-trash-can text-danger"></i>
+                                            <button type="submit" title="Delete" aria-label="Delete" class="text-danger" data-submit-button>
+                                                <i data-lucide="trash-2"></i>
                                             </button>
                                         </form>
                                     </div>
