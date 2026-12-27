@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Rway Hkyaal Campus Building Design">
+  <!-- Zero-gradient flat architectural campus facade -->
+  <rect width="1600" height="900" fill="#E3F2FD"/>
+  <!-- Soft architectural sky bands -->
+  <rect y="0" width="1600" height="290" fill="#E3F2FD"/>
+  <rect y="540" width="1600" height="360" fill="#90CAF9"/>
+  <!-- Distant soft foliage silhouettes -->
+  <circle cx="150" cy="560" r="145" fill="#90CAF9" opacity="0.6"/>
+  <circle cx="290" cy="590" r="115" fill="#2196F3" opacity="0.25"/>
+  <circle cx="1330" cy="575" r="135" fill="#90CAF9" opacity="0.6"/>
+  <circle cx="1475" cy="555" r="150" fill="#2196F3" opacity="0.25"/>
+  <!-- Left Wing -->
+  <rect x="160" y="310" width="380" height="340" rx="6" fill="#E3F2FD" stroke="#90CAF9" stroke-width="3"/>
+  <rect x="160" y="295" width="380" height="22" rx="4" fill="#2196F3"/>
+  <g fill="#2196F3" opacity="0.72">
+    <rect x="195" y="345" width="66" height="48" rx="4"/><rect x="280" y="345" width="66" height="48" rx="4"/><rect x="365" y="345" width="66" height="48" rx="4"/><rect x="450" y="345" width="66" height="48" rx="4"/>
+    <rect x="195" y="415" width="66" height="48" rx="4"/><rect x="280" y="415" width="66" height="48" rx="4"/><rect x="365" y="415" width="66" height="48" rx="4"/><rect x="450" y="415" width="66" height="48" rx="4"/>
+    <rect x="195" y="485" width="66" height="48" rx="4"/><rect x="280" y="485" width="66" height="48" rx="4"/><rect x="365" y="485" width="66" height="48" rx="4"/><rect x="450" y="485" width="66" height="48" rx="4"/>
+  </g>
+  <!-- Right Wing -->
+  <rect x="1060" y="310" width="380" height="340" rx="6" fill="#E3F2FD" stroke="#90CAF9" stroke-width="3"/>
+  <rect x="1060" y="295" width="380" height="22" rx="4" fill="#2196F3"/>
+  <g fill="#2196F3" opacity="0.72">
+    <rect x="1084" y="345" width="66" height="48" rx="4"/><rect x="1169" y="345" width="66" height="48" rx="4"/><rect x="1254" y="345" width="66" height="48" rx="4"/><rect x="1339" y="345" width="66" height="48" rx="4"/>
+    <rect x="1084" y="415" width="66" height="48" rx="4"/><rect x="1169" y="415" width="66" height="48" rx="4"/><rect x="1254" y="415" width="66" height="48" rx="4"/><rect x="1339" y="415" width="66" height="48" rx="4"/>
+    <rect x="1084" y="485" width="66" height="48" rx="4"/><rect x="1169" y="485" width="66" height="48" rx="4"/><rect x="1254" y="485" width="66" height="48" rx="4"/><rect x="1339" y="485" width="66" height="48" rx="4"/>
+  </g>
+  <!-- Center Main Academic Hall -->
+  <rect x="520" y="210" width="560" height="440" rx="8" fill="#FFFFFF" stroke="#90CAF9" stroke-width="4"/>
+  <rect x="505" y="190" width="590" height="28" rx="6" fill="#0D47A1"/>
+  <rect x="655" y="155" width="290" height="36" rx="6" fill="#2196F3"/>
+  <rect x="745" y="166" width="110" height="14" rx="7" fill="#90CAF9"/>
+  <!-- Glass Curtain Atrium -->
+  <rect x="615" y="250" width="370" height="270" rx="8" fill="#E3F2FD" stroke="#90CAF9" stroke-width="3"/>
+  <g fill="#2196F3" opacity="0.65">
+    <rect x="635" y="268" width="76" height="72" rx="4"/><rect x="723" y="268" width="76" height="72" rx="4"/><rect x="811" y="268" width="76" height="72" rx="4"/><rect x="899" y="268" width="68" height="72" rx="4"/>
+    <rect x="635" y="352" width="76" height="72" rx="4"/><rect x="723" y="352" width="76" height="72" rx="4"/><rect x="811" y="352" width="76" height="72" rx="4"/><rect x="899" y="352" width="68" height="72" rx="4"/>
+    <rect x="635" y="436" width="76" height="68" rx="4"/><rect x="723" y="436" width="76" height="68" rx="4"/><rect x="811" y="436" width="76" height="68" rx="4"/><rect x="899" y="436" width="68" height="68" rx="4"/>
+  </g>
+  <!-- Portico & Columns -->
+  <rect x="570" y="520" width="460" height="130" fill="#E3F2FD" stroke="#90CAF9" stroke-width="2"/>
+  <rect x="595" y="520" width="24" height="130" fill="#FFFFFF" stroke="#90CAF9" stroke-width="2"/>
+  <rect x="685" y="520" width="24" height="130" fill="#FFFFFF" stroke="#90CAF9" stroke-width="2"/>
+  <rect x="891" y="520" width="24" height="130" fill="#FFFFFF" stroke="#90CAF9" stroke-width="2"/>
+  <rect x="981" y="520" width="24" height="130" fill="#FFFFFF" stroke="#90CAF9" stroke-width="2"/>
+  <rect x="735" y="555" width="130" height="95" rx="4" fill="#0D47A1"/>
+  <rect x="798" y="555" width="4" height="95" fill="#90CAF9"/>
+  <!-- Courtyard & Steps -->
+  <rect x="0" y="650" width="1600" height="250" fill="#90CAF9"/>
+  <rect x="520" y="650" width="560" height="18" fill="#E3F2FD"/>
+  <rect x="550" y="668" width="500" height="18" fill="#FFFFFF"/>
+  <polygon points="735,686 865,686 960,900 640,900" fill="#E3F2FD"/>
+  <!-- Courtyard Trees -->
+  <g fill="#0D47A1" opacity="0.45">
+    <circle cx="445" cy="605" r="46"/><circle cx="1155" cy="605" r="46"/>
+    <circle cx="235" cy="618" r="38"/><circle cx="1365" cy="618" r="38"/>
+  </g>
+</svg>

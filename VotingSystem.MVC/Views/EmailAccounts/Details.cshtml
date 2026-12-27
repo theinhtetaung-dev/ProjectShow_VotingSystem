@@ -1,0 +1,148 @@
+@model EmailAccountResponseModel
+@{
+    ViewData["Title"] = "Email Account Details";
+}
+
+<div class="view is-active">
+    <div class="page-head">
+        <div>
+            <h1>@Model.EmailAddress</h1>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i data-lucide="pencil"></i>
+                <span>Edit</span>
+            </a>
+            <a asp-action="Index" class="btn btn-ghost">
+                <i data-lucide="arrow-left"></i>
+                <span>Back</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="portal-kpi-grid mb-4">
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon blue">
+                <i data-lucide="hash"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val">#@Model.PriorityOrder</span>
+                <span class="kpi-lbl">Priority Order</span>
+            </div>
+        </div>
+
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon green">
+                <i data-lucide="send"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val">@Model.TotalEmailsSent.ToString("N0")</span>
+                <span class="kpi-lbl">Emails Sent</span>
+            </div>
+        </div>
+
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon purple">
+                <i data-lucide="shield-check"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val" style="font-size:20px">@(Model.HasCredential ? "Encrypted" : "Missing")</span>
+                <span class="kpi-lbl">App Password</span>
+            </div>
+        </div>
+
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon amber">
+                <i data-lucide="clock"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val" style="font-size:18px">@(Model.LastUsedAt.HasValue ? Model.LastUsedAt.Value.ToLocalTime().ToString("dd MMM yyyy") : "Never")</span>
+                <span class="kpi-lbl">Last Used</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel material">
+        <div class="card-head">
+            <h3>Configuration</h3>
+            @if (Model.IsActive)
+            {
+                <span class="badge active-b">Active</span>
+            }
+            else
+            {
+                <span class="badge ended-b">Disabled</span>
+            }
+        </div>
+
+        <dl class="row detail-list mb-4">
+            <dt class="col-sm-3">ID</dt>
+            <dd class="col-sm-9"><span class="badge badge-code">#@Model.Id</span></dd>
+
+            <dt class="col-sm-3">Email Address</dt>
+            <dd class="col-sm-9">
+                <button type="button" class="copy-btn" data-copy="@Model.EmailAddress" title="Copy email address">
+                    <i data-lucide="copy"></i>
+                    <strong>@Model.EmailAddress</strong>
+                </button>
+            </dd>
+
+            <dt class="col-sm-3">Display Name</dt>
+            <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.DisplayName) ? "Default" : Model.DisplayName)</dd>
+
+            <dt class="col-sm-3">Priority Order</dt>
+            <dd class="col-sm-9"><span class="badge upcoming-b">#@Model.PriorityOrder</span></dd>
+
+            <dt class="col-sm-3">Credential</dt>
+            <dd class="col-sm-9">
+                <span class="badge badge-soft-cobalt">
+                    <i data-lucide="lock"></i>
+                    <span>@(Model.HasCredential ? "Protected" : "Missing")</span>
+                </span>
+            </dd>
+
+            <dt class="col-sm-3">Total Sent</dt>
+            <dd class="col-sm-9"><strong>@Model.TotalEmailsSent.ToString("N0")</strong></dd>
+
+            <dt class="col-sm-3">Last Used</dt>
+            <dd class="col-sm-9">@(Model.LastUsedAt.HasValue ? Model.LastUsedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") : "Never")</dd>
+
+            <dt class="col-sm-3">Created</dt>
+            <dd class="col-sm-9">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</dd>
+
+            <dt class="col-sm-3">Updated</dt>
+            <dd class="col-sm-9">@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") : "—")</dd>
+        </dl>
+
+        <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary-subtle">
+            <form asp-action="ToggleStatus" method="post" class="d-inline"
+                  data-confirm-title="@(Model.IsActive ? "Disable email account?" : "Enable email account?")"
+                  data-confirm-message="@(Model.IsActive ? $"Disable {Model.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {Model.EmailAddress}? It will rejoin Round Robin rotation at order #{Model.PriorityOrder}.")"
+                  data-confirm-button-text="@(Model.IsActive ? "Yes, disable" : "Yes, enable")"
+                  data-confirm-color="@(Model.IsActive ? "#C48A32" : "#2196F3")"
+                  data-loading-submit="@(Model.IsActive ? "Disabling..." : "Enabling...")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="isActive" value="@(!Model.IsActive ? "true" : "false")" />
+                <input type="hidden" name="returnTo" value="Details" />
+                <button type="submit" class="btn @(Model.IsActive ? "btn-outline-secondary" : "btn-outline-primary")" data-submit-button>
+                    <i data-lucide="@(Model.IsActive ? "pause" : "play")"></i>
+                    <span>@(Model.IsActive ? "Disable" : "Enable")</span>
+                </button>
+            </form>
+
+            <form asp-action="Delete" method="post" class="d-inline"
+                  data-confirm-title="Delete email account?"
+                  data-confirm-message="Remove @Model.EmailAddress from the email sender pool?"
+                  data-confirm-button-text="Yes, delete account"
+                  data-loading-submit="Deleting...">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger" data-submit-button>
+                    <i data-lucide="trash-2"></i>
+                    <span>Delete</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

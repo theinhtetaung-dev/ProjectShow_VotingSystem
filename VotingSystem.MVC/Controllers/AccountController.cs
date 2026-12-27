@@ -47,6 +47,34 @@ public class AccountController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [AllowAnonymous]
+    public async Task<IActionResult> DemoLogin(string role, string? returnUrl = null)
+    {
+        // shortcut: uses VotingSystem.Seeder default accounts during testing; remove or replace before production.
+        var email = role switch
+        {
+            "SuperAdmin" => "aungminkhant@gmail.com",
+            "Admin" => "aungthuraaung@gmail.com",
+            "User" => "kyawnandarhlaing@gmail.com",
+            _ => null
+        };
+
+        if (email is null)
+        {
+            ModelState.AddModelError(string.Empty, "Invalid demo role selected.");
+            ViewData["ReturnUrl"] = returnUrl;
+            return View("Index", new LoginRequestModel());
+        }
+
+        return await Authenticate($"{AuthApiUrl}/login", new LoginRequestModel
+        {
+            Email = email,
+            Password = "Thanks!12@"
+        }, returnUrl);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [AllowAnonymous]
     public async Task<IActionResult> Refresh(RefreshTokenRequestModel model) => await Authenticate($"{AuthApiUrl}/refresh", model);
 
     [HttpPost]
@@ -89,7 +117,8 @@ public class AccountController : Controller
             if (result?.IsSuccess != true || result.Data is null)
             {
                 ModelState.AddModelError(string.Empty, result?.Message ?? "Authentication failed.");
-                return View("Index", new LoginRequestModel());
+                ViewData["ReturnUrl"] = returnUrl;
+                return View("Index", model is LoginRequestModel login ? new LoginRequestModel { Email = login.Email } : new LoginRequestModel());
             }
             SessionAuthenticationFilter.SaveTokens(HttpContext.Session, result.Data);
             await SignIn(result.Data);
@@ -107,7 +136,7 @@ public class AccountController : Controller
             TempData["ErrorMessage"] = "Unable to connect to the Auth API. Please try again.";
         }
         ViewData["ReturnUrl"] = returnUrl;
-        return View("Index", model);
+        return View("Index", model as LoginRequestModel ?? new LoginRequestModel());
     }
 
     private async Task SignIn(AuthResponseModel authentication)

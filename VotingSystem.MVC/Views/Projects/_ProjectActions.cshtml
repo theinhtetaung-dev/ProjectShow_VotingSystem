@@ -1,9 +1,11 @@
 @model ProjectResponseModel
 <div class="d-flex gap-2 flex-wrap">
-    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm" aria-label="Edit @Model.Name">
-        <i class="fa-regular fa-pen-to-square"></i> Edit
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-ghost" aria-label="Edit @Model.Name">
+        <i data-lucide="pencil"></i>
+        <span>Edit</span>
     </a>
-    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-ghost text-danger" aria-label="Delete @Model.Name">
-        <i class="fa-regular fa-trash-can"></i> Delete
+    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger" aria-label="Delete @Model.Name">
+        <i data-lucide="trash-2"></i>
+        <span>Delete</span>
     </a>
 </div>

@@ -8,17 +8,14 @@
 <div class="view is-active">
     <div class="page-head">
         <div>
-            <span class="eyebrow">Workspace / Projects</span>
-            <h1>Project field</h1>
-            <p>Review entries, categories and live voting performance.</p>
+            <h1>Projects</h1>
         </div>
         <a asp-action="Create" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i>
+            <i data-lucide="plus"></i>
             <span>Create project</span>
         </a>
     </div>
 
-    <!-- Filters & Segmented Switcher -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <form asp-action="Index" method="get" class="filters m-0">
             <select id="status" name="status" class="select" onchange="this.form.submit()">
@@ -33,11 +30,13 @@
         </form>
 
         <div class="segmented">
-            <button type="button" class="active" id="cardsBtn">
-                <i class="fa-solid fa-border-all"></i> Cards
+            <button type="button" class="active" id="cardsBtn" title="Cards View">
+                <i data-lucide="layout-grid"></i>
+                <span>Cards</span>
             </button>
-            <button type="button" id="tableBtn">
-                <i class="fa-solid fa-list"></i> Table
+            <button type="button" id="tableBtn" title="Table View">
+                <i data-lucide="list"></i>
+                <span>Table</span>
             </button>
         </div>
     </div>
@@ -45,11 +44,11 @@
     @if (Model == null || Model.Items.Count == 0)
     {
         <div class="panel material text-center p-5">
-            <i class="fa-regular fa-folder-open fa-2x mb-3 text-muted"></i>
-            <h3 class="h5 mb-2">No projects found</h3>
-            <p class="text-muted small mb-4">No projects match your current filter criteria.</p>
+            <i data-lucide="folder" class="mb-3 text-muted" style="width:32px;height:32px"></i>
+            <h3 class="h5 mb-3">No projects</h3>
             <a asp-action="Create" class="btn btn-primary">
-                <i class="fa-solid fa-plus"></i> Submit a project
+                <i data-lucide="plus"></i>
+                <span>Create project</span>
             </a>
         </div>
     }
@@ -64,41 +63,46 @@
                 var isAi = typeLower.Contains("ai");
                 var isHard = typeLower.Contains("hard");
                 var isCyber = typeLower.Contains("cyber") || typeLower.Contains("sec");
-                
+
                 var tagCls = isAi ? "ai" : (isHard ? "hardware" : (isCyber ? "cyber" : "software"));
-                var iconCls = isAi ? "fa-brain" : (isHard ? "fa-microchip" : (isCyber ? "fa-shield-halved" : "fa-code"));
+                var iconName = isAi ? "cpu" : (isHard ? "cpu" : (isCyber ? "shield" : "code"));
                 var tagColor = isAi ? "var(--purple)" : (isHard ? "var(--orange)" : (isCyber ? "var(--cyan)" : "var(--blue)"));
 
                 <article class="project material">
                     <div class="project-top">
                         <span class="project-icon" style="color:@tagColor">
-                            <i class="fa-solid @iconCls"></i>
+                            <i data-lucide="@iconName"></i>
                         </span>
                         <div class="d-flex align-items-center gap-1">
                             <span class="tag @tagCls">@typeName</span>
                             @if (!string.IsNullOrWhiteSpace(item.Status))
                             {
-                                <span class="badge" style="background:rgba(255,255,255,0.06);font-size:8px">@item.Status</span>
+                                <span class="badge badge-soft-neutral" style="font-size:10px">@item.Status</span>
                             }
                         </div>
                     </div>
 
                     <h3>@item.Name</h3>
-                    <p>@(string.IsNullOrWhiteSpace(item.Description) ? "Innovation entry registered for competition." : item.Description)</p>
+                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                    {
+                        <p>@item.Description</p>
+                    }
 
                     <div class="project-meta">
                         <span>@(string.IsNullOrWhiteSpace(item.EventCode) ? "EVENT #" + item.EventId : item.EventCode)</span>
-                        <span class="vote-count">
-                            <i class="fa-solid fa-check-to-slot"></i> @item.VoteCounts votes
+                        <span class="vote-count d-inline-flex align-items-center gap-1">
+                            <i data-lucide="check-square"></i> @item.VoteCounts votes
                         </span>
                     </div>
 
                     <div class="project-actions">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn">
-                            <i class="fa-regular fa-pen-to-square"></i> Edit
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-ghost">
+                            <i data-lucide="pencil"></i>
+                            <span>Edit</span>
                         </a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-ghost text-danger">
-                            <i class="fa-regular fa-trash-can"></i> Delete
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">
+                            <i data-lucide="trash-2"></i>
+                            <span>Delete</span>
                         </a>
                     </div>
                 </article>
@@ -151,11 +155,11 @@
                                 </td>
                                 <td>
                                     <div class="row-actions justify-content-end">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit project">
-                                            <i class="fa-regular fa-pen-to-square"></i>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit project" aria-label="Edit project">
+                                            <i data-lucide="pencil"></i>
                                         </a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete project">
-                                            <i class="fa-regular fa-trash-can text-danger"></i>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete project" aria-label="Delete project" class="text-danger">
+                                            <i data-lucide="trash-2"></i>
                                         </a>
                                     </div>
                                 </td>

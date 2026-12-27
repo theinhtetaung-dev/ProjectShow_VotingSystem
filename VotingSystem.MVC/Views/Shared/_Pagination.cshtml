@@ -18,11 +18,11 @@
     <span>
         @if (totalCount > 0)
         {
-            <text>Showing @startItem–@endItem of @totalCount records</text>
+            <text>@startItem–@endItem of @totalCount</text>
         }
         else
         {
-            <text>No records found</text>
+            <text>0 records</text>
         }
     </span>
     @if (total > 1)
@@ -31,13 +31,13 @@
             @if (hasPrevious)
             {
                 <a asp-route-pageNumber="@(pageNum - 1)" asp-route-pageSize="@pageSize" asp-route-status="@ViewBag.SelectedStatus" aria-label="Previous page">
-                    <i class="fa-solid fa-chevron-left"></i>
+                    <i data-lucide="chevron-left"></i>
                 </a>
             }
             else
             {
-                <a href="javascript:void(0)" class="disabled" aria-disabled="true">
-                    <i class="fa-solid fa-chevron-left"></i>
+                <a href="javascript:void(0)" class="disabled" aria-disabled="true" aria-label="Previous page">
+                    <i data-lucide="chevron-left"></i>
                 </a>
             }
 
@@ -56,13 +56,13 @@
             @if (hasNext)
             {
                 <a asp-route-pageNumber="@(pageNum + 1)" asp-route-pageSize="@pageSize" asp-route-status="@ViewBag.SelectedStatus" aria-label="Next page">
-                    <i class="fa-solid fa-chevron-right"></i>
+                    <i data-lucide="chevron-right"></i>
                 </a>
             }
             else
             {
-                <a href="javascript:void(0)" class="disabled" aria-disabled="true">
-                    <i class="fa-solid fa-chevron-right"></i>
+                <a href="javascript:void(0)" class="disabled" aria-disabled="true" aria-label="Next page">
+                    <i data-lucide="chevron-right"></i>
                 </a>
             }
         </div>

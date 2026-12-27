@@ -1,0 +1,39 @@
+@model EmailAccountFormModel
+
+<div class="row g-3">
+    <div class="col-md-7">
+        <label asp-for="EmailAddress" class="form-label">Gmail address</label>
+        <div class="input-wrap">
+            <i data-lucide="mail"></i>
+            <input asp-for="EmailAddress" type="email" class="input" maxlength="255" placeholder="sender@gmail.com" required autocomplete="email" />
+        </div>
+        <span asp-validation-for="EmailAddress" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-md-5">
+        <label asp-for="DisplayName" class="form-label">Display name <span class="text-muted fw-normal">(optional)</span></label>
+        <div class="input-wrap">
+            <i data-lucide="user"></i>
+            <input asp-for="DisplayName" class="input" maxlength="150" placeholder="Sender name" />
+        </div>
+        <span asp-validation-for="DisplayName" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="PriorityOrder" class="form-label">Priority order</label>
+        <div class="input-wrap">
+            <i data-lucide="hash"></i>
+            <input asp-for="PriorityOrder" type="number" min="1" max="100000" class="input" required />
+        </div>
+        <span asp-validation-for="PriorityOrder" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-md-8 d-flex align-items-center">
+        <div class="form-switch-box w-100">
+            <div class="form-check form-switch m-0 d-flex align-items-center gap-3">
+                <input asp-for="IsActive" class="form-check-input m-0" type="checkbox" role="switch" style="width:2.6rem;height:1.35rem;cursor:pointer" />
+                <label asp-for="IsActive" class="form-check-label fw-semibold text-ink" style="cursor:pointer">Active in rotation</label>
+            </div>
+        </div>
+    </div>
+</div>

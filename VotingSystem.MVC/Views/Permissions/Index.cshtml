@@ -6,12 +6,10 @@
 <div class="view is-active">
     <div class="page-head">
         <div>
-            <span class="eyebrow">Access Control / Permissions</span>
-            <h1>System permissions</h1>
-            <p>Granular capability tokens defining accessible endpoints and operations.</p>
+            <h1>Permissions</h1>
         </div>
         <a asp-action="Create" class="btn btn-primary">
-            <i class="fa-solid fa-plus"></i>
+            <i data-lucide="plus"></i>
             <span>Create permission</span>
         </a>
     </div>
@@ -19,9 +17,8 @@
     @if (Model == null || Model.Items.Count == 0)
     {
         <div class="panel material text-center p-5">
-            <i class="fa-solid fa-key fa-2x mb-3 text-muted"></i>
-            <h3 class="h5 mb-2">No permissions registered</h3>
-            <p class="text-muted small">Add permission definitions to enforce policy-based authorization.</p>
+            <i data-lucide="key" class="mb-3 text-muted" style="width:32px;height:32px"></i>
+            <h3 class="h5 mb-0">No permissions</h3>
         </div>
     }
     else
@@ -43,23 +40,19 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-2">
-                                        <i class="fa-solid fa-key" style="color:var(--brand2);font-size:12px"></i>
+                                        <i data-lucide="key" class="text-cobalt"></i>
                                         <strong>@item.Name</strong>
                                     </div>
                                 </td>
-                                <td>
-                                    <span class="badge" style="font-family:monospace">@item.Code</span>
-                                </td>
-                                <td>
-                                    <span class="text-muted">@(item.Description ?? "—")</span>
-                                </td>
+                                <td><span class="badge" style="font-family:monospace">@item.Code</span></td>
+                                <td><span class="text-muted">@(item.Description ?? "—")</span></td>
                                 <td>
                                     <div class="row-actions justify-content-end">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit permission">
-                                            <i class="fa-regular fa-pen-to-square"></i>
+                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit permission" aria-label="Edit permission">
+                                            <i data-lucide="pencil"></i>
                                         </a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete permission">
-                                            <i class="fa-regular fa-trash-can text-danger"></i>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete permission" aria-label="Delete permission" class="text-danger">
+                                            <i data-lucide="trash-2"></i>
                                         </a>
                                     </div>
                                 </td>
