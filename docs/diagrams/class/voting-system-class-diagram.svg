@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1076 1390" style="background:#F7F9FC;max-width:100%;height:auto;display:block">
+<text x="28" y="30" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A488E">Voting System — Class Diagram</text>
+<text x="28" y="52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#092147">Simple domain classes, plain English labels, and straight orthogonal lines.</text>
+<svg x="0" y="68" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1075.2886666666668 1321.2" width="1075.2886666666668" height="1321.2" style="--bg:#F7F9FC;--fg:#092147;--line:#092147;--accent:#1A488E;--muted:#092147;--surface:#E4ECF8;--border:#97B2DE;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter%2C%20Segoe%20UI%2C%20Arial%2C%20sans-serif:wght@400;500;600;700&amp;display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap');
+  text { font-family: 'Inter, Segoe UI, Arial, sans-serif', system-ui, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="cls-inherit" markerWidth="12" markerHeight="10" refX="12" refY="5" orient="auto-start-reverse">
+    <polygon points="0 0, 12 5, 0 10" fill="var(--bg)" stroke="var(--_arrow)" stroke-width="1.5" />
+  </marker>
+  <marker id="cls-composition" markerWidth="12" markerHeight="10" refX="0" refY="5" orient="auto-start-reverse">
+    <polygon points="6 0, 12 5, 6 10, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+  <marker id="cls-aggregation" markerWidth="12" markerHeight="10" refX="0" refY="5" orient="auto-start-reverse">
+    <polygon points="6 0, 12 5, 6 10, 0 5" fill="var(--bg)" stroke="var(--_arrow)" stroke-width="1.5" />
+  </marker>
+  <marker id="cls-arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto-start-reverse">
+    <polyline points="0 0, 8 3, 0 6" fill="none" stroke="var(--_arrow)" stroke-width="1.5" />
+  </marker>
+</defs>
+<polyline class="class-relationship" data-from="Role" data-to="Permission" data-type="association" data-marker-at="to" data-label="grants" data-from-cardinality="0..*" data-to-cardinality="0..*" points="381.0933333333333,148 381.0933333333333,158 501.36,158 501.36,288.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="Role" data-to="User" data-type="association" data-marker-at="to" data-label="has" data-from-cardinality="1" data-to-cardinality="0..*" points="340.55999999999995,148 340.56,288.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="User" data-to="AuditLog" data-type="association" data-marker-at="to" data-label="logs" data-from-cardinality="0..1" data-to-cardinality="0..*" points="304.08,416.3 304.08,426.3 123.89999999999999,426.3 123.89999999999999,556.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="User" data-to="EmailAccount" data-type="association" data-marker-at="to" data-label="configures" data-from-cardinality="0..1" data-to-cardinality="0..*" points="328.4,416.3 328.4,586.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="User" data-to="AdminEvent" data-type="association" data-marker-at="to" data-label="manages" data-from-cardinality="1" data-to-cardinality="0..*" points="377.03999999999996,416.3 377.03999999999996,426.3 979.8706666666667,426.3 979.8706666666667,884.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="User" data-to="UserEvent" data-type="association" data-marker-at="to" data-label="joins" data-from-cardinality="1" data-to-cardinality="0..*" points="352.72,416.3 352.72,436.3 483.222,436.3 483.222,834.9 380.25,834.9 380.25,884.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="Event" data-to="AdminEvent" data-type="composition" data-marker-at="from" data-label="assigns" data-from-cardinality="1" data-to-cardinality="0..*" points="850.0033333333333,744.6 850.0033333333333,754.6 926.1373333333333,754.6 926.1373333333333,884.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-start="url(#cls-composition)" />
+<polyline class="class-relationship" data-from="Event" data-to="UserEvent" data-type="composition" data-marker-at="from" data-label="registers" data-from-cardinality="1" data-to-cardinality="0..*" points="741.4033333333334,744.6 741.4033333333334,754.6 714.5613333333333,754.6 714.5613333333333,844.9 432.1,844.9 432.1,884.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-start="url(#cls-composition)" />
+<polyline class="class-relationship" data-from="Event" data-to="Project" data-type="composition" data-marker-at="from" data-label="contains" data-from-cardinality="1" data-to-cardinality="0..*" points="777.6033333333334,744.6 777.6033333333334,854.9 690.6886666666667,854.9 690.6886666666667,884.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-start="url(#cls-composition)" />
+<polyline class="class-relationship" data-from="Event" data-to="Result" data-type="composition" data-marker-at="from" data-label="publishes" data-from-cardinality="1" data-to-cardinality="0..*" points="813.8033333333334,744.6 813.8033333333334,754.6 831.404,754.6 831.404,1103.2 760.0166666666667,1103.2 760.0166666666667,1153.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-start="url(#cls-composition)" />
+<polyline class="class-relationship" data-from="EmailAccount" data-to="UserEvent" data-type="dependency" data-marker-at="to" data-label="sends OTP" data-from-cardinality="1" data-to-cardinality="0..*" points="328.4,714.6 328.4,884.9" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="6 4" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="ProjectType" data-to="Project" data-type="association" data-marker-at="to" data-label="groups" data-from-cardinality="1" data-to-cardinality="0..*" points="604.222,744.6 604.222,754.6 647.9553333333333,754.6 647.9553333333333,884.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="ProjectType" data-to="VotingLimit" data-type="association" data-marker-at="to" data-label="limits" data-from-cardinality="1" data-to-cardinality="0..*" points="564.222,744.6 564.222,1103.2 386.21666666666664,1103.2 386.21666666666664,1153.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="Project" data-to="Result" data-type="association" data-marker-at="to" data-label="earns" data-from-cardinality="1" data-to-cardinality="0..*" points="690.6886666666667,1012.9 690.6886666666667,1022.9 704.0833333333334,1022.9 704.0833333333333,1153.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="Project" data-to="Vote" data-type="association" data-marker-at="to" data-label="receives" data-from-cardinality="1" data-to-cardinality="0..*" points="647.9553333333333,1012.9 647.9553333333333,1113.2 561.0166666666667,1113.2 561.0166666666667,1153.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="UserEvent" data-to="Vote" data-type="association" data-marker-at="to" data-label="casts" data-from-cardinality="1" data-to-cardinality="0..*" points="414.8166666666666,1012.9 414.8166666666666,1022.9 513.8833333333333,1022.9 513.8833333333333,1153.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#cls-arrow)" />
+<polyline class="class-relationship" data-from="UserEvent" data-to="VotingLimit" data-type="composition" data-marker-at="from" data-label="sets limit" data-from-cardinality="1" data-to-cardinality="0..*" points="345.6833333333333,1012.9 345.6833333333333,1153.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-start="url(#cls-composition)" />
+<g class="class-node" data-id="Role" data-label="Role">
+  <rect x="300.02666666666664" y="40" width="121.6" height="108" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="300.02666666666664" y="40" width="121.6" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="360.82666666666665" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">Role</text>
+  <line x1="300.02666666666664" y1="72" x2="421.62666666666667" y2="72" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="308.02666666666664" y="86" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="308.02666666666664" y="106" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">name</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="308.02666666666664" y="126" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">isActive</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">bool</tspan></text>
+  <line x1="300.02666666666664" y1="140" x2="421.62666666666667" y2="140" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="Permission" data-label="Permission">
+  <rect x="441.36" y="288.3" width="120" height="108" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="441.36" y="288.3" width="120" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="501.36" y="304.3" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">Permission</text>
+  <line x1="441.36" y1="320.3" x2="561.36" y2="320.3" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="449.36" y="334.3" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="449.36" y="354.3" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">name</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="449.36" y="374.3" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">code</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <line x1="441.36" y1="388.3" x2="561.36" y2="388.3" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="User" data-label="User">
+  <rect x="279.76" y="288.3" width="121.6" height="128" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="279.76" y="288.3" width="121.6" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="340.56" y="304.3" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">User</text>
+  <line x1="279.76" y1="320.3" x2="401.36" y2="320.3" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="287.76" y="334.3" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="287.76" y="354.3" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">name</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="287.76" y="374.3" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">email</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="287.76" y="394.3" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">isActive</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">bool</tspan></text>
+  <line x1="279.76" y1="408.3" x2="401.36" y2="408.3" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="Event" data-label="Event">
+  <rect x="705.2033333333334" y="556.6" width="181" height="188" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="705.2033333333334" y="556.6" width="181" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="795.7033333333334" y="572.6" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">Event</text>
+  <line x1="705.2033333333334" y1="588.6" x2="886.2033333333334" y2="588.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="713.2033333333334" y="602.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="713.2033333333334" y="622.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">name</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="713.2033333333334" y="642.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">code</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="713.2033333333334" y="662.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">votingStartAt</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">DateTime</tspan></text>
+  <text x="713.2033333333334" y="682.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">votingEndAt</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">DateTime</tspan></text>
+  <text x="713.2033333333334" y="702.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">status</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="713.2033333333334" y="722.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">isActive</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">bool</tspan></text>
+  <line x1="705.2033333333334" y1="736.6" x2="886.2033333333334" y2="736.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="ProjectType" data-label="ProjectType">
+  <rect x="524.222" y="636.6" width="120" height="108" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="524.222" y="636.6" width="120" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="584.222" y="652.6" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">ProjectType</text>
+  <line x1="524.222" y1="668.6" x2="644.222" y2="668.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="532.222" y="682.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="532.222" y="702.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">name</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="532.222" y="722.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">code</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <line x1="524.222" y1="736.6" x2="644.222" y2="736.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="EmailAccount" data-label="EmailAccount">
+  <rect x="247.79999999999998" y="586.6" width="161.2" height="128" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="247.79999999999998" y="586.6" width="161.2" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="328.4" y="602.6" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">EmailAccount</text>
+  <line x1="247.79999999999998" y1="618.6" x2="409" y2="618.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="255.79999999999998" y="632.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="255.79999999999998" y="652.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">emailAddress</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="255.79999999999998" y="672.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">priorityOrder</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="255.79999999999998" y="692.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">isActive</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">bool</tspan></text>
+  <line x1="247.79999999999998" y1="706.6" x2="409" y2="706.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="AuditLog" data-label="AuditLog">
+  <rect x="40" y="556.6" width="167.79999999999998" height="128" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="556.6" width="167.79999999999998" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="123.89999999999999" y="572.6" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">AuditLog</text>
+  <line x1="40" y1="588.6" x2="207.79999999999998" y2="588.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="48" y="602.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="48" y="622.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">action</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="48" y="642.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">entityType</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="48" y="662.6" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">performedAt</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">DateTime</tspan></text>
+  <line x1="40" y1="676.6" x2="207.79999999999998" y2="676.6" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="AdminEvent" data-label="AdminEvent">
+  <rect x="872.404" y="884.9" width="161.2" height="108" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="872.404" y="884.9" width="161.2" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="953.004" y="900.9" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">AdminEvent</text>
+  <line x1="872.404" y1="916.9" x2="1033.604" y2="916.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="880.404" y="930.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="880.404" y="950.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">assignedAt</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">DateTime</tspan></text>
+  <text x="880.404" y="970.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">isActive</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">bool</tspan></text>
+  <line x1="872.404" y1="984.9" x2="1033.604" y2="984.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="UserEvent" data-label="UserEvent">
+  <rect x="276.54999999999995" y="884.9" width="207.4" height="128" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="276.54999999999995" y="884.9" width="207.4" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="380.24999999999994" y="900.9" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">UserEvent</text>
+  <line x1="276.54999999999995" y1="916.9" x2="483.94999999999993" y2="916.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="284.54999999999995" y="930.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="284.54999999999995" y="950.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">accessStatus</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="284.54999999999995" y="970.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">passwordExpiresAt</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">DateTime</tspan></text>
+  <text x="284.54999999999995" y="990.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">isActive</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">bool</tspan></text>
+  <line x1="276.54999999999995" y1="1004.9" x2="483.94999999999993" y2="1004.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="Project" data-label="Project">
+  <rect x="605.222" y="884.9" width="128.2" height="128" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="605.222" y="884.9" width="128.2" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="669.322" y="900.9" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">Project</text>
+  <line x1="605.222" y1="916.9" x2="733.422" y2="916.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="613.222" y="930.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="613.222" y="950.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">name</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="613.222" y="970.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">voteCounts</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="613.222" y="990.9" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">isActive</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">bool</tspan></text>
+  <line x1="605.222" y1="1004.9" x2="733.422" y2="1004.9" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="Result" data-label="Result">
+  <rect x="648.15" y="1153.2" width="167.79999999999998" height="128" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="648.15" y="1153.2" width="167.79999999999998" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="732.05" y="1169.2" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">Result</text>
+  <line x1="648.15" y1="1185.2" x2="815.9499999999999" y2="1185.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="656.15" y="1199.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="656.15" y="1219.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">status</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">string</tspan></text>
+  <text x="656.15" y="1239.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">version</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="656.15" y="1259.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">publishedAt</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">DateTime</tspan></text>
+  <line x1="648.15" y1="1273.2" x2="815.9499999999999" y2="1273.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="Vote" data-label="Vote">
+  <rect x="466.75" y="1153.2" width="141.39999999999998" height="88" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="466.75" y="1153.2" width="141.39999999999998" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="537.45" y="1169.2" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">Vote</text>
+  <line x1="466.75" y1="1185.2" x2="608.15" y2="1185.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="474.75" y="1199.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="474.75" y="1219.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">votedAt</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">DateTime</tspan></text>
+  <line x1="466.75" y1="1233.2" x2="608.15" y2="1233.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<g class="class-node" data-id="VotingLimit" data-label="VotingLimit">
+  <rect x="305.15" y="1153.2" width="121.6" height="108" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="305.15" y="1153.2" width="121.6" height="32" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="365.95" y="1169.2" text-anchor="middle" font-size="13" font-weight="700" fill="var(--_text)" dy="4.55">VotingLimit</text>
+  <line x1="305.15" y1="1185.2" x2="426.75" y2="1185.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="313.15" y="1199.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">id</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">long</tspan></text>
+  <text x="313.15" y="1219.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">voteLimit</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <text x="313.15" y="1239.2" class="mono" dy="0.35em" font-size="11" font-weight="400"><tspan fill="var(--_text-faint)">+ </tspan><tspan fill="var(--_text-sec)">voteUsed</tspan><tspan fill="var(--_text-faint)">: </tspan><tspan fill="var(--_text-muted)">int</tspan></text>
+  <line x1="305.15" y1="1253.2" x2="426.75" y2="1253.2" stroke="var(--_node-stroke)" stroke-width="0.75" />
+</g>
+<text x="524.629" y="210.15" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">grants</text>
+<text x="367.0933333333333" y="162" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="487.36" y="274.3" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="324.82499999999993" y="210.15" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">has</text>
+<text x="326.55999999999995" y="162" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="326.56" y="274.3" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="106.97699999999999" y="478.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">logs</text>
+<text x="290.08" y="430.3" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..1</text>
+<text x="109.89999999999999" y="542.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="296.03299999999996" y="478.45" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">configures</text>
+<text x="314.4" y="430.3" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..1</text>
+<text x="314.4" y="572.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="1009.0796666666668" y="642.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">manages</text>
+<text x="363.03999999999996" y="430.3" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="965.8706666666667" y="870.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="465.111" y="642.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">joins</text>
+<text x="338.72" y="430.3" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="366.25" y="870.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="900.3043333333333" y="806.75" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">assigns</text>
+<text x="836.0033333333333" y="758.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="912.1373333333333" y="870.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="685.7583333333333" y="806.75" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">registers</text>
+<text x="727.4033333333334" y="758.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="418.1" y="870.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="750.5823333333333" y="806.75" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">contains</text>
+<text x="763.6033333333334" y="758.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="676.6886666666667" y="870.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="801.413" y="940.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">publishes</text>
+<text x="799.8033333333334" y="758.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="746.0166666666667" y="1139.2" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="295.14199999999994" y="806.75" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">sends OTP</text>
+<text x="314.4" y="728.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="314.4" y="870.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="623.9043333333334" y="806.75" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">groups</text>
+<text x="590.222" y="758.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="633.9553333333333" y="870.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="546.111" y="940.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">limits</text>
+<text x="550.222" y="758.6" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="372.21666666666664" y="1139.2" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="683.0023333333334" y="1075.0500000000002" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">earns</text>
+<text x="676.6886666666667" y="1026.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="690.0833333333333" y="1139.2" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="619.7463333333333" y="1075.0500000000002" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">receives</text>
+<text x="633.9553333333333" y="1026.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="547.0166666666667" y="1139.2" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="493.9903333333333" y="1075.0500000000002" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">casts</text>
+<text x="400.8166666666666" y="1026.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="499.8833333333333" y="1139.2" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+<text x="319.5533333333333" y="1075.0500000000002" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">sets limit</text>
+<text x="331.6833333333333" y="1026.9" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">1</text>
+<text x="331.6833333333333" y="1139.2" font-size="11" text-anchor="middle" font-weight="400" fill="var(--_text-muted)" dy="3.8499999999999996">0..*</text>
+</svg>
+</svg>

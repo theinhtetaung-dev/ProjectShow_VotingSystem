@@ -1,0 +1,52 @@
+flowchart TD
+  subgraph L1["1. Client"]
+    browser["Web Browser — Razor Views, Bootstrap, jQuery"]
+  end
+
+  subgraph L2["2. Web App — MVC"]
+    mvcAuth["Cookie Auth & SessionFilter\n8h HttpOnly Cookie + Auto-Refreshes Expired JWT"]
+    mvcCtrl["MVC Controllers & ApiAuthorizationHandler\nAccount, Events, Projects, Votings, Results + Bearer JWT"]
+    mvcAuth --> mvcCtrl
+  end
+
+  subgraph L3["3. Web API"]
+    apiMw["Serilog Request Logger & JWT Role AuthZ\nRequestId Trace + SuperAdmin / Admin / User"]
+    apiCtrl["REST API Controllers\nAuth, Event, Project, Voting, Result, User, Email, /health"]
+    apiMw --> apiCtrl
+  end
+
+  subgraph L4["4. Business Logic"]
+    coreSvc["Core & RBAC Services\nEvent, Project, Voting, Result, Auth, User, Role, AuditLog, Hasher"]
+    mailSvc["Email & Crypto Services\nEmailService, EmailAccount, RoundRobin, FluentEmail, DataProtection"]
+    sharedLib["Shared Contracts — Result, PageResult, Enums, Validation"]
+    coreSvc -.-> sharedLib
+    mailSvc -.-> sharedLib
+  end
+
+  subgraph L5["5. Data Access"]
+    dbCtx["AppDbContext — EF Core 8\n16 Entities & Serializable Transactions"]
+    auditInt["Audit Interceptor\nSaveChanges() + HttpContextAuditActorProvider"]
+    dbCtx --> auditInt
+  end
+
+  subgraph L6["6. Storage"]
+    sqlDb[("SQL Server (VotingSystemDb)\n16 Tables + Atomic Tbl_Audit_Log")]
+    extMail(["Gmail SMTP (smtp.gmail.com:587 TLS)\n& Local Key Ring (.keys/)"])
+  end
+
+  browser -->|HTTPS + Cookie| mvcAuth
+  mvcCtrl -->|HTTP/S + Bearer JWT| apiMw
+  apiCtrl --> coreSvc
+  apiCtrl --> mailSvc
+  coreSvc --> dbCtx
+  mailSvc --> dbCtx
+  auditInt -->|Atomic Transaction| sqlDb
+  mailSvc -->|Send OTP & Encrypt Keys| extMail
+
+  classDef primary fill:#1A488E,stroke:#092147,color:#FFFFFF
+  classDef step fill:#E4ECF8,stroke:#97B2DE,color:#092147
+  classDef store fill:#97B2DE,stroke:#1A488E,color:#092147
+
+  class browser,apiCtrl primary
+  class mvcAuth,mvcCtrl,apiMw,coreSvc,mailSvc,sharedLib,dbCtx,auditInt step
+  class sqlDb,extMail store

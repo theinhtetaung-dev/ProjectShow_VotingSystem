@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 957 1376" style="background:#F7F9FC;max-width:100%;height:auto;display:block">
+<text x="28" y="30" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A488E">Voting System — System Architecture</text>
+<text x="28" y="52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#092147">Centered detailed architecture from browser to MVC, WebAPI, Domain, DataAccess, SQL Server, and SMTP.</text>
+<svg x="0" y="68" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 956.4184999999998 1307.1000000000001" width="956.4184999999998" height="1307.1000000000001" style="--bg:#F7F9FC;--fg:#092147;--line:#092147;--accent:#1A488E;--muted:#092147;--surface:#E4ECF8;--border:#97B2DE;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter%2C%20Segoe%20UI%2C%20Arial%2C%20sans-serif:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter, Segoe UI, Arial, sans-serif', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="L1" data-label="1. Client">
+  <rect x="236.87483333333324" y="18" width="348.86099999999993" height="96.9" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="236.87483333333324" y="18" width="348.86099999999993" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="248.87483333333324" y="32" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">1. Client</text>
+</g>
+<g class="subgraph" data-id="L2" data-label="2. Web App — MVC">
+  <rect x="206.12333333333328" y="191.2" width="410.36399999999986" height="189.60000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="206.12333333333328" y="191.2" width="410.36399999999986" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="218.12333333333328" y="205.2" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">2. Web App — MVC</text>
+</g>
+<g class="subgraph" data-id="L3" data-label="3. Web API">
+  <rect x="217.2383333333333" y="457.1" width="388.13399999999984" height="189.60000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="217.2383333333333" y="457.1" width="388.13399999999984" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="229.2383333333333" y="471.1" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">3. Web API</text>
+</g>
+<g class="subgraph" data-id="L4" data-label="4. Business Logic">
+  <rect x="18" y="682.7" width="910.9139999999998" height="174.70000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="18" y="682.7" width="910.9139999999998" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="30" y="696.7" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">4. Business Logic</text>
+</g>
+<g class="subgraph" data-id="L5" data-label="5. Data Access">
+  <rect x="349.08749999999986" y="893.4000000000001" width="359.9759999999999" height="189.60000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="349.08749999999986" y="893.4000000000001" width="359.9759999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="361.08749999999986" y="907.4000000000001" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">5. Data Access</text>
+</g>
+<g class="subgraph" data-id="L6" data-label="6. Storage">
+  <rect x="393.55849999999987" y="1161.3000000000002" width="544.8599999999999" height="127.80000000000001" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="393.55849999999987" y="1161.3000000000002" width="544.8599999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="405.55849999999987" y="1175.3000000000002" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">6. Storage</text>
+</g>
+<polyline class="edge" data-from="browser" data-to="mvcAuth" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTPS + Cookie" points="411.30533333333324,98.9 411.30533333333324,235.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="mvcCtrl" data-to="apiMw" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="HTTP/S + Bearer JWT" points="411.30533333333324,364.8 411.30533333333324,501.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="apiCtrl" data-to="coreSvc" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="411.30533333333324,630.7 411.30533333333324,678.7 241.70699999999997,678.7 241.70699999999997,726.7" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="apiCtrl" data-to="mailSvc" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="411.30533333333324,630.7 411.30533333333324,678.7 688.1639999999999,678.7 688.1639999999999,726.7" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="coreSvc" data-to="dbCtx" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="241.70699999999997,780.5 241.70699999999997,858.95 529.0754999999998,858.95 529.0754999999998,937.4000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="mailSvc" data-to="dbCtx" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="688.1639999999999,780.5 688.1639999999999,858.95 529.0754999999998,858.95 529.0754999999998,937.4000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="auditInt" data-to="sqlDb" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Atomic Transaction" points="529.0754999999998,1067 529.0754999999998,1143.3000000000002 527.6044999999999,1143.3000000000002 527.6044999999999,1205.3000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="mailSvc" data-to="extMail" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Send OTP &amp; Encrypt Keys" points="800.5389999999999,780.5 800.5389999999998,1143.3000000000002 791.0344999999998,1143.3000000000002 791.0344999999998,1205.3000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="mvcAuth" data-to="mvcCtrl" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="411.30533333333324,289 411.30533333333324,311" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="apiMw" data-to="apiCtrl" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="411.30533333333324,554.9000000000001 411.30533333333324,576.9000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="coreSvc" data-to="sharedLib" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="241.70699999999997,780.5 241.70699999999997,792.5 373.75633333333326,792.5 373.75633333333326,804.5" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="mailSvc" data-to="sharedLib" data-style="dotted" data-arrow-start="false" data-arrow-end="true" points="688.1639999999999,780.5 688.1639999999999,792.5 373.75633333333326,792.5 373.75633333333326,804.5" fill="none" stroke="var(--_line)" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="dbCtx" data-to="auditInt" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="529.0754999999998,991.2 529.0754999999998,1013.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="browser" data-to="mvcAuth" data-label="HTTPS + Cookie">
+  <rect x="362.80533333333324" y="137.9" width="96.058" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="410.83433333333323" y="153.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">HTTPS + Cookie</text>
+</g>
+<g class="edge-label" data-from="mvcCtrl" data-to="apiMw" data-label="HTTP/S + Bearer JWT">
+  <rect x="348.30533333333324" y="403.8" width="125.16399999999999" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="410.88733333333323" y="418.95" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">HTTP/S + Bearer JWT</text>
+</g>
+<g class="edge-label" data-from="auditInt" data-to="sqlDb" data-label="Atomic Transaction">
+  <rect x="474.57549999999975" y="1106.0000000000002" width="108.53200000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="528.8414999999998" y="1121.1500000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Atomic Transaction</text>
+</g>
+<g class="edge-label" data-from="mailSvc" data-to="extMail" data-label="Send OTP &amp; Encrypt Keys">
+  <rect x="730.0389999999998" y="1106.0000000000002" width="140.014" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="800.0459999999998" y="1121.1500000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Send OTP &amp; Encrypt Keys</text>
+</g>
+<g class="node" data-id="browser" data-label="Web Browser — Razor Views, Bootstrap, jQuery" data-shape="rectangle">
+  <rect x="252.87483333333324" y="62" width="316.86099999999993" height="36.900000000000006" rx="0" ry="0" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="411.30533333333324" y="80.45" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" dy="4.55">Web Browser — Razor Views, Bootstrap, jQuery</text>
+</g>
+<g class="node" data-id="mvcAuth" data-label="Cookie Auth &amp; SessionFilter
+8h HttpOnly Cookie + Auto-Refreshes Expired JWT" data-shape="rectangle">
+  <rect x="242.87133333333324" y="235.2" width="336.86799999999994" height="53.800000000000004" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="411.30533333333324" y="262.09999999999997" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="411.30533333333324" dy="-3.9000000000000012">Cookie Auth &amp; SessionFilter</tspan><tspan x="411.30533333333324" dy="16.900000000000002">8h HttpOnly Cookie + Auto-Refreshes Expired JWT</tspan></text>
+</g>
+<g class="node" data-id="mvcCtrl" data-label="MVC Controllers &amp; ApiAuthorizationHandler
+Account, Events, Projects, Votings, Results + Bearer JWT" data-shape="rectangle">
+  <rect x="222.12333333333328" y="311" width="378.36399999999986" height="53.800000000000004" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="411.30533333333324" y="337.9" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="411.30533333333324" dy="-3.9000000000000012">MVC Controllers &amp; ApiAuthorizationHandler</tspan><tspan x="411.30533333333324" dy="16.900000000000002">Account, Events, Projects, Votings, Results + Bearer JWT</tspan></text>
+</g>
+<g class="node" data-id="apiMw" data-label="Serilog Request Logger &amp; JWT Role AuthZ
+RequestId Trace + SuperAdmin / Admin / User" data-shape="rectangle">
+  <rect x="258.0618333333332" y="501.1" width="306.48699999999997" height="53.800000000000004" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="411.3053333333332" y="528" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="411.3053333333332" dy="-3.9000000000000012">Serilog Request Logger &amp; JWT Role AuthZ</tspan><tspan x="411.3053333333332" dy="16.900000000000002">RequestId Trace + SuperAdmin / Admin / User</tspan></text>
+</g>
+<g class="node" data-id="apiCtrl" data-label="REST API Controllers
+Auth, Event, Project, Voting, Result, User, Email, /health" data-shape="rectangle">
+  <rect x="233.2383333333333" y="576.9000000000001" width="356.13399999999984" height="53.800000000000004" rx="0" ry="0" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="411.30533333333324" y="603.8000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF"><tspan x="411.30533333333324" dy="-3.9000000000000012">REST API Controllers</tspan><tspan x="411.30533333333324" dy="16.900000000000002">Auth, Event, Project, Voting, Result, User, Email, /health</tspan></text>
+</g>
+<g class="node" data-id="coreSvc" data-label="Core &amp; RBAC Services
+Event, Project, Voting, Result, Auth, User, Role, AuditLog, Hasher" data-shape="rectangle">
+  <rect x="34" y="726.7" width="415.41399999999993" height="53.800000000000004" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="241.70699999999997" y="753.6" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="241.70699999999997" dy="-3.9000000000000012">Core &amp; RBAC Services</tspan><tspan x="241.70699999999997" dy="16.900000000000002">Event, Project, Voting, Result, Auth, User, Role, AuditLog, Hasher</tspan></text>
+</g>
+<g class="node" data-id="mailSvc" data-label="Email &amp; Crypto Services
+EmailService, EmailAccount, RoundRobin, FluentEmail, DataProtection" data-shape="rectangle">
+  <rect x="463.414" y="726.7" width="449.49999999999983" height="53.800000000000004" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="688.1639999999999" y="753.6" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="688.1639999999999" dy="-3.9000000000000012">Email &amp; Crypto Services</tspan><tspan x="688.1639999999999" dy="16.900000000000002">EmailService, EmailAccount, RoundRobin, FluentEmail, DataProtection</tspan></text>
+</g>
+<g class="node" data-id="sharedLib" data-label="Shared Contracts — Result, PageResult, Enums, Validation" data-shape="rectangle">
+  <rect x="185.31533333333334" y="804.5" width="376.8819999999999" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="373.75633333333326" y="822.95" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Shared Contracts — Result, PageResult, Enums, Validation</text>
+</g>
+<g class="node" data-id="dbCtx" data-label="AppDbContext — EF Core 8
+16 Entities &amp; Serializable Transactions" data-shape="rectangle">
+  <rect x="397.6914999999998" y="937.4000000000001" width="262.76800000000003" height="53.800000000000004" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="529.0754999999998" y="964.3000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="529.0754999999998" dy="-3.9000000000000012">AppDbContext — EF Core 8</tspan><tspan x="529.0754999999998" dy="16.900000000000002">16 Entities &amp; Serializable Transactions</tspan></text>
+</g>
+<g class="node" data-id="auditInt" data-label="Audit Interceptor
+SaveChanges() + HttpContextAuditActorProvider" data-shape="rectangle">
+  <rect x="365.08749999999986" y="1013.2" width="327.9759999999999" height="53.800000000000004" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="529.0754999999998" y="1040.1000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="529.0754999999998" dy="-3.9000000000000012">Audit Interceptor</tspan><tspan x="529.0754999999998" dy="16.900000000000002">SaveChanges() + HttpContextAuditActorProvider</tspan></text>
+</g>
+<g class="node" data-id="sqlDb" data-label="SQL Server (VotingSystemDb)
+16 Tables + Atomic Tbl_Audit_Log" data-shape="cylinder">
+  <rect x="409.55849999999987" y="1212.3000000000002" width="236.09199999999996" height="53.80000000000001" fill="#97B2DE" stroke="none" />
+  <line x1="409.55849999999987" y1="1212.3000000000002" x2="409.55849999999987" y2="1266.1000000000001" stroke="#1A488E" stroke-width="0.75" />
+  <line x1="645.6504999999999" y1="1212.3000000000002" x2="645.6504999999999" y2="1266.1000000000001" stroke="#1A488E" stroke-width="0.75" />
+  <ellipse cx="527.6044999999998" cy="1266.1000000000001" rx="118.04599999999998" ry="7" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <ellipse cx="527.6044999999998" cy="1212.3000000000002" rx="118.04599999999998" ry="7" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="527.6044999999998" y="1239.2000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="527.6044999999998" dy="-3.9000000000000012">SQL Server (VotingSystemDb)</tspan><tspan x="527.6044999999998" dy="16.900000000000002">16 Tables + Atomic Tbl_Audit_Log</tspan></text>
+</g>
+<g class="node" data-id="extMail" data-label="Gmail SMTP (smtp.gmail.com:587 TLS)
+&amp; Local Key Ring (.keys/)" data-shape="stadium">
+  <rect x="659.6504999999999" y="1205.3000000000002" width="262.7679999999999" height="53.800000000000004" rx="26.900000000000002" ry="26.900000000000002" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="791.0344999999998" y="1232.2000000000003" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="791.0344999999998" dy="-3.9000000000000012">Gmail SMTP (smtp.gmail.com:587 TLS)</tspan><tspan x="791.0344999999998" dy="16.900000000000002">&amp; Local Key Ring (.keys/)</tspan></text>
+</g>
+</svg>
+</svg>

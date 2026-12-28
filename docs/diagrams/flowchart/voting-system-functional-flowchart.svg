@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1307 1530" style="background:#F7F9FC;max-width:100%;height:auto;display:block">
+<text x="28" y="30" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A488E">Voting System — User &amp; Functional Flow</text>
+<text x="28" y="52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#092147">Unified workflow for SuperAdmin, Admin, Voter, and 12-hour pre-voting OTP email delivery.</text>
+<svg x="0" y="68" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1306.95325 1461.1640000000002" width="1306.95325" height="1461.1640000000002" style="--bg:#F7F9FC;--fg:#092147;--line:#092147;--accent:#1A488E;--muted:#092147;--surface:#E4ECF8;--border:#97B2DE;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter%2C%20Segoe%20UI%2C%20Arial%2C%20sans-serif:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter, Segoe UI, Arial, sans-serif', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<polyline class="edge" data-from="start" data-to="login" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="722.6118333333332,72.9 722.6118333333334,108.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="login" data-to="authOk" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="722.6118333333334,145.8 722.6118333333334,181.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="authOk" data-to="loginErr" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="705.4451666666666,267.63333333333327 705.4451666666666,296.8 638.4340833333333,296.8 638.4340833333333,365.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="authOk" data-to="dash" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="739.7784999999999,267.6333333333335 739.7784999999999,296.8 806.7895833333332,296.8 806.7895833333332,365.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="dash" data-to="saHub" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="SuperAdmin" points="765.5278833333332,402 765.5278833333332,414.00000000000006 229.70225,414.00000000000006 229.70225,488.30000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="dash" data-to="adHub" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Admin" points="793.0356833333333,402 793.0356833333333,594.3360000000001 469.93474999999995,594.3360000000001 469.93475,662.6360000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="dash" data-to="vHub" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="User" points="820.5434833333331,402 820.5434833333331,426.00000000000006 967.5435666666665,426.00000000000006 967.5435666666667,488.30000000000007" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="dash" data-to="logout" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Sign Out" points="848.0512833333332,402 848.0512833333332,414.00000000000006 1093.2915666666665,414.00000000000006 1093.2915666666668,628.71" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="saHub" data-to="saRbac" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.70225,525.2 229.70225,561.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="saRbac" data-to="saAdmin" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.70225,598.1 229.70224999999996,628.1" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="saAdmin" data-to="saVoter" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.70224999999996,665 229.70224999999994,701" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="saVoter" data-to="otpGen" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.70224999999994,737.9 229.70224999999996,754.7180000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="otpGen" data-to="otpSend" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.70224999999996,791.618 229.70224999999996,846.8" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="otpSend" data-to="otpOk" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.70224999999996,883.6999999999999 229.70224999999996,919.6999999999999" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="otpOk" data-to="otpDone" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="213.02958333333328,1003.0633333333333 213.02958333333328,1031.7359999999999 124.03549999999996,1031.7359999999999 124.03549999999998,1100.036" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="otpOk" data-to="otpRetry" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="246.37491666666662,1003.0633333333333 246.37491666666662,1031.7359999999999 335.3689999999999,1031.7359999999999 335.3689999999999,1100.036" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="adHub" data-to="adEvent" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="469.93475,699.5360000000001 469.93474999999995,754.7180000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="adEvent" data-to="adProj" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="469.93474999999995,791.618 469.93474999999995,808.436" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="adProj" data-to="adLimit" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="469.93474999999995,845.336 469.93474999999995,881.336" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="adLimit" data-to="adMail" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="469.93474999999995,918.236 469.93474999999995,958.169" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="adMail" data-to="adPub" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="469.93474999999995,995.069 469.93474999999995,1016.482" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vHub" data-to="vMenu" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="967.5435666666667,525.2 967.5435666666667,561.2000000000002" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vMenu" data-to="vWin" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Vote" points="949.1418999999999,653.2083333333333 949.1418999999999,689.61 785.0412499999998,689.61 785.0412499999998,754.7180000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vWin" data-to="vClosed" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="767.6275833333332,841.7863333333335 767.6275833333332,1117.864 668.6712499999999,1117.864 668.6712499999999,1197.0459999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vWin" data-to="vOtp" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="802.4549166666666,841.7863333333332 802.4549166666666,886.3919999999999 823.4622499999998,886.3919999999999 823.46225,958.169" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vOtp" data-to="vDenied" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="806.7895833333332,1041.532333333333 806.7895833333332,1247.0639999999999 740.0255,1247.0639999999999 740.0255,1315.364" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vOtp" data-to="vPick" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="840.1349166666666,1041.5323333333333 840.1349166666666,1066.728 906.8989999999999,1066.728 906.8989999999999,1135.0279999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vPick" data-to="vCan" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="906.8989999999999,1171.9279999999999 906.8989999999999,1197.0459999999998" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vCan" data-to="vReject" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="890.2263333333333,1280.4093333333333 890.2263333333333,1319.964 824.5737499999998,1319.964 824.5737499999998,1388.2640000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vCan" data-to="vSave" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="923.5716666666665,1280.4093333333333 923.5716666666665,1319.964 989.22425,1319.964 989.22425,1388.2640000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vMenu" data-to="vPub" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Results" points="985.9452333333334,653.2083333333333 985.9452333333334,689.61 1124.8045666666667,689.61 1124.8045666666667,754.7180000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vPub" data-to="vPend" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="No" points="1106.1559,847.9613333333336 1106.1559,937.528 981.9582499999999,937.528 981.9582499999999,1016.482" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="vPub" data-to="vShow" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Yes" points="1143.4532333333332,847.9613333333334 1143.4532333333332,893.802 1180.6947499999999,893.802 1180.6947499999999,958.169" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="edge-label" data-from="authOk" data-to="loginErr" data-label="No">
+  <rect x="622.9340833333333" y="303.8" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="638.2930833333334" y="318.95" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="authOk" data-to="dash" data-label="Yes">
+  <rect x="788.2895833333332" y="303.8" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="806.6185833333332" y="318.95" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="edge-label" data-from="dash" data-to="saHub" data-label="SuperAdmin">
+  <rect x="191.70225" y="421.00000000000006" width="75.86200000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="229.63325" y="436.15000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">SuperAdmin</text>
+</g>
+<g class="edge-label" data-from="dash" data-to="adHub" data-label="Admin">
+  <rect x="446.43474999999995" y="601.3360000000001" width="46.162000000000006" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="469.51574999999997" y="616.4860000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Admin</text>
+</g>
+<g class="edge-label" data-from="dash" data-to="vHub" data-label="User">
+  <rect x="946.5435666666665" y="433.00000000000006" width="41.41" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="967.2485666666665" y="448.15000000000003" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">User</text>
+</g>
+<g class="edge-label" data-from="dash" data-to="logout" data-label="Sign Out">
+  <rect x="1064.7915666666665" y="567.4100000000001" width="56.26" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1092.9215666666666" y="582.5600000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Sign Out</text>
+</g>
+<g class="edge-label" data-from="otpOk" data-to="otpDone" data-label="Yes">
+  <rect x="105.53549999999996" y="1038.7359999999999" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="123.86449999999996" y="1053.886" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="edge-label" data-from="otpOk" data-to="otpRetry" data-label="No">
+  <rect x="319.8689999999999" y="1038.7359999999999" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="335.2279999999999" y="1053.886" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="vMenu" data-to="vWin" data-label="Vote">
+  <rect x="765.0412499999998" y="696.61" width="39.034000000000006" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="784.5582499999998" y="711.76" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Vote</text>
+</g>
+<g class="edge-label" data-from="vWin" data-to="vClosed" data-label="No">
+  <rect x="653.1712499999999" y="1124.864" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="668.5302499999999" y="1140.0140000000001" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="vWin" data-to="vOtp" data-label="Yes">
+  <rect x="804.9622499999998" y="893.3919999999999" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="823.2912499999998" y="908.5419999999999" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="edge-label" data-from="vOtp" data-to="vDenied" data-label="No">
+  <rect x="724.5255" y="1254.0639999999999" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="739.8845" y="1269.214" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="vOtp" data-to="vPick" data-label="Yes">
+  <rect x="888.3989999999999" y="1073.728" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="906.7279999999998" y="1088.8780000000002" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="edge-label" data-from="vCan" data-to="vReject" data-label="No">
+  <rect x="809.0737499999998" y="1326.964" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="824.4327499999998" y="1342.114" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="vCan" data-to="vSave" data-label="Yes">
+  <rect x="970.72425" y="1326.964" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="989.0532499999999" y="1342.114" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="edge-label" data-from="vMenu" data-to="vPub" data-label="Results">
+  <rect x="1097.8045666666667" y="696.61" width="53.290000000000006" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1124.4495666666667" y="711.76" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Results</text>
+</g>
+<g class="edge-label" data-from="vPub" data-to="vPend" data-label="No">
+  <rect x="966.4582499999999" y="944.528" width="30.718000000000004" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="981.81725" y="959.678" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">No</text>
+</g>
+<g class="edge-label" data-from="vPub" data-to="vShow" data-label="Yes">
+  <rect x="1162.1947499999999" y="900.802" width="36.658" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="1180.5237499999998" y="915.952" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Yes</text>
+</g>
+<g class="node" data-id="start" data-label="Open Voting System" data-shape="stadium">
+  <rect x="643.8388333333332" y="36" width="157.546" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="722.6118333333333" y="54.45" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" dy="4.55">Open Voting System</text>
+</g>
+<g class="node" data-id="login" data-label="Sign In (Email &amp; Password)" data-shape="rectangle">
+  <rect x="625.3138333333334" y="108.9" width="194.59599999999998" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="722.6118333333334" y="127.35000000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Sign In (Email &amp; Password)</text>
+</g>
+<g class="node" data-id="authOk" data-label="Valid?" data-shape="diamond">
+  <polygon points="722.6118333333334,181.8 774.1118333333334,233.3 722.6118333333334,284.8 671.1118333333334,233.3" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="722.6118333333334" y="233.3" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Valid?</text>
+</g>
+<g class="node" data-id="loginErr" data-label="Show Login Error" data-shape="rectangle">
+  <rect x="564.8480833333333" y="365.1" width="147.17200000000003" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="638.4340833333333" y="383.55" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Show Login Error</text>
+</g>
+<g class="node" data-id="dash" data-label="Role Dashboard" data-shape="rounded">
+  <rect x="738.0200833333333" y="365.1" width="137.539" height="36.900000000000006" rx="6" ry="6" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="806.7895833333333" y="383.55" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" dy="4.55">Role Dashboard</text>
+</g>
+<g class="node" data-id="saHub" data-label="SuperAdmin" data-shape="rounded">
+  <rect x="172.41825" y="488.30000000000007" width="114.568" height="36.900000000000006" rx="6" ry="6" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="229.70225" y="506.75000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" dy="4.55">SuperAdmin</text>
+</g>
+<g class="node" data-id="adHub" data-label="Admin" data-shape="rounded">
+  <rect x="431.17575" y="662.6360000000001" width="77.518" height="36.900000000000006" rx="6" ry="6" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="469.93475" y="681.0860000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" dy="4.55">Admin</text>
+</g>
+<g class="node" data-id="vHub" data-label="User / Voter" data-shape="rounded">
+  <rect x="911.3710666666666" y="488.30000000000007" width="112.345" height="36.900000000000006" rx="6" ry="6" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="967.5435666666666" y="506.75000000000006" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" dy="4.55">User / Voter</text>
+</g>
+<g class="node" data-id="logout" data-label="Log Out" data-shape="stadium">
+  <rect x="1049.7160666666666" y="628.71" width="87.15100000000001" height="36.900000000000006" rx="18.450000000000003" ry="18.450000000000003" fill="#1A488E" stroke="#092147" stroke-width="0.75" />
+  <text x="1093.2915666666665" y="647.1600000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#FFFFFF" dy="4.55">Log Out</text>
+</g>
+<g class="node" data-id="saRbac" data-label="Manage Users &amp; RBAC" data-shape="rectangle">
+  <rect x="141.29625000000001" y="561.2" width="176.81199999999998" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="229.70225" y="579.6500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Manage Users &amp; RBAC</text>
+</g>
+<g class="node" data-id="saAdmin" data-label="Assign Admin to Event" data-shape="rectangle">
+  <rect x="144.63074999999998" y="628.1" width="170.14299999999997" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="229.70224999999996" y="646.5500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Assign Admin to Event</text>
+</g>
+<g class="node" data-id="saVoter" data-label="Assign Voter to Event" data-shape="rectangle">
+  <rect x="146.11274999999995" y="701" width="167.17899999999997" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="229.70224999999994" y="719.45" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Assign Voter to Event</text>
+</g>
+<g class="node" data-id="otpGen" data-label="12h Before Voting: Generate OTP" data-shape="rectangle">
+  <rect x="114.62025" y="754.7180000000001" width="230.16399999999996" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="229.70225" y="773.1680000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">12h Before Voting: Generate OTP</text>
+</g>
+<g class="node" data-id="otpSend" data-label="Send OTP via Round-Robin SMTP" data-shape="rectangle">
+  <rect x="109.43324999999999" y="846.8" width="240.53799999999995" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="229.70224999999996" y="865.25" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Send OTP via Round-Robin SMTP</text>
+</g>
+<g class="node" data-id="otpOk" data-label="Sent?" data-shape="diamond">
+  <polygon points="229.70224999999996,919.6999999999999 279.72024999999996,969.718 229.70224999999996,1019.736 179.68424999999996,969.718" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="229.70224999999996" y="969.718" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Sent?</text>
+</g>
+<g class="node" data-id="otpDone" data-label="OTP Delivered to Voter" data-shape="rectangle">
+  <rect x="36" y="1100.036" width="176.07099999999997" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="124.03549999999998" y="1118.486" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">OTP Delivered to Voter</text>
+</g>
+<g class="node" data-id="otpRetry" data-label="Retry Next SMTP Account" data-shape="rectangle">
+  <rect x="238.07099999999994" y="1100.036" width="194.59599999999995" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="335.3689999999999" y="1118.486" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Retry Next SMTP Account</text>
+</g>
+<g class="node" data-id="adEvent" data-label="Create Event &amp; Voting Window" data-shape="rectangle">
+  <rect x="362.63325" y="754.7180000000001" width="214.60299999999998" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="469.93474999999995" y="773.1680000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Create Event &amp; Voting Window</text>
+</g>
+<g class="node" data-id="adProj" data-label="Create Projects in Event" data-shape="rectangle">
+  <rect x="378.19425" y="808.436" width="183.481" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="469.93475" y="826.8860000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Create Projects in Event</text>
+</g>
+<g class="node" data-id="adLimit" data-label="Set Voter Vote Limits" data-shape="rectangle">
+  <rect x="389.30924999999996" y="881.336" width="161.251" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="469.93474999999995" y="899.7860000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Set Voter Vote Limits</text>
+</g>
+<g class="node" data-id="adMail" data-label="Configure Email Accounts" data-shape="rectangle">
+  <rect x="374.11875" y="958.169" width="191.63199999999995" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="469.93474999999995" y="976.619" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Configure Email Accounts</text>
+</g>
+<g class="node" data-id="adPub" data-label="Review &amp; Publish Results" data-shape="rectangle">
+  <rect x="375.97124999999994" y="1016.482" width="187.92699999999996" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="469.9347499999999" y="1034.932" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Review &amp; Publish Results</text>
+</g>
+<g class="node" data-id="vMenu" data-label="Action?" data-shape="diamond">
+  <polygon points="967.5435666666666,561.2 1022.7485666666666,616.4050000000001 967.5435666666666,671.6100000000001 912.3385666666666,616.4050000000001" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="967.5435666666666" y="616.4050000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Action?</text>
+</g>
+<g class="node" data-id="vWin" data-label="Voting
+Open?" data-shape="diamond">
+  <polygon points="785.0412499999998,754.7180000000001 837.2822499999997,806.9590000000001 785.0412499999998,859.2 732.8002499999998,806.9590000000001" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="785.0412499999998" y="806.9590000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="785.0412499999998" dy="-3.9000000000000012">Voting</tspan><tspan x="785.0412499999998" dy="16.900000000000002">Open?</tspan></text>
+</g>
+<g class="node" data-id="vClosed" data-label="Show Voting Closed" data-shape="rectangle">
+  <rect x="589.89825" y="1197.0459999999998" width="157.546" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="668.67125" y="1215.4959999999999" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Show Voting Closed</text>
+</g>
+<g class="node" data-id="vOtp" data-label="Valid
+OTP?" data-shape="diamond">
+  <polygon points="823.46225,958.169 873.4802500000001,1008.187 823.46225,1058.205 773.44425,1008.187" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="823.46225" y="1008.187" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="823.46225" dy="-3.9000000000000012">Valid</tspan><tspan x="823.46225" dy="16.900000000000002">OTP?</tspan></text>
+</g>
+<g class="node" data-id="vDenied" data-label="Deny Access" data-shape="rectangle">
+  <rect x="679.4069999999999" y="1315.364" width="121.237" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="740.0255" y="1333.814" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Deny Access</text>
+</g>
+<g class="node" data-id="vPick" data-label="Select Event Project" data-shape="rectangle">
+  <rect x="826.644" y="1135.0279999999998" width="160.51" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="906.899" y="1153.4779999999998" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Select Event Project</text>
+</g>
+<g class="node" data-id="vCan" data-label="Can
+Vote?" data-shape="diamond">
+  <polygon points="906.8989999999999,1197.0459999999998 956.9169999999999,1247.0639999999999 906.8989999999999,1297.0819999999999 856.8809999999999,1247.0639999999999" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="906.8989999999999" y="1247.0639999999999" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="906.8989999999999" dy="-3.9000000000000012">Can</tspan><tspan x="906.8989999999999" dy="16.900000000000002">Vote?</tspan></text>
+</g>
+<g class="node" data-id="vReject" data-label="Reject Vote" data-shape="rectangle">
+  <rect x="770.6242499999998" y="1388.2640000000001" width="107.899" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="824.5737499999998" y="1406.7140000000002" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Reject Vote</text>
+</g>
+<g class="node" data-id="vSave" data-label="Save Vote &amp; Audit Log" data-shape="rectangle">
+  <rect x="904.52325" y="1388.2640000000001" width="169.402" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="989.22425" y="1406.7140000000002" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Save Vote &amp; Audit Log</text>
+</g>
+<g class="node" data-id="vPub" data-label="Result
+Ready?" data-shape="diamond">
+  <polygon points="1124.8045666666665,754.7180000000001 1180.7505666666664,810.6640000000001 1124.8045666666665,866.6100000000001 1068.8585666666665,810.6640000000001" fill="#97B2DE" stroke="#1A488E" stroke-width="0.75" />
+  <text x="1124.8045666666665" y="810.6640000000001" text-anchor="middle" font-size="13" font-weight="500" fill="#092147"><tspan x="1124.8045666666665" dy="-3.9000000000000012">Result</tspan><tspan x="1124.8045666666665" dy="16.900000000000002">Ready?</tspan></text>
+</g>
+<g class="node" data-id="vPend" data-label="Show Pending Notice" data-shape="rectangle">
+  <rect x="899.4802499999998" y="1016.482" width="164.95600000000002" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="981.9582499999999" y="1034.932" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">Show Pending Notice</text>
+</g>
+<g class="node" data-id="vShow" data-label="View Rankings &amp; Prizes" data-shape="rectangle">
+  <rect x="1090.43625" y="958.169" width="180.517" height="36.900000000000006" rx="0" ry="0" fill="#E4ECF8" stroke="#97B2DE" stroke-width="0.75" />
+  <text x="1180.6947499999999" y="976.619" text-anchor="middle" font-size="13" font-weight="500" fill="#092147" dy="4.55">View Rankings &amp; Prizes</text>
+</g>
+</svg>
+</svg>

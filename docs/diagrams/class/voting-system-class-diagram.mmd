@@ -1,0 +1,111 @@
+classDiagram
+  class Role {
+    +int id
+    +string name
+    +bool isActive
+  }
+
+  class Permission {
+    +int id
+    +string name
+    +string code
+  }
+
+  class User {
+    +long id
+    +string name
+    +string email
+    +bool isActive
+  }
+
+  class Event {
+    +long id
+    +string name
+    +string code
+    +DateTime votingStartAt
+    +DateTime votingEndAt
+    +string status
+    +bool isActive
+  }
+
+  class ProjectType {
+    +int id
+    +string name
+    +string code
+  }
+
+  class EmailAccount {
+    +long id
+    +string emailAddress
+    +int priorityOrder
+    +bool isActive
+  }
+
+  class AuditLog {
+    +long id
+    +string action
+    +string entityType
+    +DateTime performedAt
+  }
+
+  class AdminEvent {
+    +long id
+    +DateTime assignedAt
+    +bool isActive
+  }
+
+  class UserEvent {
+    +long id
+    +string accessStatus
+    +DateTime passwordExpiresAt
+    +bool isActive
+  }
+
+  class Project {
+    +long id
+    +string name
+    +int voteCounts
+    +bool isActive
+  }
+
+  class Result {
+    +long id
+    +string status
+    +int version
+    +DateTime publishedAt
+  }
+
+  class Vote {
+    +long id
+    +DateTime votedAt
+  }
+
+  class VotingLimit {
+    +long id
+    +int voteLimit
+    +int voteUsed
+  }
+
+  Role "0..*" --> "0..*" Permission : grants
+  Role "1" --> "0..*" User : has
+
+  User "0..1" --> "0..*" AuditLog : logs
+  User "0..1" --> "0..*" EmailAccount : configures
+  User "1" --> "0..*" AdminEvent : manages
+  User "1" --> "0..*" UserEvent : joins
+
+  Event "1" *-- "0..*" AdminEvent : assigns
+  Event "1" *-- "0..*" UserEvent : registers
+  Event "1" *-- "0..*" Project : contains
+  Event "1" *-- "0..*" Result : publishes
+
+  EmailAccount "1" ..> "0..*" UserEvent : sends OTP
+
+  ProjectType "1" --> "0..*" Project : groups
+  ProjectType "1" --> "0..*" VotingLimit : limits
+
+  Project "1" --> "0..*" Result : earns
+  Project "1" --> "0..*" Vote : receives
+
+  UserEvent "1" --> "0..*" Vote : casts
+  UserEvent "1" *-- "0..*" VotingLimit : sets limit
