@@ -66,7 +66,8 @@ public class RolePermissionService : IRolePermissionService
         {
             if (!roleId.IsPositive())
             {
-                return Result<List<RolePermissionResponseModel>>.ValidationError("Role ID must be greater than zero.");
+                return Result<List<RolePermissionResponseModel>>.ValidationError(
+                    "Role ID must be greater than zero.");
             }
 
             var roleExists = await _dbContext.TblRoles
@@ -103,17 +104,20 @@ public class RolePermissionService : IRolePermissionService
         {
             if (!request.RoleId.IsPositive())
             {
-                return Result<RolePermissionResponseModel>.ValidationError("Role ID must be greater than zero.");
+                return Result<RolePermissionResponseModel>.ValidationError(
+                    "Role ID must be greater than zero.");
             }
 
             if (!request.PermissionId.IsPositive())
             {
-                return Result<RolePermissionResponseModel>.ValidationError("Permission ID must be greater than zero.");
+                return Result<RolePermissionResponseModel>.ValidationError(
+                    "Permission ID must be greater than zero.");
             }
 
             if (request.AssignedBy.HasValue && !request.AssignedBy.Value.IsPositive())
             {
-                return Result<RolePermissionResponseModel>.ValidationError("Assigned by user ID must be greater than zero.");
+                return Result<RolePermissionResponseModel>.ValidationError(
+                    "Assigned by user ID must be greater than zero.");
             }
 
             var role = await _dbContext.TblRoles
@@ -124,7 +128,10 @@ public class RolePermissionService : IRolePermissionService
             }
 
             var permission = await _dbContext.TblPermissions
-                .FirstOrDefaultAsync(x => x.Id == request.PermissionId && x.IsActive && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.Id == request.PermissionId &&
+                    x.IsActive &&
+                    !x.DeleteFlag);
             if (permission == null)
             {
                 return Result<RolePermissionResponseModel>.ValidationError("Permission not found.");
@@ -134,15 +141,18 @@ public class RolePermissionService : IRolePermissionService
                 .AnyAsync(x => x.Id == request.AssignedBy && x.IsActive && !x.DeleteFlag);
             if (request.AssignedBy.HasValue && !assignedByExists)
             {
-                return Result<RolePermissionResponseModel>.ValidationError("Assigned by user not found.");
+                return Result<RolePermissionResponseModel>.ValidationError(
+                    "Assigned by user not found.");
             }
 
             var rolePermission = await _dbContext.TblRolePermissions
-                .FirstOrDefaultAsync(x => x.RoleId == request.RoleId
-                    && x.PermissionId == request.PermissionId);
+                .FirstOrDefaultAsync(x =>
+                    x.RoleId == request.RoleId &&
+                    x.PermissionId == request.PermissionId);
             if (rolePermission != null && !rolePermission.DeleteFlag)
             {
-                return Result<RolePermissionResponseModel>.ValidationError("Permission is already assigned to this role.");
+                return Result<RolePermissionResponseModel>.ValidationError(
+                    "Permission is already assigned to this role.");
             }
 
             if (rolePermission == null)
@@ -182,21 +192,25 @@ public class RolePermissionService : IRolePermissionService
         {
             if (!request.RoleId.IsPositive())
             {
-                return Result<RolePermissionResponseModel>.ValidationError("Role ID must be greater than zero.");
+                return Result<RolePermissionResponseModel>.ValidationError(
+                    "Role ID must be greater than zero.");
             }
 
             if (!request.PermissionId.IsPositive())
             {
-                return Result<RolePermissionResponseModel>.ValidationError("Permission ID must be greater than zero.");
+                return Result<RolePermissionResponseModel>.ValidationError(
+                    "Permission ID must be greater than zero.");
             }
 
             var rolePermission = await _dbContext.TblRolePermissions
-                .FirstOrDefaultAsync(x => x.RoleId == request.RoleId
-                    && x.PermissionId == request.PermissionId
-                    && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.RoleId == request.RoleId &&
+                    x.PermissionId == request.PermissionId &&
+                    !x.DeleteFlag);
             if (rolePermission == null)
             {
-                return Result<RolePermissionResponseModel>.NotFound("Role permission assignment not found.");
+                return Result<RolePermissionResponseModel>.NotFound(
+                    "Role permission assignment not found.");
             }
 
             rolePermission.DeleteFlag = true;

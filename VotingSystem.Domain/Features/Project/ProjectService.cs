@@ -29,8 +29,10 @@ public class ProjectService : IProjectService
             {
                 eventStatus = status.ToEventStatus();
                 if (!eventStatus.IsValidEventStatus())
+                {
                     return Result<PageResult<ProjectResponseModel>>.ValidationError(
                         "Status must be Upcoming, Active, Ended, or Published.");
+                }
             }
 
             var query = _dbContext.TblProjects
@@ -105,28 +107,33 @@ public class ProjectService : IProjectService
     #endregion
 
     #region Create Project
-    public async Task<Result<ProjectResponseModel>> CreateProjectAsync(ProjectCreateRequestModel request)
+    public async Task<Result<ProjectResponseModel>> CreateProjectAsync(
+        ProjectCreateRequestModel request)
     {
         try
         {
             if (!request.Name.IsValidRequiredString(200))
             {
-                return Result<ProjectResponseModel>.ValidationError("Name is required and must not exceed 200 characters.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Name is required and must not exceed 200 characters.");
             }
 
             if (!request.Description.IsValidOptionalString(1000))
             {
-                return Result<ProjectResponseModel>.ValidationError("Description must not exceed 1000 characters.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Description must not exceed 1000 characters.");
             }
 
             if (!request.EventId.IsPositive())
             {
-                return Result<ProjectResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             if (!request.ProjectTypeId.IsPositive())
             {
-                return Result<ProjectResponseModel>.ValidationError("Project type ID must be greater than zero.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Project type ID must be greater than zero.");
             }
 
             var eventExists = await _dbContext.TblEvents
@@ -159,7 +166,10 @@ public class ProjectService : IProjectService
 
             var resModel = await GetResponseModelAsync(newProject.Id);
             if (resModel == null)
-                return Result<ProjectResponseModel>.SystemError("Unable to load the created project.");
+            {
+                return Result<ProjectResponseModel>.SystemError(
+                    "Unable to load the created project.");
+            }
 
             return Result<ProjectResponseModel>.Success(resModel, "Project created successfully.");
         }
@@ -171,7 +181,8 @@ public class ProjectService : IProjectService
     #endregion
 
     #region Update Project
-    public async Task<Result<ProjectResponseModel>> UpdateProject(ProjectUpdateRequestModel request)
+    public async Task<Result<ProjectResponseModel>> UpdateProject(
+        ProjectUpdateRequestModel request)
     {
         try
         {
@@ -182,29 +193,35 @@ public class ProjectService : IProjectService
                 return Result<ProjectResponseModel>.NotFound("Item Not Found!");
             }
 
-            if (request.ExpectedEventId.HasValue && project.EventId != request.ExpectedEventId.Value)
+            if (request.ExpectedEventId.HasValue &&
+                project.EventId != request.ExpectedEventId.Value)
             {
-                return Result<ProjectResponseModel>.ValidationError("Project does not belong to the selected event.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Project does not belong to the selected event.");
             }
 
             if (request.Name != null && !request.Name.IsValidRequiredString(200))
             {
-                return Result<ProjectResponseModel>.ValidationError("Name is required and must not exceed 200 characters.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Name is required and must not exceed 200 characters.");
             }
 
             if (request.Description != null && !request.Description.IsValidOptionalString(1000))
             {
-                return Result<ProjectResponseModel>.ValidationError("Description must not exceed 1000 characters.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Description must not exceed 1000 characters.");
             }
 
             if (request.EventId.HasValue && !request.EventId.Value.IsPositive())
             {
-                return Result<ProjectResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             if (request.ProjectTypeId.HasValue && !request.ProjectTypeId.Value.IsPositive())
             {
-                return Result<ProjectResponseModel>.ValidationError("Project type ID must be greater than zero.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Project type ID must be greater than zero.");
             }
 
             var eventExists = await _dbContext.TblEvents
@@ -253,7 +270,10 @@ public class ProjectService : IProjectService
 
             var resModel = await GetResponseModelAsync(project.Id);
             if (resModel == null)
-                return Result<ProjectResponseModel>.SystemError("Unable to load the updated project.");
+            {
+                return Result<ProjectResponseModel>.SystemError(
+                    "Unable to load the updated project.");
+            }
 
             return Result<ProjectResponseModel>.Success(resModel, "Project updated successfully.");
         }
@@ -278,13 +298,15 @@ public class ProjectService : IProjectService
 
             if (eventId.HasValue && project.EventId != eventId.Value)
             {
-                return Result<ProjectResponseModel>.ValidationError("Project does not belong to the selected event.");
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Project does not belong to the selected event.");
             }
 
             project.DeleteFlag = true;
             project.IsActive = false;
             project.ModifiedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync();
+
             return Result<ProjectResponseModel>.DeleteSuccess("Project deleted successfully.");
         }
         catch (Exception ex)

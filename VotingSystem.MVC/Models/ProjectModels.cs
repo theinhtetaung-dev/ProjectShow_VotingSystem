@@ -4,10 +4,18 @@ namespace VotingSystem.MVC.Models;
 
 public class ProjectCreateRequestModel
 {
-    [Range(1, long.MaxValue)] public long EventId { get; set; }
-    [Range(1, int.MaxValue)] public int ProjectTypeId { get; set; }
-    [Required, StringLength(200)] public string Name { get; set; } = string.Empty;
-    [StringLength(1000)] public string? Description { get; set; }
+    [Range(1, long.MaxValue)]
+    public long EventId { get; set; }
+
+    [Range(1, int.MaxValue)]
+    public int ProjectTypeId { get; set; }
+
+    [Required]
+    [StringLength(200)]
+    public string Name { get; set; } = string.Empty;
+
+    [StringLength(1000)]
+    public string? Description { get; set; }
 }
 
 public class ProjectUpdateRequestModel : ProjectCreateRequestModel

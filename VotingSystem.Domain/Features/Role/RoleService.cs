@@ -77,12 +77,14 @@ public class RoleService : IRoleService
         {
             if (!request.Name.IsValidRequiredString(50))
             {
-                return Result<RoleResponseModel>.ValidationError("Name is required and must not exceed 50 characters.");
+                return Result<RoleResponseModel>.ValidationError(
+                    "Name is required and must not exceed 50 characters.");
             }
 
             if (!request.Description.IsValidOptionalString(255))
             {
-                return Result<RoleResponseModel>.ValidationError("Description must not exceed 255 characters.");
+                return Result<RoleResponseModel>.ValidationError(
+                    "Description must not exceed 255 characters.");
             }
 
             var nameExists = await _dbContext.TblRoles
@@ -132,12 +134,14 @@ public class RoleService : IRoleService
 
             if (request.Name != null && !request.Name.IsValidRequiredString(50))
             {
-                return Result<RoleResponseModel>.ValidationError("Name is required and must not exceed 50 characters.");
+                return Result<RoleResponseModel>.ValidationError(
+                    "Name is required and must not exceed 50 characters.");
             }
 
             if (request.Description != null && !request.Description.IsValidOptionalString(255))
             {
-                return Result<RoleResponseModel>.ValidationError("Description must not exceed 255 characters.");
+                return Result<RoleResponseModel>.ValidationError(
+                    "Description must not exceed 255 characters.");
             }
 
             var nameExists = await _dbContext.TblRoles

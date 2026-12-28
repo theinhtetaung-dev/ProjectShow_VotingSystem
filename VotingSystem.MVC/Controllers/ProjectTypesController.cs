@@ -12,7 +12,9 @@ public class ProjectTypesController : Controller
     private readonly HttpClient _httpClient;
     private readonly ILogger<ProjectTypesController> _logger;
 
-    public ProjectTypesController(IHttpClientFactory httpClientFactory, ILogger<ProjectTypesController> logger)
+    public ProjectTypesController(
+        IHttpClientFactory httpClientFactory,
+        ILogger<ProjectTypesController> logger)
     {
         _httpClient = httpClientFactory.CreateClient("VotingSystemApi");
         _logger = logger;
@@ -22,7 +24,9 @@ public class ProjectTypesController : Controller
     {
         try
         {
-            var result = await _httpClient.GetFromJsonAsync<ApiResult<PageResult<ProjectTypeResponseModel>>>($"{ProjectTypeApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+            var result = await _httpClient
+                .GetFromJsonAsync<ApiResult<PageResult<ProjectTypeResponseModel>>>(
+                    $"{ProjectTypeApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
             if (result?.IsSuccess != true)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load projecttypes.";
@@ -34,7 +38,8 @@ public class ProjectTypesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] = "Unable to connect to the ProjectType API. Please try again.";
+            TempData["ErrorMessage"] =
+                "Unable to connect to the ProjectType API. Please try again.";
             return View(new PageResult<ProjectTypeResponseModel>());
         }
     }
@@ -46,15 +51,20 @@ public class ProjectTypesController : Controller
     public async Task<IActionResult> Create(ProjectTypeCreateRequestModel model)
     {
         if (!ModelState.IsValid)
+        {
             return View(model);
+        }
 
         try
         {
             var response = await _httpClient.PostAsJsonAsync(ProjectTypeApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the projecttype.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result?.Message ?? "Unable to create the projecttype.");
                 return View(model);
             }
 
@@ -64,7 +74,9 @@ public class ProjectTypesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(string.Empty, "Unable to connect to the ProjectType API. Please try again.");
+            ModelState.AddModelError(
+                string.Empty,
+                "Unable to connect to the ProjectType API. Please try again.");
             return View(model);
         }
     }
@@ -73,13 +85,15 @@ public class ProjectTypesController : Controller
     {
         var result = await GetById(id);
         if (result?.IsSuccess != true || result.Data is null)
+        {
             return RedirectToIndexWithError(result?.Message ?? "ProjectType not found.");
+        }
 
         var model = new ProjectTypeUpdateRequestModel
         {
             Id = result.Data.Id,
             Name = result.Data.Name,
-            Code = result.Data.Code,
+            Code = result.Data.Code
         };
         return View(model);
     }
@@ -89,17 +103,25 @@ public class ProjectTypesController : Controller
     public async Task<IActionResult> Edit(int id, ProjectTypeUpdateRequestModel model)
     {
         if (id != model.Id)
+        {
             return BadRequest();
+        }
+
         if (!ModelState.IsValid)
+        {
             return View(model);
+        }
 
         try
         {
             var response = await _httpClient.PatchAsJsonAsync(ProjectTypeApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the projecttype.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result?.Message ?? "Unable to update the projecttype.");
                 return View(model);
             }
 
@@ -109,7 +131,9 @@ public class ProjectTypesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(string.Empty, "Unable to connect to the ProjectType API. Please try again.");
+            ModelState.AddModelError(
+                string.Empty,
+                "Unable to connect to the ProjectType API. Please try again.");
             return View(model);
         }
     }
@@ -118,7 +142,10 @@ public class ProjectTypesController : Controller
     {
         var result = await GetById(id);
         if (result?.IsSuccess != true || result.Data is null)
+        {
             return RedirectToIndexWithError(result?.Message ?? "ProjectType not found.");
+        }
+
         return View(result.Data);
     }
 
@@ -130,14 +157,16 @@ public class ProjectTypesController : Controller
         try
         {
             var response = await _httpClient.DeleteAsync($"{ProjectTypeApiUrl}/{id}");
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
-            TempData[result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage"] =
-                result?.Message ?? "Unable to delete the projecttype.";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
+            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            TempData[messageKey] = result?.Message ?? "Unable to delete the projecttype.";
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] = "Unable to connect to the ProjectType API. Please try again.";
+            TempData["ErrorMessage"] =
+                "Unable to connect to the ProjectType API. Please try again.";
         }
 
         return RedirectToAction(nameof(Index));
@@ -147,7 +176,8 @@ public class ProjectTypesController : Controller
     {
         try
         {
-            return await _httpClient.GetFromJsonAsync<ApiResult<ProjectTypeResponseModel>>($"{ProjectTypeApiUrl}/{id}");
+            return await _httpClient
+                .GetFromJsonAsync<ApiResult<ProjectTypeResponseModel>>($"{ProjectTypeApiUrl}/{id}");
         }
         catch (Exception ex) when (IsApiException(ex))
         {

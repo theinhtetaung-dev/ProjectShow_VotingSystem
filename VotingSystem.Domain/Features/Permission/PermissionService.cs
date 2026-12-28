@@ -74,18 +74,22 @@ public class PermissionService : IPermissionService
     #endregion
 
     #region Create Permission
-    public async Task<Result<PermissionResponseModel>> CreatePermissionAsync(PermissionCreateRequestModel request)
+    public async Task<Result<PermissionResponseModel>> CreatePermissionAsync(
+        PermissionCreateRequestModel request)
     {
         try
         {
             if (!request.Name.IsValidPermissionName())
             {
-                return Result<PermissionResponseModel>.ValidationError("Permission name must use Resource.Action format and must not exceed 100 characters.");
+                return Result<PermissionResponseModel>.ValidationError(
+                    "Permission name must use Resource.Action format " +
+                    "and must not exceed 100 characters.");
             }
 
             if (!request.Description.IsValidOptionalString(255))
             {
-                return Result<PermissionResponseModel>.ValidationError("Description must not exceed 255 characters.");
+                return Result<PermissionResponseModel>.ValidationError(
+                    "Description must not exceed 255 characters.");
             }
 
             await using var transaction = await _dbContext.Database
@@ -122,7 +126,9 @@ public class PermissionService : IPermissionService
                 Code = newPermission.Code,
                 Description = newPermission.Description
             };
-            return Result<PermissionResponseModel>.Success(resModel, "Permission created successfully.");
+            return Result<PermissionResponseModel>.Success(
+                resModel,
+                "Permission created successfully.");
         }
         catch (Exception ex)
         {
@@ -132,7 +138,8 @@ public class PermissionService : IPermissionService
     #endregion
 
     #region Update Permission
-    public async Task<Result<PermissionResponseModel>> UpdatePermission(PermissionUpdateRequestModel request)
+    public async Task<Result<PermissionResponseModel>> UpdatePermission(
+        PermissionUpdateRequestModel request)
     {
         try
         {
@@ -145,12 +152,15 @@ public class PermissionService : IPermissionService
 
             if (request.Name != null && !request.Name.IsValidPermissionName())
             {
-                return Result<PermissionResponseModel>.ValidationError("Permission name must use Resource.Action format and must not exceed 100 characters.");
+                return Result<PermissionResponseModel>.ValidationError(
+                    "Permission name must use Resource.Action format " +
+                    "and must not exceed 100 characters.");
             }
 
             if (request.Description != null && !request.Description.IsValidOptionalString(255))
             {
-                return Result<PermissionResponseModel>.ValidationError("Description must not exceed 255 characters.");
+                return Result<PermissionResponseModel>.ValidationError(
+                    "Description must not exceed 255 characters.");
             }
 
             if (request.Name != null)
@@ -178,7 +188,9 @@ public class PermissionService : IPermissionService
                 Code = permission.Code,
                 Description = permission.Description
             };
-            return Result<PermissionResponseModel>.Success(resModel, "Permission updated successfully.");
+            return Result<PermissionResponseModel>.Success(
+                resModel,
+                "Permission updated successfully.");
         }
         catch (Exception ex)
         {
@@ -203,7 +215,8 @@ public class PermissionService : IPermissionService
             permission.IsActive = false;
             permission.ModifiedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync();
-            return Result<PermissionResponseModel>.DeleteSuccess("Permission deleted successfully.");
+            return Result<PermissionResponseModel>.DeleteSuccess(
+                "Permission deleted successfully.");
         }
         catch (Exception ex)
         {

@@ -88,7 +88,8 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
             await transaction.CommitAsync(cancellationToken);
 
             _logger.LogDebug(
-                "Round Robin selected email account {AccountId} ({EmailAddress}, priority {PriorityOrder}).",
+                "Round Robin selected email account {AccountId} " +
+                "({EmailAddress}, priority {PriorityOrder}).",
                 selectedAccount.Id,
                 selectedAccount.EmailAddress,
                 selectedAccount.PriorityOrder);
@@ -102,7 +103,8 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to select next email account via Round Robin.");
-            return Result<SelectedEmailAccount>.SystemError("Unable to select an email account.");
+            return Result<SelectedEmailAccount>.SystemError(
+                "Unable to select an email account.");
         }
     }
 
@@ -131,8 +133,9 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
 
         foreach (var account in activeAccounts)
         {
-            if (account.PriorityOrder > lastSelectedOrder.Value
-                || (account.PriorityOrder == lastSelectedOrder.Value && account.Id > lastSelectedAccountId.Value))
+            if (account.PriorityOrder > lastSelectedOrder.Value ||
+                (account.PriorityOrder == lastSelectedOrder.Value &&
+                    account.Id > lastSelectedAccountId.Value))
             {
                 return account;
             }

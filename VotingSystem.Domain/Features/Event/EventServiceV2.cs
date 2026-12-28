@@ -4,9 +4,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace VotingSystem.Domain.Features.Event
+namespace VotingSystem.Domain.Features.Event;
+
+internal class EventServiceV2
 {
-    internal class EventServiceV2
-    {
-    }
 }

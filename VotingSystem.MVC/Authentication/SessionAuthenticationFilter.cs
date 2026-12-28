@@ -27,7 +27,8 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
         ActionExecutingContext context,
         ActionExecutionDelegate next)
     {
-        if (IsAnonymousAction(context) || context.HttpContext.User.Identity?.IsAuthenticated != true)
+        if (IsAnonymousAction(context) ||
+            context.HttpContext.User.Identity?.IsAuthenticated != true)
         {
             await next();
             return;
@@ -46,7 +47,10 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
         }
 
         await SignOut(context.HttpContext);
-        context.Result = new RedirectToActionResult("Index", "Account", new { returnUrl = context.HttpContext.Request.Path });
+        context.Result = new RedirectToActionResult(
+            "Index",
+            "Account",
+            new { returnUrl = context.HttpContext.Request.Path });
     }
 
     private static bool IsAnonymousAction(ActionExecutingContext context)
@@ -59,16 +63,22 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
     private static bool AccessTokenIsValid(ISession session)
     {
         var value = session.GetString(AuthSession.AccessTokenExpiresAt);
-        return DateTime.TryParse(value, CultureInfo.InvariantCulture,
-                   DateTimeStyles.RoundtripKind, out var expiresAt)
-               && expiresAt > DateTime.UtcNow.AddSeconds(30)
-               && !string.IsNullOrWhiteSpace(session.GetString(AuthSession.AccessToken));
+        return DateTime.TryParse(
+                value,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind,
+                out var expiresAt) &&
+            expiresAt > DateTime.UtcNow.AddSeconds(30) &&
+            !string.IsNullOrWhiteSpace(session.GetString(AuthSession.AccessToken));
     }
 
     private async Task<bool> TryRefreshToken(HttpContext context)
     {
         var refreshToken = context.Session.GetString(AuthSession.RefreshToken);
-        if (string.IsNullOrWhiteSpace(refreshToken)) return false;
+        if (string.IsNullOrWhiteSpace(refreshToken))
+        {
+            return false;
+        }
 
         try
         {
@@ -76,15 +86,23 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
             using var response = await client.PostAsJsonAsync(
                 "api/Auth/refresh",
                 new RefreshTokenRequestModel { RefreshToken = refreshToken });
-            if (!response.IsSuccessStatusCode) return false;
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
 
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<AuthResponseModel>>();
-            if (result?.IsSuccess != true || result.Data is null) return false;
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<AuthResponseModel>>();
+            if (result?.IsSuccess != true || result.Data is null)
+            {
+                return false;
+            }
 
             SaveTokens(context.Session, result.Data);
             return true;
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+        catch (Exception ex) when (
+            ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
             _logger.LogWarning(ex, "The API token could not be refreshed.");
             return false;
@@ -94,8 +112,11 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
     public static void SaveTokens(ISession session, AuthResponseModel authentication)
     {
         session.SetString(AuthSession.AccessToken, authentication.AccessToken);
-        session.SetString(AuthSession.AccessTokenExpiresAt,
-            authentication.AccessTokenExpiresAt.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture));
+        session.SetString(
+            AuthSession.AccessTokenExpiresAt,
+            authentication.AccessTokenExpiresAt
+                .ToUniversalTime()
+                .ToString("O", CultureInfo.InvariantCulture));
         session.SetString(AuthSession.RefreshToken, authentication.RefreshToken);
     }
 

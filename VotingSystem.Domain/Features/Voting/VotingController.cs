@@ -19,7 +19,9 @@ public class VotingController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<Result<PageResult<VotingResponseModel>>>> GetVotings(int pageNumber = 1, int pageSize = 10)
+    public async Task<ActionResult<Result<PageResult<VotingResponseModel>>>> GetVotings(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         var response = await _votingService.GetVotinglist();
         return response.ToPageResult(pageNumber, pageSize).ToActionResult();
@@ -30,7 +32,10 @@ public class VotingController : ControllerBase
         [FromBody] VoteRequestModel request)
     {
         var subject = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        if (!long.TryParse(subject, out var userId)) return Unauthorized();
+        if (!long.TryParse(subject, out var userId))
+        {
+            return Unauthorized();
+        }
 
         var response = await _votingService.VoteAsync(request, userId);
         return response.ToActionResult();

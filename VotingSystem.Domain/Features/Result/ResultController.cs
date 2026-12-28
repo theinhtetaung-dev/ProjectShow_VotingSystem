@@ -18,7 +18,9 @@ public class ResultController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<Result<PageResult<ResultResponseModel>>>> GetResults(int pageNumber = 1, int pageSize = 10)
+    public async Task<ActionResult<Result<PageResult<ResultResponseModel>>>> GetResults(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         var response = await _resultService.GetResultlist();
         return response.ToPageResult(pageNumber, pageSize).ToActionResult();

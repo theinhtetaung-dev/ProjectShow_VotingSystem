@@ -18,21 +18,24 @@ public class RolePermissionController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<Result<PageResult<RolePermissionResponseModel>>>> GetRolePermissions(int pageNumber = 1, int pageSize = 10)
+    public async Task<ActionResult<Result<PageResult<RolePermissionResponseModel>>>>
+        GetRolePermissions(int pageNumber = 1, int pageSize = 10)
     {
         var response = await _rolePermissionService.GetRolePermissionlist();
         return response.ToPageResult(pageNumber, pageSize).ToActionResult();
     }
 
     [HttpGet("{id:long}")]
-    public async Task<ActionResult<Result<RolePermissionResponseModel>>> GetRolePermissionById(long id)
+    public async Task<ActionResult<Result<RolePermissionResponseModel>>> GetRolePermissionById(
+        long id)
     {
         var response = await _rolePermissionService.GetRolePermissionByID(id);
         return response.ToActionResult();
     }
 
     [HttpGet("role/{roleId:int}")]
-    public async Task<ActionResult<Result<List<RolePermissionResponseModel>>>> GetPermissionsByRoleId(int roleId)
+    public async Task<ActionResult<Result<List<RolePermissionResponseModel>>>>
+        GetPermissionsByRoleId(int roleId)
     {
         var response = await _rolePermissionService.GetRolePermissions(roleId);
         return response.ToActionResult();

@@ -78,40 +78,47 @@ public class AuditLogService : IAuditLogService
     #endregion
 
     #region Create Audit Log
-    public async Task<Result<AuditLogResponseModel>> CreateAuditLogAsync(AuditLogCreateRequestModel request)
+    public async Task<Result<AuditLogResponseModel>> CreateAuditLogAsync(
+        AuditLogCreateRequestModel request)
     {
         try
         {
             if (!request.Action.IsValidRequiredString(100))
             {
-                return Result<AuditLogResponseModel>.ValidationError("Action is required and must not exceed 100 characters.");
+                return Result<AuditLogResponseModel>.ValidationError(
+                    "Action is required and must not exceed 100 characters.");
             }
 
             if (!request.EntityType.IsValidRequiredString(100))
             {
-                return Result<AuditLogResponseModel>.ValidationError("Entity type is required and must not exceed 100 characters.");
+                return Result<AuditLogResponseModel>.ValidationError(
+                    "Entity type is required and must not exceed 100 characters.");
             }
 
             if (request.EntityId.HasValue && !request.EntityId.Value.IsPositive())
             {
-                return Result<AuditLogResponseModel>.ValidationError("Entity ID must be greater than zero.");
+                return Result<AuditLogResponseModel>.ValidationError(
+                    "Entity ID must be greater than zero.");
             }
 
             if (request.PerformedBy.HasValue && !request.PerformedBy.Value.IsPositive())
             {
-                return Result<AuditLogResponseModel>.ValidationError("Performed by user ID must be greater than zero.");
+                return Result<AuditLogResponseModel>.ValidationError(
+                    "Performed by user ID must be greater than zero.");
             }
 
             if (!request.Description.IsValidOptionalString(1000))
             {
-                return Result<AuditLogResponseModel>.ValidationError("Description must not exceed 1000 characters.");
+                return Result<AuditLogResponseModel>.ValidationError(
+                    "Description must not exceed 1000 characters.");
             }
 
             var performedByExists = await _dbContext.TblUsers
                 .AnyAsync(x => x.Id == request.PerformedBy && !x.DeleteFlag);
             if (request.PerformedBy.HasValue && !performedByExists)
             {
-                return Result<AuditLogResponseModel>.ValidationError("Performed by user not found.");
+                return Result<AuditLogResponseModel>.ValidationError(
+                    "Performed by user not found.");
             }
 
             var newAuditLog = new TblAuditLog
@@ -140,7 +147,10 @@ public class AuditLogService : IAuditLogService
                 NewValue = newAuditLog.NewValue,
                 Description = newAuditLog.Description
             };
-            return Result<AuditLogResponseModel>.Success(resModel, "Audit log created successfully.");
+
+            return Result<AuditLogResponseModel>.Success(
+                resModel,
+                "Audit log created successfully.");
         }
         catch (Exception ex)
         {

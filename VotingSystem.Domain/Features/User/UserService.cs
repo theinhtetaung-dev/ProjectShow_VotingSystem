@@ -79,22 +79,26 @@ public class UserService : IUserService
         {
             if (!request.Email.IsValidEmail(255))
             {
-                return Result<UserResponseModel>.ValidationError("Email is required, must be valid, and must not exceed 255 characters.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Email is required, must be valid, and must not exceed 255 characters.");
             }
 
             if (!request.Name.IsValidRequiredString(150))
             {
-                return Result<UserResponseModel>.ValidationError("Name is required and must not exceed 150 characters.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Name is required and must not exceed 150 characters.");
             }
 
             if (!request.PasswordHash.IsValidOptionalString(500))
             {
-                return Result<UserResponseModel>.ValidationError("Password hash must not exceed 500 characters.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Password hash must not exceed 500 characters.");
             }
 
             if (!request.RoleId.IsPositive())
             {
-                return Result<UserResponseModel>.ValidationError("Role ID must be greater than zero.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Role ID must be greater than zero.");
             }
 
             var emailExists = await _dbContext.TblUsers
@@ -154,22 +158,26 @@ public class UserService : IUserService
 
             if (request.Email != null && !request.Email.IsValidEmail(255))
             {
-                return Result<UserResponseModel>.ValidationError("Email is required, must be valid, and must not exceed 255 characters.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Email is required, must be valid, and must not exceed 255 characters.");
             }
 
             if (request.Name != null && !request.Name.IsValidRequiredString(150))
             {
-                return Result<UserResponseModel>.ValidationError("Name is required and must not exceed 150 characters.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Name is required and must not exceed 150 characters.");
             }
 
             if (request.PasswordHash != null && !request.PasswordHash.IsValidOptionalString(500))
             {
-                return Result<UserResponseModel>.ValidationError("Password hash must not exceed 500 characters.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Password hash must not exceed 500 characters.");
             }
 
             if (request.RoleId.HasValue && !request.RoleId.Value.IsPositive())
             {
-                return Result<UserResponseModel>.ValidationError("Role ID must be greater than zero.");
+                return Result<UserResponseModel>.ValidationError(
+                    "Role ID must be greater than zero.");
             }
 
             var emailExists = await _dbContext.TblUsers
@@ -258,29 +266,34 @@ public class UserService : IUserService
     #endregion
 
     #region Assign User To Event
-    public async Task<Result<UserEventResponseModel>> AssignUserToEventAsync(AssignUserToEventRequestModel request)
+    public async Task<Result<UserEventResponseModel>> AssignUserToEventAsync(
+        AssignUserToEventRequestModel request)
     {
         try
         {
             if (!request.UserId.IsPositive())
             {
-                return Result<UserEventResponseModel>.ValidationError("User ID must be greater than zero.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "User ID must be greater than zero.");
             }
 
             if (!request.EventId.IsPositive())
             {
-                return Result<UserEventResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             if (!request.EventPasswordHash.IsValidRequiredString(500))
             {
-                return Result<UserEventResponseModel>.ValidationError("Event password hash is required and must not exceed 500 characters.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "Event password hash is required and must not exceed 500 characters.");
             }
 
             var currentTime = DateTime.UtcNow;
             if (request.PasswordExpiresAt <= currentTime)
             {
-                return Result<UserEventResponseModel>.ValidationError("Password expiry date must be later than the current date.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "Password expiry date must be later than the current date.");
             }
 
             var user = await _dbContext.TblUsers
@@ -293,7 +306,8 @@ public class UserService : IUserService
 
             if (user.Role.Name != "User")
             {
-                return Result<UserEventResponseModel>.ValidationError("Only users with the User role can be assigned as event users.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "Only users with the User role can be assigned as event users.");
             }
 
             var eventExists = await _dbContext.TblEvents
@@ -307,14 +321,18 @@ public class UserService : IUserService
                 .AnyAsync(x => x.Id == request.AssignedBy && x.IsActive && !x.DeleteFlag);
             if (request.AssignedBy.HasValue && !assignedByExists)
             {
-                return Result<UserEventResponseModel>.ValidationError("Assigned by user not found.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "Assigned by user not found.");
             }
 
             var userEvent = await _dbContext.TblUserEvents
-                .FirstOrDefaultAsync(x => x.UserId == request.UserId && x.EventId == request.EventId);
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == request.UserId &&
+                    x.EventId == request.EventId);
             if (userEvent != null && !userEvent.DeleteFlag)
             {
-                return Result<UserEventResponseModel>.ValidationError("User is already assigned to this event.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "User is already assigned to this event.");
             }
 
             if (userEvent == null)
@@ -350,7 +368,9 @@ public class UserService : IUserService
                 PasswordExpiresAt = userEvent.PasswordExpiresAt,
                 AccessStatus = userEvent.AccessStatus
             };
-            return Result<UserEventResponseModel>.Success(resModel, "User assigned to event successfully.");
+            return Result<UserEventResponseModel>.Success(
+                resModel,
+                "User assigned to event successfully.");
         }
         catch (Exception ex)
         {
@@ -360,34 +380,40 @@ public class UserService : IUserService
     #endregion
 
     #region Remove User From Event
-    public async Task<Result<UserEventResponseModel>> RemoveUserFromEventAsync(RemoveUserFromEventRequestModel request)
+    public async Task<Result<UserEventResponseModel>> RemoveUserFromEventAsync(
+        RemoveUserFromEventRequestModel request)
     {
         try
         {
             if (!request.UserId.IsPositive())
             {
-                return Result<UserEventResponseModel>.ValidationError("User ID must be greater than zero.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "User ID must be greater than zero.");
             }
 
             if (!request.EventId.IsPositive())
             {
-                return Result<UserEventResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             var removedByExists = await _dbContext.TblUsers
                 .AnyAsync(x => x.Id == request.RemovedBy && x.IsActive && !x.DeleteFlag);
             if (request.RemovedBy.HasValue && !removedByExists)
             {
-                return Result<UserEventResponseModel>.ValidationError("Removed by user not found.");
+                return Result<UserEventResponseModel>.ValidationError(
+                    "Removed by user not found.");
             }
 
             var userEvent = await _dbContext.TblUserEvents
-                .FirstOrDefaultAsync(x => x.UserId == request.UserId
-                    && x.EventId == request.EventId
-                    && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.UserId == request.UserId &&
+                    x.EventId == request.EventId &&
+                    !x.DeleteFlag);
             if (userEvent == null)
             {
-                return Result<UserEventResponseModel>.NotFound("User event assignment not found.");
+                return Result<UserEventResponseModel>.NotFound(
+                    "User event assignment not found.");
             }
 
             userEvent.AccessStatus = "expired";
@@ -397,7 +423,8 @@ public class UserService : IUserService
             userEvent.DeleteFlag = true;
             await _dbContext.SaveChangesAsync();
 
-            return Result<UserEventResponseModel>.DeleteSuccess("User removed from event successfully.");
+            return Result<UserEventResponseModel>.DeleteSuccess(
+                "User removed from event successfully.");
         }
         catch (Exception ex)
         {
@@ -407,32 +434,40 @@ public class UserService : IUserService
     #endregion
 
     #region Assign Admin To Event
-    public async Task<Result<AdminEventResponseModel>> AssignAdminToEventAsync(AssignAdminToEventRequestModel request)
+    public async Task<Result<AdminEventResponseModel>> AssignAdminToEventAsync(
+        AssignAdminToEventRequestModel request)
     {
         try
         {
             if (!request.AdminUserId.IsPositive())
             {
-                return Result<AdminEventResponseModel>.ValidationError("Admin user ID must be greater than zero.");
+                return Result<AdminEventResponseModel>.ValidationError(
+                    "Admin user ID must be greater than zero.");
             }
 
             if (!request.EventId.IsPositive())
             {
-                return Result<AdminEventResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<AdminEventResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             var adminUser = await _dbContext.TblUsers
                 .Include(x => x.Role)
-                .FirstOrDefaultAsync(x => x.Id == request.AdminUserId && x.IsActive && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.Id == request.AdminUserId &&
+                    x.IsActive &&
+                    !x.DeleteFlag);
             if (adminUser == null)
             {
                 return Result<AdminEventResponseModel>.ValidationError("Admin user not found.");
             }
 
-            var isAdmin = adminUser.Role.Name == "Admin" || adminUser.Role.Name == "SuperAdmin";
+            var isAdmin = adminUser.Role.Name == "Admin" ||
+                adminUser.Role.Name == "SuperAdmin";
             if (!isAdmin)
             {
-                return Result<AdminEventResponseModel>.ValidationError("Only users with an Admin or SuperAdmin role can be assigned as event admins.");
+                return Result<AdminEventResponseModel>.ValidationError(
+                    "Only users with an Admin or SuperAdmin role can be assigned as event admins.");
             }
 
             var eventExists = await _dbContext.TblEvents
@@ -446,14 +481,18 @@ public class UserService : IUserService
                 .AnyAsync(x => x.Id == request.AssignedBy && x.IsActive && !x.DeleteFlag);
             if (request.AssignedBy.HasValue && !assignedByExists)
             {
-                return Result<AdminEventResponseModel>.ValidationError("Assigned by user not found.");
+                return Result<AdminEventResponseModel>.ValidationError(
+                    "Assigned by user not found.");
             }
 
             var adminEvent = await _dbContext.TblAdminEvents
-                .FirstOrDefaultAsync(x => x.AdminUserId == request.AdminUserId && x.EventId == request.EventId);
+                .FirstOrDefaultAsync(x =>
+                    x.AdminUserId == request.AdminUserId &&
+                    x.EventId == request.EventId);
             if (adminEvent != null && !adminEvent.DeleteFlag)
             {
-                return Result<AdminEventResponseModel>.ValidationError("Admin is already assigned to this event.");
+                return Result<AdminEventResponseModel>.ValidationError(
+                    "Admin is already assigned to this event.");
             }
 
             if (adminEvent == null)
@@ -480,7 +519,9 @@ public class UserService : IUserService
                 AssignedAt = adminEvent.AssignedAt,
                 AssignedBy = adminEvent.AssignedBy
             };
-            return Result<AdminEventResponseModel>.Success(resModel, "Admin assigned to event successfully.");
+            return Result<AdminEventResponseModel>.Success(
+                resModel,
+                "Admin assigned to event successfully.");
         }
         catch (Exception ex)
         {
@@ -490,34 +531,40 @@ public class UserService : IUserService
     #endregion
 
     #region Remove Admin From Event
-    public async Task<Result<AdminEventResponseModel>> RemoveAdminFromEventAsync(RemoveAdminFromEventRequestModel request)
+    public async Task<Result<AdminEventResponseModel>> RemoveAdminFromEventAsync(
+        RemoveAdminFromEventRequestModel request)
     {
         try
         {
             if (!request.AdminUserId.IsPositive())
             {
-                return Result<AdminEventResponseModel>.ValidationError("Admin user ID must be greater than zero.");
+                return Result<AdminEventResponseModel>.ValidationError(
+                    "Admin user ID must be greater than zero.");
             }
 
             if (!request.EventId.IsPositive())
             {
-                return Result<AdminEventResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<AdminEventResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             var adminEvent = await _dbContext.TblAdminEvents
-                .FirstOrDefaultAsync(x => x.AdminUserId == request.AdminUserId
-                    && x.EventId == request.EventId
-                    && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.AdminUserId == request.AdminUserId &&
+                    x.EventId == request.EventId &&
+                    !x.DeleteFlag);
             if (adminEvent == null)
             {
-                return Result<AdminEventResponseModel>.NotFound("Admin event assignment not found.");
+                return Result<AdminEventResponseModel>.NotFound(
+                    "Admin event assignment not found.");
             }
 
             adminEvent.IsActive = false;
             adminEvent.DeleteFlag = true;
             await _dbContext.SaveChangesAsync();
 
-            return Result<AdminEventResponseModel>.DeleteSuccess("Admin removed from event successfully.");
+            return Result<AdminEventResponseModel>.DeleteSuccess(
+                "Admin removed from event successfully.");
         }
         catch (Exception ex)
         {

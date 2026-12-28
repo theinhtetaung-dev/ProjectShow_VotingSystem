@@ -82,9 +82,9 @@ public sealed class AuthController : ControllerBase
     private ActionResult<Result<AuthResponseModel>> ToAuthActionResult(
         Result<AuthResponseModel> response)
     {
-        if (response.IsValidationError()
-            && (response.Message == "Invalid email or password."
-                || response.Message == "Invalid or expired refresh token."))
+        if (response.IsValidationError() &&
+            (response.Message == "Invalid email or password." ||
+                response.Message == "Invalid or expired refresh token."))
         {
             return Unauthorized(response);
         }

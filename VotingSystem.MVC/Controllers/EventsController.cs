@@ -12,7 +12,9 @@ public class EventsController : Controller
     private readonly HttpClient _httpClient;
     private readonly ILogger<EventsController> _logger;
 
-    public EventsController(IHttpClientFactory httpClientFactory, ILogger<EventsController> logger)
+    public EventsController(
+        IHttpClientFactory httpClientFactory,
+        ILogger<EventsController> logger)
     {
         _httpClient = httpClientFactory.CreateClient("VotingSystemApi");
         _logger = logger;
@@ -23,7 +25,9 @@ public class EventsController : Controller
     {
         try
         {
-            var result = await _httpClient.GetFromJsonAsync<ApiResult<PageResult<EventResponseModel>>>($"{EventApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+            var result = await _httpClient
+                .GetFromJsonAsync<ApiResult<PageResult<EventResponseModel>>>(
+                    $"{EventApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
 
             if (result is null || !result.IsSuccess)
             {
@@ -46,7 +50,8 @@ public class EventsController : Controller
         ApiResult<EventDashboardViewModel>? result;
         try
         {
-            result = await _httpClient.GetFromJsonAsync<ApiResult<EventDashboardViewModel>>($"{EventApiUrl}/{id}/dashboard");
+            result = await _httpClient.GetFromJsonAsync<ApiResult<EventDashboardViewModel>>(
+                $"{EventApiUrl}/{id}/dashboard");
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -55,7 +60,9 @@ public class EventsController : Controller
         }
 
         if (result?.IsSuccess != true || result.Data is null)
+        {
             return RedirectToIndexWithError(result?.Message ?? "Event not found.");
+        }
 
         return View(result.Data);
     }
@@ -64,46 +71,92 @@ public class EventsController : Controller
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "SuperAdmin")]
     public Task<IActionResult> AssignEventUser(AssignUserToEventRequestModel model) =>
-        RunDashboardOperation(HttpMethod.Post, "api/User/assign-user-to-event", model, model.EventId, "people");
+        RunDashboardOperation(
+            HttpMethod.Post,
+            "api/User/assign-user-to-event",
+            model,
+            model.EventId,
+            "people");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "SuperAdmin")]
     public Task<IActionResult> RemoveEventUser(RemoveUserFromEventRequestModel model) =>
-        RunDashboardOperation(HttpMethod.Post, "api/User/remove-user-from-event", model, model.EventId, "people");
+        RunDashboardOperation(
+            HttpMethod.Post,
+            "api/User/remove-user-from-event",
+            model,
+            model.EventId,
+            "people");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "SuperAdmin")]
     public Task<IActionResult> AssignEventAdmin(AssignAdminToEventRequestModel model) =>
-        RunDashboardOperation(HttpMethod.Post, "api/User/assign-admin-to-event", model, model.EventId, "people");
+        RunDashboardOperation(
+            HttpMethod.Post,
+            "api/User/assign-admin-to-event",
+            model,
+            model.EventId,
+            "people");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = "SuperAdmin")]
     public Task<IActionResult> RemoveEventAdmin(RemoveAdminFromEventRequestModel model) =>
-        RunDashboardOperation(HttpMethod.Post, "api/User/remove-admin-from-event", model, model.EventId, "people");
+        RunDashboardOperation(
+            HttpMethod.Post,
+            "api/User/remove-admin-from-event",
+            model,
+            model.EventId,
+            "people");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> UpdateVotingAllocation(long eventId, VotingLimitUpdateRequestModel model) =>
-        RunDashboardOperation(HttpMethod.Patch, "api/Voting/limit", model, eventId, "allocations");
+    public Task<IActionResult> UpdateVotingAllocation(
+        long eventId,
+        VotingLimitUpdateRequestModel model) =>
+        RunDashboardOperation(
+            HttpMethod.Patch,
+            "api/Voting/limit",
+            model,
+            eventId,
+            "allocations");
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> CreateEventProject(long eventId, int projectTypeId, string name, string? description) =>
-        RunDashboardOperation(HttpMethod.Post, "api/Project", new ProjectCreateRequestModel
+    public Task<IActionResult> CreateEventProject(
+        long eventId,
+        int projectTypeId,
+        string name,
+        string? description)
+    {
+        var model = new ProjectCreateRequestModel
         {
             EventId = eventId,
             ProjectTypeId = projectTypeId,
             Name = name,
             Description = description
-        }, eventId, "projects");
+        };
+
+        return RunDashboardOperation(
+            HttpMethod.Post,
+            "api/Project",
+            model,
+            eventId,
+            "projects");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public Task<IActionResult> EditEventProject(long eventId, long id, int projectTypeId, string name, string? description) =>
-        RunDashboardOperation(HttpMethod.Patch, "api/Project", new ProjectUpdateRequestModel
+    public Task<IActionResult> EditEventProject(
+        long eventId,
+        long id,
+        int projectTypeId,
+        string name,
+        string? description)
+    {
+        var model = new ProjectUpdateRequestModel
         {
             Id = id,
             ExpectedEventId = eventId,
@@ -111,12 +164,25 @@ public class EventsController : Controller
             ProjectTypeId = projectTypeId,
             Name = name,
             Description = description
-        }, eventId, "projects");
+        };
+
+        return RunDashboardOperation(
+            HttpMethod.Patch,
+            "api/Project",
+            model,
+            eventId,
+            "projects");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     public Task<IActionResult> DeleteEventProject(long eventId, long id) =>
-        RunDashboardOperation(HttpMethod.Delete, $"api/Project/{id}?eventId={eventId}", null, eventId, "projects");
+        RunDashboardOperation(
+            HttpMethod.Delete,
+            $"api/Project/{id}?eventId={eventId}",
+            null,
+            eventId,
+            "projects");
 
     public IActionResult Create()
     {
@@ -137,16 +203,21 @@ public class EventsController : Controller
     public async Task<IActionResult> Create(EventCreateRequestModel model)
     {
         if (!ModelState.IsValid)
+        {
             return View(model);
+        }
 
         try
         {
             var response = await _httpClient.PostAsJsonAsync(EventApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<EventResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<EventResponseModel>>();
 
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the event.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result?.Message ?? "Unable to create the event.");
                 return View(model);
             }
 
@@ -156,7 +227,9 @@ public class EventsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(string.Empty, "Unable to connect to the Event API. Please try again.");
+            ModelState.AddModelError(
+                string.Empty,
+                "Unable to connect to the Event API. Please try again.");
             return View(model);
         }
     }
@@ -165,7 +238,9 @@ public class EventsController : Controller
     {
         var result = await GetEventById(id);
         if (result?.IsSuccess != true || result.Data is null)
+        {
             return RedirectToIndexWithError(result?.Message ?? "Event not found.");
+        }
 
         var model = new EventUpdateRequestModel
         {
@@ -190,19 +265,26 @@ public class EventsController : Controller
     public async Task<IActionResult> Edit(long id, EventUpdateRequestModel model)
     {
         if (id != model.Id)
+        {
             return BadRequest();
+        }
 
         if (!ModelState.IsValid)
+        {
             return View(model);
+        }
 
         try
         {
             var response = await _httpClient.PatchAsJsonAsync(EventApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<EventResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<EventResponseModel>>();
 
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the event.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result?.Message ?? "Unable to update the event.");
                 return View(model);
             }
 
@@ -212,7 +294,9 @@ public class EventsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(string.Empty, "Unable to connect to the Event API. Please try again.");
+            ModelState.AddModelError(
+                string.Empty,
+                "Unable to connect to the Event API. Please try again.");
             return View(model);
         }
     }
@@ -221,7 +305,9 @@ public class EventsController : Controller
     {
         var result = await GetEventById(id);
         if (result?.IsSuccess != true || result.Data is null)
+        {
             return RedirectToIndexWithError(result?.Message ?? "Event not found.");
+        }
 
         return View(result.Data);
     }
@@ -234,10 +320,11 @@ public class EventsController : Controller
         try
         {
             var response = await _httpClient.DeleteAsync($"{EventApiUrl}/{id}");
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<EventResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<EventResponseModel>>();
 
-            TempData[result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage"] =
-                result?.Message ?? "Unable to delete the event.";
+            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            TempData[messageKey] = result?.Message ?? "Unable to delete the event.";
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -252,7 +339,8 @@ public class EventsController : Controller
     {
         try
         {
-            return await _httpClient.GetFromJsonAsync<ApiResult<EventResponseModel>>($"{EventApiUrl}/{id}");
+            return await _httpClient
+                .GetFromJsonAsync<ApiResult<EventResponseModel>>($"{EventApiUrl}/{id}");
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -272,12 +360,15 @@ public class EventsController : Controller
         {
             using var request = new HttpRequestMessage(method, url);
             if (model != null)
+            {
                 request.Content = JsonContent.Create(model);
+            }
 
             using var response = await _httpClient.SendAsync(request);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<System.Text.Json.JsonElement>>();
-            TempData[result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage"] =
-                result?.Message ?? "The event operation failed.";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<System.Text.Json.JsonElement>>();
+            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            TempData[messageKey] = result?.Message ?? "The event operation failed.";
         }
         catch (Exception ex) when (IsApiException(ex))
         {

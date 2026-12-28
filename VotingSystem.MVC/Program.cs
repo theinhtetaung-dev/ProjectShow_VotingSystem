@@ -32,29 +32,35 @@ builder.Services.AddAuthorization(options =>
     // New MVC actions are protected unless they explicitly use [AllowAnonymous].
     options.FallbackPolicy = options.DefaultPolicy;
 });
-var apiClient = builder.Services.AddHttpClient("VotingSystemApi", client =>
-{
-    client.BaseAddress = new Uri(
-        builder.Configuration["ApiSettings:BaseUrl"]
-        ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured."));
-}).AddHttpMessageHandler<ApiAuthorizationHandler>();
-var authApiClient = builder.Services.AddHttpClient("VotingSystemAuthApi", client =>
-{
-    client.BaseAddress = new Uri(
-        builder.Configuration["ApiSettings:BaseUrl"]
-        ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured."));
-});
+var apiClient = builder.Services
+    .AddHttpClient("VotingSystemApi", client =>
+    {
+        client.BaseAddress = new Uri(
+            builder.Configuration["ApiSettings:BaseUrl"]
+            ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured."));
+    })
+    .AddHttpMessageHandler<ApiAuthorizationHandler>();
+
+var authApiClient = builder.Services
+    .AddHttpClient("VotingSystemAuthApi", client =>
+    {
+        client.BaseAddress = new Uri(
+            builder.Configuration["ApiSettings:BaseUrl"]
+            ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured."));
+    });
 
 if (builder.Environment.IsDevelopment())
 {
     // The local API uses the ASP.NET Core development certificate.
     apiClient.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
     {
-        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        ServerCertificateCustomValidationCallback =
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
     });
     authApiClient.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
     {
-        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        ServerCertificateCustomValidationCallback =
+            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
     });
 }
 
@@ -64,7 +70,8 @@ var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // The default HSTS value is 30 days.
+    // You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 

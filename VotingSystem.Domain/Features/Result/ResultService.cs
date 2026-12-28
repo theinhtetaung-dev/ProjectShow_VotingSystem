@@ -91,38 +91,45 @@ public class ResultService : IResultService
     #endregion
 
     #region Create Result
-    public async Task<Result<ResultResponseModel>> CreateResultAsync(ResultCreateRequestModel request)
+    public async Task<Result<ResultResponseModel>> CreateResultAsync(
+        ResultCreateRequestModel request)
     {
         try
         {
             if (!request.EventId.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             if (!request.ProjectId.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Project ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Project ID must be greater than zero.");
             }
 
             if (!request.Status.IsValidResultStatus())
             {
-                return Result<ResultResponseModel>.ValidationError("Status must be first_prize, second_prize, third_prize, or normal.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Status must be first_prize, second_prize, third_prize, or normal.");
             }
 
             if (!request.Version.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Version must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Version must be greater than zero.");
             }
 
             if (request.ReviewedBy.HasValue && !request.ReviewedBy.Value.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Reviewed by user ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Reviewed by user ID must be greater than zero.");
             }
 
             if (request.PublishedBy.HasValue && !request.PublishedBy.Value.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Published by user ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Published by user ID must be greater than zero.");
             }
 
             var eventExists = await _dbContext.TblEvents
@@ -141,7 +148,8 @@ public class ResultService : IResultService
 
             if (project.EventId != request.EventId)
             {
-                return Result<ResultResponseModel>.ValidationError("Project does not belong to the selected event.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Project does not belong to the selected event.");
             }
 
             var reviewedByExists = await _dbContext.TblUsers
@@ -159,12 +167,14 @@ public class ResultService : IResultService
             }
 
             var resultExists = await _dbContext.TblResults
-                .AnyAsync(x => x.EventId == request.EventId
-                    && x.ProjectId == request.ProjectId
-                    && x.Version == request.Version);
+                .AnyAsync(x =>
+                    x.EventId == request.EventId &&
+                    x.ProjectId == request.ProjectId &&
+                    x.Version == request.Version);
             if (resultExists)
             {
-                return Result<ResultResponseModel>.ValidationError("Result already exists for this event, project, and version.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Result already exists for this event, project, and version.");
             }
 
             var newResult = new TblResult
@@ -222,32 +232,38 @@ public class ResultService : IResultService
 
             if (request.EventId.HasValue && !request.EventId.Value.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Event ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Event ID must be greater than zero.");
             }
 
             if (request.ProjectId.HasValue && !request.ProjectId.Value.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Project ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Project ID must be greater than zero.");
             }
 
             if (request.Status.HasValue && !request.Status.Value.IsValidResultStatus())
             {
-                return Result<ResultResponseModel>.ValidationError("Status must be first_prize, second_prize, third_prize, or normal.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Status must be first_prize, second_prize, third_prize, or normal.");
             }
 
             if (request.Version.HasValue && !request.Version.Value.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Version must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Version must be greater than zero.");
             }
 
             if (request.ReviewedBy.HasValue && !request.ReviewedBy.Value.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Reviewed by user ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Reviewed by user ID must be greater than zero.");
             }
 
             if (request.PublishedBy.HasValue && !request.PublishedBy.Value.IsPositive())
             {
-                return Result<ResultResponseModel>.ValidationError("Published by user ID must be greater than zero.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Published by user ID must be greater than zero.");
             }
 
             var eventId = request.EventId ?? result.EventId;
@@ -271,7 +287,8 @@ public class ResultService : IResultService
 
             if (relationshipChanged && project!.EventId != eventId)
             {
-                return Result<ResultResponseModel>.ValidationError("Project does not belong to the selected event.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Project does not belong to the selected event.");
             }
 
             var reviewedByExists = await _dbContext.TblUsers
@@ -289,16 +306,18 @@ public class ResultService : IResultService
             }
 
             var resultExists = await _dbContext.TblResults
-                .AnyAsync(x => x.EventId == eventId
-                    && x.ProjectId == projectId
-                    && x.Version == version
-                    && x.Id != request.Id);
-            var uniqueFieldsChanged = request.EventId.HasValue
-                || request.ProjectId.HasValue
-                || request.Version.HasValue;
+                .AnyAsync(x =>
+                    x.EventId == eventId &&
+                    x.ProjectId == projectId &&
+                    x.Version == version &&
+                    x.Id != request.Id);
+            var uniqueFieldsChanged = request.EventId.HasValue ||
+                request.ProjectId.HasValue ||
+                request.Version.HasValue;
             if (uniqueFieldsChanged && resultExists)
             {
-                return Result<ResultResponseModel>.ValidationError("Result already exists for this event, project, and version.");
+                return Result<ResultResponseModel>.ValidationError(
+                    "Result already exists for this event, project, and version.");
             }
 
             if (request.EventId.HasValue)

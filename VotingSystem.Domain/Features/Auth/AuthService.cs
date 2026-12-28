@@ -36,14 +36,16 @@ public sealed class AuthService : IAuthService
     {
         try
         {
-            if (!request.Email.IsValidEmail(255) || !request.Password.IsValidRequiredString(500))
+            if (!request.Email.IsValidEmail(255) ||
+                !request.Password.IsValidRequiredString(500))
             {
                 return InvalidCredentials();
             }
 
             if (!request.DeviceName.IsValidOptionalString(200))
             {
-                return Result<AuthResponseModel>.ValidationError("Device name must not exceed 200 characters.");
+                return Result<AuthResponseModel>.ValidationError(
+                    "Device name must not exceed 200 characters.");
             }
 
             var normalizedEmail = request.Email.Trim();
@@ -167,7 +169,9 @@ public sealed class AuthService : IAuthService
                 return InvalidRefreshToken();
             }
 
-            var permissions = await GetPermissionCodesAsync(currentToken.User.RoleId, cancellationToken);
+            var permissions = await GetPermissionCodesAsync(
+                currentToken.User.RoleId,
+                cancellationToken);
             var response = CreateTokenPair(
                 currentToken.User,
                 permissions,
@@ -344,7 +348,8 @@ public sealed class AuthService : IAuthService
 
     private static string HashToken(string token)
     {
-        return Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
+        return Convert.ToHexString(
+            SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
     }
 
     private static void RevokeToken(

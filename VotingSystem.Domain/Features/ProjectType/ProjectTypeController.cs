@@ -18,7 +18,9 @@ public class ProjectTypeController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<Result<PageResult<ProjectTypeResponseModel>>>> GetProjectTypes(int pageNumber = 1, int pageSize = 10)
+    public async Task<ActionResult<Result<PageResult<ProjectTypeResponseModel>>>> GetProjectTypes(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         var response = await _projectTypeService.GetProjectTypelist();
         return response.ToPageResult(pageNumber, pageSize).ToActionResult();

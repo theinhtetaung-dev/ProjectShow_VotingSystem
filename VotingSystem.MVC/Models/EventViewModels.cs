@@ -37,19 +37,39 @@ public abstract class EventRequestModel : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (EndDate <= StartDate)
-            yield return new ValidationResult("Event end must be later than event start.", [nameof(EndDate)]);
+        {
+            yield return new ValidationResult(
+                "Event end must be later than event start.",
+                [nameof(EndDate)]);
+        }
 
         if (VotingEndAt <= VotingStartAt)
-            yield return new ValidationResult("Voting end must be later than voting start.", [nameof(VotingEndAt)]);
+        {
+            yield return new ValidationResult(
+                "Voting end must be later than voting start.",
+                [nameof(VotingEndAt)]);
+        }
 
         if (VotingStartAt < StartDate || VotingEndAt > EndDate)
-            yield return new ValidationResult("Voting dates must be within the event date range.", [nameof(VotingStartAt), nameof(VotingEndAt)]);
+        {
+            yield return new ValidationResult(
+                "Voting dates must be within the event date range.",
+                [nameof(VotingStartAt), nameof(VotingEndAt)]);
+        }
 
         if (ResultShowStartAt.HasValue != ResultShowEndAt.HasValue)
-            yield return new ValidationResult("Both result show dates are required when either one is entered.", [nameof(ResultShowStartAt), nameof(ResultShowEndAt)]);
+        {
+            yield return new ValidationResult(
+                "Both result show dates are required when either one is entered.",
+                [nameof(ResultShowStartAt), nameof(ResultShowEndAt)]);
+        }
 
         if (ResultShowStartAt.HasValue && ResultShowEndAt <= ResultShowStartAt)
-            yield return new ValidationResult("Result show end must be later than result show start.", [nameof(ResultShowEndAt)]);
+        {
+            yield return new ValidationResult(
+                "Result show end must be later than result show start.",
+                [nameof(ResultShowEndAt)]);
+        }
     }
 }
 

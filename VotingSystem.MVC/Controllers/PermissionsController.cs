@@ -12,7 +12,9 @@ public class PermissionsController : Controller
     private readonly HttpClient _httpClient;
     private readonly ILogger<PermissionsController> _logger;
 
-    public PermissionsController(IHttpClientFactory httpClientFactory, ILogger<PermissionsController> logger)
+    public PermissionsController(
+        IHttpClientFactory httpClientFactory,
+        ILogger<PermissionsController> logger)
     {
         _httpClient = httpClientFactory.CreateClient("VotingSystemApi");
         _logger = logger;
@@ -22,7 +24,9 @@ public class PermissionsController : Controller
     {
         try
         {
-            var result = await _httpClient.GetFromJsonAsync<ApiResult<PageResult<PermissionResponseModel>>>($"{PermissionApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+            var result = await _httpClient
+                .GetFromJsonAsync<ApiResult<PageResult<PermissionResponseModel>>>(
+                    $"{PermissionApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
             if (result?.IsSuccess != true)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load permissions.";
@@ -34,7 +38,8 @@ public class PermissionsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] = "Unable to connect to the Permission API. Please try again.";
+            TempData["ErrorMessage"] =
+                "Unable to connect to the Permission API. Please try again.";
             return View(new PageResult<PermissionResponseModel>());
         }
     }
@@ -46,15 +51,20 @@ public class PermissionsController : Controller
     public async Task<IActionResult> Create(PermissionCreateRequestModel model)
     {
         if (!ModelState.IsValid)
+        {
             return View(model);
+        }
 
         try
         {
             var response = await _httpClient.PostAsJsonAsync(PermissionApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<PermissionResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<PermissionResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the permission.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result?.Message ?? "Unable to create the permission.");
                 return View(model);
             }
 
@@ -64,7 +74,9 @@ public class PermissionsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(string.Empty, "Unable to connect to the Permission API. Please try again.");
+            ModelState.AddModelError(
+                string.Empty,
+                "Unable to connect to the Permission API. Please try again.");
             return View(model);
         }
     }
@@ -73,13 +85,15 @@ public class PermissionsController : Controller
     {
         var result = await GetById(id);
         if (result?.IsSuccess != true || result.Data is null)
+        {
             return RedirectToIndexWithError(result?.Message ?? "Permission not found.");
+        }
 
         var model = new PermissionUpdateRequestModel
         {
             Id = result.Data.Id,
             Name = result.Data.Name,
-            Description = result.Data.Description,
+            Description = result.Data.Description
         };
         return View(model);
     }
@@ -89,17 +103,25 @@ public class PermissionsController : Controller
     public async Task<IActionResult> Edit(int id, PermissionUpdateRequestModel model)
     {
         if (id != model.Id)
+        {
             return BadRequest();
+        }
+
         if (!ModelState.IsValid)
+        {
             return View(model);
+        }
 
         try
         {
             var response = await _httpClient.PatchAsJsonAsync(PermissionApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<PermissionResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<PermissionResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the permission.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result?.Message ?? "Unable to update the permission.");
                 return View(model);
             }
 
@@ -109,7 +131,9 @@ public class PermissionsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(string.Empty, "Unable to connect to the Permission API. Please try again.");
+            ModelState.AddModelError(
+                string.Empty,
+                "Unable to connect to the Permission API. Please try again.");
             return View(model);
         }
     }
@@ -118,7 +142,10 @@ public class PermissionsController : Controller
     {
         var result = await GetById(id);
         if (result?.IsSuccess != true || result.Data is null)
+        {
             return RedirectToIndexWithError(result?.Message ?? "Permission not found.");
+        }
+
         return View(result.Data);
     }
 
@@ -130,14 +157,16 @@ public class PermissionsController : Controller
         try
         {
             var response = await _httpClient.DeleteAsync($"{PermissionApiUrl}/{id}");
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<PermissionResponseModel>>();
-            TempData[result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage"] =
-                result?.Message ?? "Unable to delete the permission.";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<PermissionResponseModel>>();
+            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            TempData[messageKey] = result?.Message ?? "Unable to delete the permission.";
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] = "Unable to connect to the Permission API. Please try again.";
+            TempData["ErrorMessage"] =
+                "Unable to connect to the Permission API. Please try again.";
         }
 
         return RedirectToAction(nameof(Index));
@@ -147,7 +176,8 @@ public class PermissionsController : Controller
     {
         try
         {
-            return await _httpClient.GetFromJsonAsync<ApiResult<PermissionResponseModel>>($"{PermissionApiUrl}/{id}");
+            return await _httpClient
+                .GetFromJsonAsync<ApiResult<PermissionResponseModel>>($"{PermissionApiUrl}/{id}");
         }
         catch (Exception ex) when (IsApiException(ex))
         {

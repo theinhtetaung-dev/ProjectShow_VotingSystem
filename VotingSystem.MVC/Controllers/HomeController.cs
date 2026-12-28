@@ -16,7 +16,9 @@ public class HomeController : Controller
         _logger = logger;
     }
 
-    public async Task<IActionResult> Index([FromServices] IHttpClientFactory clients, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(
+        [FromServices] IHttpClientFactory clients,
+        CancellationToken cancellationToken)
     {
         var api = clients.CreateClient("VotingSystemApi");
         var canManage = User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
@@ -26,20 +28,26 @@ public class HomeController : Controller
             metrics.Add(ReadTotal<EventResponseModel>("Events", "Event"));
             metrics.Add(ReadTotal<ProjectResponseModel>("Projects", "Project"));
         }
+
         metrics.Add(ReadTotal<VotingResponseModel>("Voting records", "Voting"));
         metrics.Add(ReadTotal<ResultResponseModel>("Results", "Result"));
         ViewData["Metrics"] = await Task.WhenAll(metrics);
 
         try
         {
-            var projectResult = await api.GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(
-                "api/Project?pageNumber=1&pageSize=6", cancellationToken);
+            var projectResult = await api
+                .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(
+                    "api/Project?pageNumber=1&pageSize=6",
+                    cancellationToken);
             if (projectResult?.IsSuccess == true && projectResult.Data?.Items?.Count > 0)
             {
                 ViewData["TopProjects"] = projectResult.Data.Items;
             }
         }
-        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
+        catch (Exception ex) when (
+            ex is HttpRequestException or
+                System.Text.Json.JsonException or
+                TaskCanceledException)
         {
             _logger.LogWarning(ex, "Could not load top projects for dashboard");
         }
@@ -51,10 +59,14 @@ public class HomeController : Controller
             try
             {
                 var result = await api.GetFromJsonAsync<ApiResult<PageResult<T>>>(
-                    $"api/{endpoint}?pageNumber=1&pageSize=10", cancellationToken);
+                    $"api/{endpoint}?pageNumber=1&pageSize=10",
+                    cancellationToken);
                 return (label, result?.IsSuccess == true ? result.Data?.TotalCount : null);
             }
-            catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or TaskCanceledException)
+            catch (Exception ex) when (
+                ex is HttpRequestException or
+                    System.Text.Json.JsonException or
+                    TaskCanceledException)
             {
                 _logger.LogWarning(ex, "Could not load dashboard metric {Metric}", label);
                 return (label, null);

@@ -134,10 +134,12 @@ public static class DevCode
         return votingStartAt >= eventStartAt && votingEndAt <= eventEndAt;
     }
 
-    public static bool IsValidResultShowDate(this DateTime? resultShowEndAt, DateTime? resultShowStartAt)
+    public static bool IsValidResultShowDate(
+        this DateTime? resultShowEndAt,
+        DateTime? resultShowStartAt)
     {
-        return !resultShowStartAt.HasValue
-            || !resultShowEndAt.HasValue
-            || resultShowEndAt > resultShowStartAt;
+        return !resultShowStartAt.HasValue ||
+            !resultShowEndAt.HasValue ||
+            resultShowEndAt > resultShowStartAt;
     }
 }

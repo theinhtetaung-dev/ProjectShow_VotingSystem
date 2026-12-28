@@ -9,7 +9,7 @@ namespace VotingSystem.Shared;
 public class Result<T>
 {
     public bool IsSuccess { get; set; }
-    public bool IsError { get { return !IsSuccess; } }
+    public bool IsError => !IsSuccess;
     public string Message { get; set; } = null!;
     public T? Data { get; set; }
 
@@ -19,9 +19,6 @@ public class Result<T>
     private EnumRespType Type { get; set; }
 
     public EnumRespType GetEnumRespType() => Type;
-
-
-
 
     public static Result<T> Success(T data, string message = "Success")
     {
@@ -55,7 +52,6 @@ public class Result<T>
         };
     }
 
-
     public static Result<T> SystemError(string message, T? data = default)
     {
         return new Result<T>()
@@ -67,7 +63,6 @@ public class Result<T>
         };
     }
 
-
     public static Result<T> NotFound(string message, T? data = default)
     {
         return new Result<T>()
@@ -78,7 +73,6 @@ public class Result<T>
             Message = message
         };
     }
-
 
     public enum EnumRespType
     {
