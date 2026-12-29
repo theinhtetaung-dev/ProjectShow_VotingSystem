@@ -1,0 +1,33 @@
+@model ProjectTypeResponseModel
+@{
+    ViewData["Title"] = "Delete Project Type";
+}
+
+<div class="view is-active">
+    <div class="page-head">
+        <div>
+            <h1 class="text-danger">Delete project type</h1>
+        </div>
+        <a asp-action="Index" class="btn btn-ghost">
+            <i data-lucide="arrow-left"></i>
+            <span>Back</span>
+        </a>
+    </div>
+
+    <div class="panel material" style="border-color:#E39CAC">
+        <h3 class="h5 mb-2">Confirm deletion</h3>
+        <p class="text-sub mb-4"><strong>@Model.Name</strong> (<span style="font-family:monospace">@Model.Code</span>)</p>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"
+              data-confirm-title="Delete project type?"
+              data-confirm-message="Delete @Model.Name (@Model.Code)? Projects and voting limits linked to this type may be affected."
+              data-confirm-button-text="Yes, delete project type">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">
+                <i data-lucide="trash-2"></i>
+                <span>Delete project type</span>
+            </button>
+            <a asp-action="Index" class="btn btn-ghost">Cancel</a>
+        </form>
+    </div>
+</div>
