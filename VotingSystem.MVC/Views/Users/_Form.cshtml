@@ -1,0 +1,39 @@
+@model UserCreateRequestModel
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label">Full name</label>
+        <div class="input-wrap">
+            <i data-lucide="user"></i>
+            <input asp-for="Name" class="input" maxlength="150" placeholder="e.g. Aung Kyaw" required />
+        </div>
+        <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Email" class="form-label">Email address</label>
+        <div class="input-wrap">
+            <i data-lucide="mail"></i>
+            <input asp-for="Email" type="email" class="input" maxlength="255" placeholder="user@example.com" required />
+        </div>
+        <span asp-validation-for="Email" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="RoleId" class="form-label">Role ID</label>
+        <div class="input-wrap">
+            <i data-lucide="shield"></i>
+            <input asp-for="RoleId" type="number" min="1" class="input" placeholder="e.g. 3" required />
+        </div>
+        <span asp-validation-for="RoleId" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-md-8">
+        <label asp-for="PasswordHash" class="form-label">Password hash <span class="text-muted fw-normal">(optional)</span></label>
+        <div class="input-wrap">
+            <i data-lucide="key"></i>
+            <input asp-for="PasswordHash" type="password" class="input" maxlength="500" placeholder="Leave blank if unchanged or unset" autocomplete="new-password" />
+        </div>
+        <span asp-validation-for="PasswordHash" class="text-danger small d-block mt-1"></span>
+    </div>
+</div>
