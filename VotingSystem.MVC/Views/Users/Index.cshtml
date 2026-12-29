@@ -1,6 +1,10 @@
 @model PageResult<UserResponseModel>
 @{
     ViewData["Title"] = "Users";
+    var canCreate = User.HasPermission(PermissionCodes.UserCreate);
+    var canUpdate = User.HasPermission(PermissionCodes.UserUpdate);
+    var canDelete = User.HasPermission(PermissionCodes.UserDelete);
+    var hasActions = canUpdate || canDelete;
 }
 
 <div class="view is-active">
@@ -8,10 +12,13 @@
         <div>
             <h1>Users</h1>
         </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <i data-lucide="plus"></i>
-            <span>Create user</span>
-        </a>
+        @if (canCreate)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                <span>Create user</span>
+            </a>
+        }
     </div>
 
     @if (Model == null || Model.Items.Count == 0)
@@ -57,16 +64,25 @@
                         </div>
                     </div>
 
-                    <div class="user-card-footer">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="Edit user">
-                            <i data-lucide="pencil"></i>
-                            <span>Edit</span>
-                        </a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Delete user">
-                            <i data-lucide="trash-2"></i>
-                            <span>Delete</span>
-                        </a>
-                    </div>
+                    @if (hasActions)
+                    {
+                        <div class="user-card-footer">
+                            @if (canUpdate)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="Edit user">
+                                    <i data-lucide="pencil"></i>
+                                    <span>Edit</span>
+                                </a>
+                            }
+                            @if (canDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger" title="Delete user">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>Delete</span>
+                                </a>
+                            }
+                        </div>
+                    }
                 </article>
             }
         </div>
@@ -80,7 +96,10 @@
                             <th>User</th>
                             <th>Email</th>
                             <th>Role ID</th>
-                            <th class="text-end">Actions</th>
+                            @if (hasActions)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
@@ -96,16 +115,25 @@
                                 </td>
                                 <td><span class="text-muted">@item.Email</span></td>
                                 <td><span class="badge badge-soft-cobalt">Role #@item.RoleId</span></td>
-                                <td>
-                                    <div class="row-actions justify-content-end align-items-center gap-2">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit user" aria-label="Edit user">
-                                            <i data-lucide="pencil"></i>
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete user" aria-label="Delete user" class="text-danger">
-                                            <i data-lucide="trash-2"></i>
-                                        </a>
-                                    </div>
-                                </td>
+                                @if (hasActions)
+                                {
+                                    <td>
+                                        <div class="row-actions justify-content-end align-items-center gap-2">
+                                            @if (canUpdate)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@item.Id" title="Edit user" aria-label="Edit user">
+                                                    <i data-lucide="pencil"></i>
+                                                </a>
+                                            }
+                                            @if (canDelete)
+                                            {
+                                                <a asp-action="Delete" asp-route-id="@item.Id" title="Delete user" aria-label="Delete user" class="text-danger">
+                                                    <i data-lucide="trash-2"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>

@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class ProjectTypesController : Controller
 {
     private const string ProjectTypeApiUrl = "api/ProjectType";
@@ -20,6 +22,7 @@ public class ProjectTypesController : Controller
         _logger = logger;
     }
 
+    [Permission(PermissionCodes.ProjectTypeView)]
     public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
     {
         try
@@ -44,10 +47,12 @@ public class ProjectTypesController : Controller
         }
     }
 
+    [Permission(PermissionCodes.ProjectTypeCreate)]
     public IActionResult Create() => View(new ProjectTypeCreateRequestModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectTypeCreate)]
     public async Task<IActionResult> Create(ProjectTypeCreateRequestModel model)
     {
         if (!ModelState.IsValid)
@@ -81,6 +86,7 @@ public class ProjectTypesController : Controller
         }
     }
 
+    [Permission(PermissionCodes.ProjectTypeUpdate)]
     public async Task<IActionResult> Edit(int id)
     {
         var result = await GetById(id);
@@ -100,6 +106,7 @@ public class ProjectTypesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectTypeUpdate)]
     public async Task<IActionResult> Edit(int id, ProjectTypeUpdateRequestModel model)
     {
         if (id != model.Id)
@@ -138,6 +145,7 @@ public class ProjectTypesController : Controller
         }
     }
 
+    [Permission(PermissionCodes.ProjectTypeDelete)]
     public async Task<IActionResult> Delete(int id)
     {
         var result = await GetById(id);
@@ -152,6 +160,7 @@ public class ProjectTypesController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectTypeDelete)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         try

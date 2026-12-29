@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin")]
+[Authorize]
 public class PermissionsController : Controller
 {
     private const string PermissionApiUrl = "api/Permission";
@@ -20,6 +22,7 @@ public class PermissionsController : Controller
         _logger = logger;
     }
 
+    [Permission(PermissionCodes.PermissionView)]
     public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
     {
         try
@@ -44,10 +47,12 @@ public class PermissionsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.PermissionCreate)]
     public IActionResult Create() => View(new PermissionCreateRequestModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.PermissionCreate)]
     public async Task<IActionResult> Create(PermissionCreateRequestModel model)
     {
         if (!ModelState.IsValid)
@@ -81,6 +86,7 @@ public class PermissionsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.PermissionUpdate)]
     public async Task<IActionResult> Edit(int id)
     {
         var result = await GetById(id);
@@ -100,6 +106,7 @@ public class PermissionsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.PermissionUpdate)]
     public async Task<IActionResult> Edit(int id, PermissionUpdateRequestModel model)
     {
         if (id != model.Id)
@@ -138,6 +145,7 @@ public class PermissionsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.PermissionDelete)]
     public async Task<IActionResult> Delete(int id)
     {
         var result = await GetById(id);
@@ -152,6 +160,7 @@ public class PermissionsController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.PermissionDelete)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         try

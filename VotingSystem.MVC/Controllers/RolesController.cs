@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin")]
+[Authorize]
 public class RolesController : Controller
 {
     private const string RoleApiUrl = "api/Role";
@@ -20,6 +22,7 @@ public class RolesController : Controller
         _logger = logger;
     }
 
+    [Permission(PermissionCodes.RoleView)]
     public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
     {
         try
@@ -43,10 +46,12 @@ public class RolesController : Controller
         }
     }
 
+    [Permission(PermissionCodes.RoleCreate)]
     public IActionResult Create() => View(new RoleCreateRequestModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.RoleCreate)]
     public async Task<IActionResult> Create(RoleCreateRequestModel model)
     {
         if (!ModelState.IsValid)
@@ -79,6 +84,7 @@ public class RolesController : Controller
         }
     }
 
+    [Permission(PermissionCodes.RoleUpdate)]
     public async Task<IActionResult> Edit(int id)
     {
         var result = await GetById(id);
@@ -98,6 +104,7 @@ public class RolesController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.RoleUpdate)]
     public async Task<IActionResult> Edit(int id, RoleUpdateRequestModel model)
     {
         if (id != model.Id)
@@ -135,6 +142,7 @@ public class RolesController : Controller
         }
     }
 
+    [Permission(PermissionCodes.RoleDelete)]
     public async Task<IActionResult> Delete(int id)
     {
         var result = await GetById(id);
@@ -149,6 +157,7 @@ public class RolesController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.RoleDelete)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         try

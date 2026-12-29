@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class EventsController : Controller
 {
     private const string EventApiUrl = "api/Event";
@@ -21,6 +23,7 @@ public class EventsController : Controller
     }
 
     [ActionName("Index")]
+    [Permission(PermissionCodes.EventView)]
     public async Task<IActionResult> EventIndex(int pageNumber = 1, int pageSize = 10)
     {
         try
@@ -45,6 +48,7 @@ public class EventsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.EventView)]
     public async Task<IActionResult> Details(long id)
     {
         ApiResult<EventDashboardViewModel>? result;
@@ -69,7 +73,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "SuperAdmin")]
+    [Permission(PermissionCodes.UserAssignEvent)]
     public Task<IActionResult> AssignEventUser(AssignUserToEventRequestModel model) =>
         RunDashboardOperation(
             HttpMethod.Post,
@@ -80,7 +84,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "SuperAdmin")]
+    [Permission(PermissionCodes.UserAssignEvent)]
     public Task<IActionResult> RemoveEventUser(RemoveUserFromEventRequestModel model) =>
         RunDashboardOperation(
             HttpMethod.Post,
@@ -91,7 +95,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "SuperAdmin")]
+    [Permission(PermissionCodes.UserAssignAdmin)]
     public Task<IActionResult> AssignEventAdmin(AssignAdminToEventRequestModel model) =>
         RunDashboardOperation(
             HttpMethod.Post,
@@ -102,7 +106,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "SuperAdmin")]
+    [Permission(PermissionCodes.UserAssignAdmin)]
     public Task<IActionResult> RemoveEventAdmin(RemoveAdminFromEventRequestModel model) =>
         RunDashboardOperation(
             HttpMethod.Post,
@@ -113,6 +117,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.VotingUpdateLimit)]
     public Task<IActionResult> UpdateVotingAllocation(
         long eventId,
         VotingLimitUpdateRequestModel model) =>
@@ -125,6 +130,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectCreate)]
     public Task<IActionResult> CreateEventProject(
         long eventId,
         int projectTypeId,
@@ -149,6 +155,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectUpdate)]
     public Task<IActionResult> EditEventProject(
         long eventId,
         long id,
@@ -176,6 +183,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectDelete)]
     public Task<IActionResult> DeleteEventProject(long eventId, long id) =>
         RunDashboardOperation(
             HttpMethod.Delete,
@@ -184,6 +192,7 @@ public class EventsController : Controller
             eventId,
             "projects");
 
+    [Permission(PermissionCodes.EventCreate)]
     public IActionResult Create()
     {
         var now = DateTime.Now;
@@ -200,6 +209,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EventCreate)]
     public async Task<IActionResult> Create(EventCreateRequestModel model)
     {
         if (!ModelState.IsValid)
@@ -234,6 +244,7 @@ public class EventsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.EventUpdate)]
     public async Task<IActionResult> Edit(long id)
     {
         var result = await GetEventById(id);
@@ -262,6 +273,7 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EventUpdate)]
     public async Task<IActionResult> Edit(long id, EventUpdateRequestModel model)
     {
         if (id != model.Id)
@@ -301,6 +313,7 @@ public class EventsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.EventDelete)]
     public async Task<IActionResult> Delete(long id)
     {
         var result = await GetEventById(id);
@@ -315,6 +328,7 @@ public class EventsController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EventDelete)]
     public async Task<IActionResult> DeleteConfirmed(long id)
     {
         try

@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
@@ -21,35 +23,49 @@ public class HomeController : Controller
         CancellationToken cancellationToken)
     {
         var api = clients.CreateClient("VotingSystemApi");
-        var canManage = User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
         var metrics = new List<Task<(string Label, int? Count)>>();
-        if (canManage)
+        if (User.HasPermission(PermissionCodes.EventView))
         {
             metrics.Add(ReadTotal<EventResponseModel>("Events", "Event"));
+        }
+
+        if (User.HasPermission(PermissionCodes.ProjectView))
+        {
             metrics.Add(ReadTotal<ProjectResponseModel>("Projects", "Project"));
         }
 
-        metrics.Add(ReadTotal<VotingResponseModel>("Voting records", "Voting"));
-        metrics.Add(ReadTotal<ResultResponseModel>("Results", "Result"));
+        if (User.HasPermission(PermissionCodes.VotingView))
+        {
+            metrics.Add(ReadTotal<VotingResponseModel>("Voting records", "Voting"));
+        }
+
+        if (User.HasPermission(PermissionCodes.ResultView))
+        {
+            metrics.Add(ReadTotal<ResultResponseModel>("Results", "Result"));
+        }
+
         ViewData["Metrics"] = await Task.WhenAll(metrics);
 
-        try
+        if (User.HasPermission(PermissionCodes.ProjectView))
         {
-            var projectResult = await api
-                .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(
-                    "api/Project?pageNumber=1&pageSize=6",
-                    cancellationToken);
-            if (projectResult?.IsSuccess == true && projectResult.Data?.Items?.Count > 0)
+            try
             {
-                ViewData["TopProjects"] = projectResult.Data.Items;
+                var projectResult = await api
+                    .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(
+                        "api/Project?pageNumber=1&pageSize=6",
+                        cancellationToken);
+                if (projectResult?.IsSuccess == true && projectResult.Data?.Items?.Count > 0)
+                {
+                    ViewData["TopProjects"] = projectResult.Data.Items;
+                }
             }
-        }
-        catch (Exception ex) when (
-            ex is HttpRequestException or
-                System.Text.Json.JsonException or
-                TaskCanceledException)
-        {
-            _logger.LogWarning(ex, "Could not load top projects for dashboard");
+            catch (Exception ex) when (
+                ex is HttpRequestException or
+                    System.Text.Json.JsonException or
+                    TaskCanceledException)
+            {
+                _logger.LogWarning(ex, "Could not load top projects for dashboard");
+            }
         }
 
         return View();

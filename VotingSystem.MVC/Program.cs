@@ -82,6 +82,7 @@ app.UseRouting();
 
 app.UseSession();
 app.UseAuthentication();
+app.UseMiddleware<PermissionSyncMiddleware>();
 app.UseAuthorization();
 
 app.MapControllerRoute(

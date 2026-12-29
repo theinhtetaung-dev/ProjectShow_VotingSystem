@@ -2,11 +2,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin,Admin,User")]
+[Authorize]
 public class VotingsController : Controller
 {
     private const string VotingApiUrl = "api/Voting";
@@ -21,6 +23,7 @@ public class VotingsController : Controller
         _logger = logger;
     }
 
+    [Permission(PermissionCodes.VotingView)]
     public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
     {
         try
@@ -45,6 +48,7 @@ public class VotingsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.VotingCast)]
     public async Task<IActionResult> Vote(VoteRequestModel model)
     {
         await SendOperation(
@@ -57,7 +61,7 @@ public class VotingsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [Permission(PermissionCodes.VotingUpdateLimit)]
     public async Task<IActionResult> UpdateLimit(VotingLimitUpdateRequestModel model)
     {
         await SendOperation(

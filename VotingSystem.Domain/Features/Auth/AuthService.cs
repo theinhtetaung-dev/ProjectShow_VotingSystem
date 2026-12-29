@@ -83,7 +83,7 @@ public sealed class AuthService : IAuthService
                 return InvalidCredentials();
             }
 
-            var permissions = await GetPermissionCodesAsync(user.RoleId, cancellationToken);
+            var permissions = await GetPermissionNamesAsync(user.RoleId, cancellationToken);
             var response = CreateTokenPair(
                 user,
                 permissions,
@@ -169,7 +169,7 @@ public sealed class AuthService : IAuthService
                 return InvalidRefreshToken();
             }
 
-            var permissions = await GetPermissionCodesAsync(
+            var permissions = await GetPermissionNamesAsync(
                 currentToken.User.RoleId,
                 cancellationToken);
             var response = CreateTokenPair(
@@ -264,16 +264,51 @@ public sealed class AuthService : IAuthService
         }
     }
 
-    private async Task<List<string>> GetPermissionCodesAsync(
+    public async Task<Result<List<string>>> GetCurrentPermissionsAsync(
+        long userId,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var roleId = await _dbContext.TblUsers
+                .AsNoTracking()
+                .Where(x =>
+                    x.Id == userId &&
+                    x.IsActive &&
+                    !x.DeleteFlag &&
+                    x.Role.IsActive &&
+                    !x.Role.DeleteFlag)
+                .Select(x => (int?)x.RoleId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (!roleId.HasValue)
+            {
+                return Result<List<string>>.NotFound("User not found.");
+            }
+
+            var permissions = await GetPermissionNamesAsync(roleId.Value, cancellationToken);
+            return Result<List<string>>.Success(permissions, "Success");
+        }
+        catch (Exception ex)
+        {
+            return Result<List<string>>.SystemError(ex.Message);
+        }
+    }
+
+    private async Task<List<string>> GetPermissionNamesAsync(
         int roleId,
         CancellationToken cancellationToken)
     {
         return await _dbContext.TblRolePermissions
-            .Where(x => x.RoleId == roleId
-                && !x.DeleteFlag
-                && x.Permission.IsActive
-                && !x.Permission.DeleteFlag)
-            .Select(x => x.Permission.Code)
+            .AsNoTracking()
+            .Where(x =>
+                x.RoleId == roleId &&
+                !x.DeleteFlag &&
+                x.Role.IsActive &&
+                !x.Role.DeleteFlag &&
+                x.Permission.IsActive &&
+                !x.Permission.DeleteFlag)
+            .Select(x => x.Permission.Name)
             .Distinct()
             .OrderBy(x => x)
             .ToListAsync(cancellationToken);
@@ -296,6 +331,7 @@ public sealed class AuthService : IAuthService
             ?? now.AddDays(_jwtOptions.RefreshTokenDays);
         var refreshToken = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(64));
 
+        var permissionList = permissions.ToList();
         var claims = new List<Claim>
         {
             new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
@@ -304,7 +340,7 @@ public sealed class AuthService : IAuthService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new("role", user.Role.Name)
         };
-        claims.AddRange(permissions.Select(code => new Claim(PermissionClaimType, code)));
+        claims.AddRange(permissionList.Select(name => new Claim(PermissionClaimType, name)));
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -342,7 +378,8 @@ public sealed class AuthService : IAuthService
             UserId = user.Id,
             Email = user.Email,
             Name = user.Name,
-            Role = user.Role.Name
+            Role = user.Role.Name,
+            Permissions = permissionList
         };
     }
 

@@ -1,11 +1,13 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class ProjectsController : Controller
 {
     private const string ProjectApiUrl = "api/Project";
@@ -20,6 +22,7 @@ public class ProjectsController : Controller
         _logger = logger;
     }
 
+    [Permission(PermissionCodes.ProjectView)]
     public async Task<IActionResult> Index(
         int pageNumber = 1,
         int pageSize = 10,
@@ -61,10 +64,12 @@ public class ProjectsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.ProjectCreate)]
     public IActionResult Create() => View(new ProjectCreateRequestModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectCreate)]
     public async Task<IActionResult> Create(ProjectCreateRequestModel model)
     {
         if (!ModelState.IsValid)
@@ -98,6 +103,7 @@ public class ProjectsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.ProjectUpdate)]
     public async Task<IActionResult> Edit(long id)
     {
         var result = await GetById(id);
@@ -119,6 +125,7 @@ public class ProjectsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectUpdate)]
     public async Task<IActionResult> Edit(long id, ProjectUpdateRequestModel model)
     {
         if (id != model.Id)
@@ -157,6 +164,7 @@ public class ProjectsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.ProjectDelete)]
     public async Task<IActionResult> Delete(long id)
     {
         var result = await GetById(id);
@@ -171,6 +179,7 @@ public class ProjectsController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.ProjectDelete)]
     public async Task<IActionResult> DeleteConfirmed(long id)
     {
         try

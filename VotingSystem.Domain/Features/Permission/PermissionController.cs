@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using VotingSystem.Domain.Features.Auth;
 using VotingSystem.Domain.Features.Permission;
 using VotingSystem.Shared;
 
@@ -7,7 +8,7 @@ namespace VotingSystem.WebAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = "SuperAdmin")]
+[Authorize]
 public class PermissionController : ControllerBase
 {
     private readonly IPermissionService _permissionService;
@@ -18,6 +19,7 @@ public class PermissionController : ControllerBase
     }
 
     [HttpGet]
+    [Permission(Permissions.PermissionView)]
     public async Task<ActionResult<Result<PageResult<PermissionResponseModel>>>> GetPermissions(
         int pageNumber = 1,
         int pageSize = 10)
@@ -27,6 +29,7 @@ public class PermissionController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [Permission(Permissions.PermissionView)]
     public async Task<ActionResult<Result<PermissionResponseModel>>> GetPermissionById(int id)
     {
         var response = await _permissionService.GetPermissionByID(id);
@@ -34,6 +37,7 @@ public class PermissionController : ControllerBase
     }
 
     [HttpPost]
+    [Permission(Permissions.PermissionCreate, checkFromDb: true)]
     public async Task<ActionResult<Result<PermissionResponseModel>>> CreatePermission(
         [FromBody] PermissionCreateRequestModel request)
     {
@@ -42,6 +46,7 @@ public class PermissionController : ControllerBase
     }
 
     [HttpPatch]
+    [Permission(Permissions.PermissionUpdate, checkFromDb: true)]
     public async Task<ActionResult<Result<PermissionResponseModel>>> UpdatePermission(
         [FromBody] PermissionUpdateRequestModel request)
     {
@@ -50,6 +55,7 @@ public class PermissionController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Permission(Permissions.PermissionDelete, checkFromDb: true)]
     public async Task<ActionResult<Result<PermissionResponseModel>>> DeletePermission(int id)
     {
         var response = await _permissionService.DeletePermission(id);

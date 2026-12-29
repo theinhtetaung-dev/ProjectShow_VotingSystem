@@ -2,11 +2,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class EmailAccountsController : Controller
 {
     private const string EmailAccountApiUrl = "api/EmailAccount";
@@ -21,6 +23,7 @@ public class EmailAccountsController : Controller
         _logger = logger;
     }
 
+    [Permission(PermissionCodes.EmailAccountView)]
     public async Task<IActionResult> Index(
         int pageNumber = 1,
         int pageSize = 10,
@@ -63,6 +66,7 @@ public class EmailAccountsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.EmailAccountView)]
     public async Task<IActionResult> Details(
         long id,
         CancellationToken cancellationToken = default)
@@ -76,6 +80,7 @@ public class EmailAccountsController : Controller
         return View(result.Data);
     }
 
+    [Permission(PermissionCodes.EmailAccountCreate)]
     public IActionResult Create()
     {
         return View(new EmailAccountCreateRequestModel
@@ -87,6 +92,7 @@ public class EmailAccountsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EmailAccountCreate)]
     public async Task<IActionResult> Create(
         EmailAccountCreateRequestModel model,
         CancellationToken cancellationToken = default)
@@ -127,6 +133,7 @@ public class EmailAccountsController : Controller
         }
     }
 
+    [Permission(PermissionCodes.EmailAccountUpdate)]
     public async Task<IActionResult> Edit(long id, CancellationToken cancellationToken = default)
     {
         var result = await GetByIdAsync(id, cancellationToken);
@@ -149,6 +156,7 @@ public class EmailAccountsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EmailAccountUpdate)]
     public async Task<IActionResult> Edit(
         long id,
         EmailAccountUpdateRequestModel model,
@@ -209,6 +217,7 @@ public class EmailAccountsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EmailAccountUpdate)]
     public async Task<IActionResult> ToggleStatus(
         long id,
         bool isActive,
@@ -247,6 +256,7 @@ public class EmailAccountsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EmailAccountDelete)]
     public async Task<IActionResult> Delete(
         long id,
         CancellationToken cancellationToken = default)

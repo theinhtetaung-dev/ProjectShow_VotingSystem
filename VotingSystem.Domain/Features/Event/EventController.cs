@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using VotingSystem.Domain.Features.Auth;
 using VotingSystem.Domain.Features.Event;
 using VotingSystem.Shared;
 
@@ -8,7 +8,7 @@ namespace VotingSystem.WebAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class EventController : ControllerBase
 {
     private readonly IEventService _eventService;
@@ -19,6 +19,7 @@ public class EventController : ControllerBase
     }
 
     [HttpGet]
+    [Permission(Permissions.EventView)]
     public async Task<ActionResult<Result<PageResult<EventResponseModel>>>> GetEvents(
         int pageNumber = 1,
         int pageSize = 10)
@@ -28,6 +29,7 @@ public class EventController : ControllerBase
     }
 
     [HttpGet("{id:long}")]
+    [Permission(Permissions.EventView)]
     public async Task<ActionResult<Result<EventResponseModel>>> GetEventById(long id)
     {
         var response = await _eventService.GetEventByID(id);
@@ -35,6 +37,7 @@ public class EventController : ControllerBase
     }
 
     [HttpGet("{id:long}/dashboard")]
+    [Permission(Permissions.EventView)]
     public async Task<ActionResult<Result<EventDashboardResponseModel>>> GetEventDashboard(
         long id)
     {
@@ -43,6 +46,7 @@ public class EventController : ControllerBase
     }
 
     [HttpPost]
+    [Permission(Permissions.EventCreate)]
     public async Task<ActionResult<Result<EventResponseModel>>> CreateEvent(
         [FromBody] EventCreateRequestModel request)
     {
@@ -51,6 +55,7 @@ public class EventController : ControllerBase
     }
 
     [HttpPatch]
+    [Permission(Permissions.EventUpdate)]
     public async Task<ActionResult<Result<EventResponseModel>>> UpdateEvent(
         [FromBody] EventUpdateRequestModel request)
     {
@@ -59,6 +64,7 @@ public class EventController : ControllerBase
     }
 
     [HttpDelete("{id:long}")]
+    [Permission(Permissions.EventDelete, checkFromDb: true)]
     public async Task<ActionResult<Result<EventResponseModel>>> DeleteEvent(long id)
     {
         var response = await _eventService.DeleteEvent(id);

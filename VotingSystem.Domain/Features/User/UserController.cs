@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using VotingSystem.Domain.Features.Auth;
 using VotingSystem.Domain.Features.User;
 using VotingSystem.Shared;
 
@@ -7,7 +8,7 @@ namespace VotingSystem.WebAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class UserController : ControllerBase
 {
     private readonly IUserService _userService;
@@ -18,6 +19,7 @@ public class UserController : ControllerBase
     }
 
     [HttpGet]
+    [Permission(Permissions.UserView)]
     public async Task<ActionResult<Result<PageResult<UserResponseModel>>>> GetUsers(
         int pageNumber = 1,
         int pageSize = 10)
@@ -27,6 +29,7 @@ public class UserController : ControllerBase
     }
 
     [HttpGet("{id:long}")]
+    [Permission(Permissions.UserView)]
     public async Task<ActionResult<Result<UserResponseModel>>> GetUserById(long id)
     {
         var response = await _userService.GetUserByID(id);
@@ -34,6 +37,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost]
+    [Permission(Permissions.UserCreate)]
     public async Task<ActionResult<Result<UserResponseModel>>> CreateUser(
         [FromBody] UserCreateRequestModel request)
     {
@@ -42,6 +46,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPatch]
+    [Permission(Permissions.UserUpdate, checkFromDb: true)]
     public async Task<ActionResult<Result<UserResponseModel>>> UpdateUser(
         [FromBody] UserUpdateRequestModel request)
     {
@@ -50,6 +55,7 @@ public class UserController : ControllerBase
     }
 
     [HttpDelete("{id:long}")]
+    [Permission(Permissions.UserDelete, checkFromDb: true)]
     public async Task<ActionResult<Result<UserResponseModel>>> DeleteUser(long id)
     {
         var response = await _userService.DeleteUser(id);
@@ -57,6 +63,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("assign-user-to-event")]
+    [Permission(Permissions.UserAssignEvent, checkFromDb: true)]
     public async Task<ActionResult<Result<UserEventResponseModel>>> AssignUserToEvent(
         [FromBody] AssignUserToEventRequestModel request)
     {
@@ -65,6 +72,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("remove-user-from-event")]
+    [Permission(Permissions.UserAssignEvent, checkFromDb: true)]
     public async Task<ActionResult<Result<UserEventResponseModel>>> RemoveUserFromEvent(
         [FromBody] RemoveUserFromEventRequestModel request)
     {
@@ -73,6 +81,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("assign-admin-to-event")]
+    [Permission(Permissions.UserAssignAdmin, checkFromDb: true)]
     public async Task<ActionResult<Result<AdminEventResponseModel>>> AssignAdminToEvent(
         [FromBody] AssignAdminToEventRequestModel request)
     {
@@ -81,6 +90,7 @@ public class UserController : ControllerBase
     }
 
     [HttpPost("remove-admin-from-event")]
+    [Permission(Permissions.UserAssignAdmin, checkFromDb: true)]
     public async Task<ActionResult<Result<AdminEventResponseModel>>> RemoveAdminFromEvent(
         [FromBody] RemoveAdminFromEventRequestModel request)
     {

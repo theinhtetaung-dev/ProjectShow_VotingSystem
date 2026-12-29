@@ -1,7 +1,8 @@
 @using System.Text.Json
 @{
     ViewData["Title"] = "Dashboard";
-    var canManage = User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
+    var canCreateEvent = User.HasPermission(PermissionCodes.EventCreate);
+    var canCastVote = User.HasPermission(PermissionCodes.VotingCast);
     var metrics = ViewData["Metrics"] as (string Label, int? Count)[] ?? [];
     var eventCount = metrics.FirstOrDefault(x => x.Label == "Events").Count;
     var projectCount = metrics.FirstOrDefault(x => x.Label == "Projects").Count;
@@ -15,14 +16,14 @@
         <div>
             <h1>Dashboard</h1>
         </div>
-        @if (canManage)
+        @if (canCreateEvent)
         {
             <a asp-controller="Events" asp-action="Create" class="btn btn-primary">
                 <i data-lucide="plus"></i>
                 <span>New event</span>
             </a>
         }
-        else
+        else if (canCastVote)
         {
             <a asp-controller="Votings" asp-action="Index" class="btn btn-primary">
                 <i data-lucide="check-square"></i>

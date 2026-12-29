@@ -181,6 +181,13 @@ public class AccountController : Controller
             new(ClaimTypes.Email, authentication.Email),
             new(ClaimTypes.Role, authentication.Role)
         };
+        if (authentication.Permissions is { Count: > 0 })
+        {
+            claims.AddRange(authentication.Permissions
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Distinct(StringComparer.Ordinal)
+                .Select(p => new Claim(AuthSession.PermissionClaimType, p)));
+        }
         var identity = new ClaimsIdentity(
             claims,
             CookieAuthenticationDefaults.AuthenticationScheme);

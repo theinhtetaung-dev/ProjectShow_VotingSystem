@@ -60,7 +60,7 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
             .Any();
     }
 
-    private static bool AccessTokenIsValid(ISession session)
+    public static bool AccessTokenIsValid(ISession session)
     {
         var value = session.GetString(AuthSession.AccessTokenExpiresAt);
         return DateTime.TryParse(
@@ -72,7 +72,15 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
             !string.IsNullOrWhiteSpace(session.GetString(AuthSession.AccessToken));
     }
 
-    private async Task<bool> TryRefreshToken(HttpContext context)
+    private Task<bool> TryRefreshToken(HttpContext context)
+    {
+        return TryRefreshTokenAsync(context, _httpClientFactory, _logger);
+    }
+
+    public static async Task<bool> TryRefreshTokenAsync(
+        HttpContext context,
+        IHttpClientFactory httpClientFactory,
+        ILogger logger)
     {
         var refreshToken = context.Session.GetString(AuthSession.RefreshToken);
         if (string.IsNullOrWhiteSpace(refreshToken))
@@ -82,7 +90,7 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
 
         try
         {
-            var client = _httpClientFactory.CreateClient("VotingSystemAuthApi");
+            var client = httpClientFactory.CreateClient("VotingSystemAuthApi");
             using var response = await client.PostAsJsonAsync(
                 "api/Auth/refresh",
                 new RefreshTokenRequestModel { RefreshToken = refreshToken });
@@ -104,7 +112,7 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
         catch (Exception ex) when (
             ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
         {
-            _logger.LogWarning(ex, "The API token could not be refreshed.");
+            logger.LogWarning(ex, "The API token could not be refreshed.");
             return false;
         }
     }

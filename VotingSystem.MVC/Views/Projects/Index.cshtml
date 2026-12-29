@@ -3,6 +3,10 @@
     ViewData["Title"] = "Projects";
     var statuses = ViewBag.Statuses as IEnumerable<string> ?? [];
     var selectedStatus = ViewBag.SelectedStatus as string;
+    var canCreate = User.HasPermission(PermissionCodes.ProjectCreate);
+    var canUpdate = User.HasPermission(PermissionCodes.ProjectUpdate);
+    var canDelete = User.HasPermission(PermissionCodes.ProjectDelete);
+    var hasActions = canUpdate || canDelete;
 }
 
 <div class="view is-active">
@@ -10,10 +14,13 @@
         <div>
             <h1>Projects</h1>
         </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <i data-lucide="plus"></i>
-            <span>Create project</span>
-        </a>
+        @if (canCreate)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                <span>Create project</span>
+            </a>
+        }
     </div>
 
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
@@ -46,10 +53,13 @@
         <div class="panel material text-center p-5">
             <i data-lucide="folder" class="mb-3 text-muted" style="width:32px;height:32px"></i>
             <h3 class="h5 mb-3">No projects</h3>
-            <a asp-action="Create" class="btn btn-primary">
-                <i data-lucide="plus"></i>
-                <span>Create project</span>
-            </a>
+            @if (canCreate)
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    <i data-lucide="plus"></i>
+                    <span>Create project</span>
+                </a>
+            }
         </div>
     }
     else
@@ -95,16 +105,25 @@
                         </span>
                     </div>
 
-                    <div class="project-actions">
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-ghost">
-                            <i data-lucide="pencil"></i>
-                            <span>Edit</span>
-                        </a>
-                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">
-                            <i data-lucide="trash-2"></i>
-                            <span>Delete</span>
-                        </a>
-                    </div>
+                    @if (hasActions)
+                    {
+                        <div class="project-actions">
+                            @if (canUpdate)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-ghost">
+                                    <i data-lucide="pencil"></i>
+                                    <span>Edit</span>
+                                </a>
+                            }
+                            @if (canDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>Delete</span>
+                                </a>
+                            }
+                        </div>
+                    }
                 </article>
             }
         </div>
@@ -120,7 +139,10 @@
                             <th>Event</th>
                             <th>Votes</th>
                             <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            @if (hasActions)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
@@ -153,16 +175,25 @@
                                 <td>
                                     <span class="badge active-b">@(item.Status ?? "Active")</span>
                                 </td>
-                                <td>
-                                    <div class="row-actions justify-content-end">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit project" aria-label="Edit project">
-                                            <i data-lucide="pencil"></i>
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete project" aria-label="Delete project" class="text-danger">
-                                            <i data-lucide="trash-2"></i>
-                                        </a>
-                                    </div>
-                                </td>
+                                @if (hasActions)
+                                {
+                                    <td>
+                                        <div class="row-actions justify-content-end">
+                                            @if (canUpdate)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@item.Id" title="Edit project" aria-label="Edit project">
+                                                    <i data-lucide="pencil"></i>
+                                                </a>
+                                            }
+                                            @if (canDelete)
+                                            {
+                                                <a asp-action="Delete" asp-route-id="@item.Id" title="Delete project" aria-label="Delete project" class="text-danger">
+                                                    <i data-lucide="trash-2"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>

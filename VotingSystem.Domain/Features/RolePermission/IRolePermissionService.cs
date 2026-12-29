@@ -11,4 +11,7 @@ public interface IRolePermissionService
     Task<Result<List<RolePermissionResponseModel>>> GetRolePermissions(int roleId);
     Task<Result<RolePermissionResponseModel>> RemovePermissionFromRoleAsync(
         RemovePermissionFromRoleRequestModel request);
+    Task<Result<List<RolePermissionResponseModel>>> SyncRolePermissionsAsync(
+        SyncRolePermissionsRequestModel request,
+        CancellationToken cancellationToken = default);
 }

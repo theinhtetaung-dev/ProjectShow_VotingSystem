@@ -74,6 +74,21 @@ public sealed class AuthController : ControllerBase
         return response.ToActionResult();
     }
 
+    [Authorize]
+    [HttpGet("me/permissions")]
+    public async Task<ActionResult<Result<List<string>>>> GetCurrentPermissions(
+        CancellationToken cancellationToken)
+    {
+        var subject = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+        if (!long.TryParse(subject, out var userId))
+        {
+            return Unauthorized();
+        }
+
+        var response = await _authService.GetCurrentPermissionsAsync(userId, cancellationToken);
+        return response.ToActionResult();
+    }
+
     private string? GetIpAddress()
     {
         return HttpContext.Connection.RemoteIpAddress?.ToString();

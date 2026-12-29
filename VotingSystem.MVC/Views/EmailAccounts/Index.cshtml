@@ -6,6 +6,9 @@
     var activeOnPage = items.Count(x => x.IsActive);
     var disabledOnPage = items.Count(x => !x.IsActive);
     var sentOnPage = items.Sum(x => x.TotalEmailsSent);
+    var canCreate = User.HasPermission(PermissionCodes.EmailAccountCreate);
+    var canUpdate = User.HasPermission(PermissionCodes.EmailAccountUpdate);
+    var canDelete = User.HasPermission(PermissionCodes.EmailAccountDelete);
 }
 
 <div class="view is-active">
@@ -13,10 +16,13 @@
         <div>
             <h1>Email Accounts</h1>
         </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <i data-lucide="plus"></i>
-            <span>Add account</span>
-        </a>
+        @if (canCreate)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                <span>Add account</span>
+            </a>
+        }
     </div>
 
     @if (items.Count > 0)
@@ -95,10 +101,13 @@
         <div class="panel material text-center p-5">
             <i data-lucide="mail" class="mb-3 text-muted" style="width:32px;height:32px"></i>
             <h3 class="h5 mb-3">No email accounts</h3>
-            <a asp-action="Create" class="btn btn-primary">
-                <i data-lucide="plus"></i>
-                <span>Add account</span>
-            </a>
+            @if (canCreate)
+            {
+                <a asp-action="Create" class="btn btn-primary">
+                    <i data-lucide="plus"></i>
+                    <span>Add account</span>
+                </a>
+            }
         </div>
     }
     else
@@ -136,34 +145,40 @@
                             <i data-lucide="eye"></i>
                             <span>Details</span>
                         </a>
-                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="Edit">
-                            <i data-lucide="pencil"></i>
-                            <span>Edit</span>
-                        </a>
-                        <form asp-action="ToggleStatus" method="post" class="d-inline"
-                              data-confirm-title="@(item.IsActive ? "Disable account?" : "Enable account?")"
-                              data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip it until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation.")"
-                              data-confirm-button-text="@(item.IsActive ? "Yes, disable" : "Yes, enable")"
-                              data-confirm-color="@(item.IsActive ? "#d97706" : "#2196F3")"
-                              data-loading-submit="">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <input type="hidden" name="isActive" value="@(!item.IsActive ? "true" : "false")" />
-                            <button type="submit" class="btn btn-sm btn-ghost btn-icon" title="@(item.IsActive ? "Disable" : "Enable")" aria-label="@(item.IsActive ? "Disable" : "Enable")" data-submit-button>
-                                <i data-lucide="@(item.IsActive ? "pause" : "play")" class="@(item.IsActive ? "text-warning" : "text-success")"></i>
-                            </button>
-                        </form>
-                        <form asp-action="Delete" method="post" class="d-inline"
-                              data-confirm-title="Delete email account?"
-                              data-confirm-message="Remove @item.EmailAddress from the email sender pool?"
-                              data-confirm-button-text="Yes, delete"
-                              data-loading-submit="">
-                            @Html.AntiForgeryToken()
-                            <input type="hidden" name="id" value="@item.Id" />
-                            <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" aria-label="Delete" data-submit-button>
-                                <i data-lucide="trash-2"></i>
-                            </button>
-                        </form>
+                        @if (canUpdate)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-ghost" title="Edit">
+                                <i data-lucide="pencil"></i>
+                                <span>Edit</span>
+                            </a>
+                            <form asp-action="ToggleStatus" method="post" class="d-inline"
+                                  data-confirm-title="@(item.IsActive ? "Disable account?" : "Enable account?")"
+                                  data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip it until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation.")"
+                                  data-confirm-button-text="@(item.IsActive ? "Yes, disable" : "Yes, enable")"
+                                  data-confirm-color="@(item.IsActive ? "#d97706" : "#2196F3")"
+                                  data-loading-submit="">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <input type="hidden" name="isActive" value="@(!item.IsActive ? "true" : "false")" />
+                                <button type="submit" class="btn btn-sm btn-ghost btn-icon" title="@(item.IsActive ? "Disable" : "Enable")" aria-label="@(item.IsActive ? "Disable" : "Enable")" data-submit-button>
+                                    <i data-lucide="@(item.IsActive ? "pause" : "play")" class="@(item.IsActive ? "text-warning" : "text-success")"></i>
+                                </button>
+                            </form>
+                        }
+                        @if (canDelete)
+                        {
+                            <form asp-action="Delete" method="post" class="d-inline"
+                                  data-confirm-title="Delete email account?"
+                                  data-confirm-message="Remove @item.EmailAddress from the email sender pool?"
+                                  data-confirm-button-text="Yes, delete"
+                                  data-loading-submit="">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon" title="Delete" aria-label="Delete" data-submit-button>
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                            </form>
+                        }
                     </div>
                 </article>
             }
@@ -230,33 +245,39 @@
                                         <a asp-action="Details" asp-route-id="@item.Id" title="Details" aria-label="Details">
                                             <i data-lucide="eye"></i>
                                         </a>
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit" aria-label="Edit">
-                                            <i data-lucide="pencil"></i>
-                                        </a>
-                                        <form asp-action="ToggleStatus" method="post" class="d-inline"
-                                              data-confirm-title="@(item.IsActive ? "Disable email account?" : "Enable email account?")"
-                                              data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation at order #{item.PriorityOrder}.")"
-                                              data-confirm-button-text="@(item.IsActive ? "Yes, disable" : "Yes, enable")"
-                                              data-confirm-color="@(item.IsActive ? "#d97706" : "#2196F3")"
-                                              data-loading-submit="">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.Id" />
-                                            <input type="hidden" name="isActive" value="@(!item.IsActive ? "true" : "false")" />
-                                            <button type="submit" title="@(item.IsActive ? "Disable" : "Enable")" aria-label="@(item.IsActive ? "Disable" : "Enable")" data-submit-button>
-                                                <i data-lucide="@(item.IsActive ? "pause" : "play")" class="@(item.IsActive ? "text-warning" : "text-success")"></i>
-                                            </button>
-                                        </form>
-                                        <form asp-action="Delete" method="post" class="d-inline"
-                                              data-confirm-title="Delete email account?"
-                                              data-confirm-message="Remove @item.EmailAddress from the email sender pool?"
-                                              data-confirm-button-text="Yes, delete"
-                                              data-loading-submit="">
-                                            @Html.AntiForgeryToken()
-                                            <input type="hidden" name="id" value="@item.Id" />
-                                            <button type="submit" title="Delete" aria-label="Delete" class="text-danger" data-submit-button>
-                                                <i data-lucide="trash-2"></i>
-                                            </button>
-                                        </form>
+                                        @if (canUpdate)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" title="Edit" aria-label="Edit">
+                                                <i data-lucide="pencil"></i>
+                                            </a>
+                                            <form asp-action="ToggleStatus" method="post" class="d-inline"
+                                                  data-confirm-title="@(item.IsActive ? "Disable email account?" : "Enable email account?")"
+                                                  data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation at order #{item.PriorityOrder}.")"
+                                                  data-confirm-button-text="@(item.IsActive ? "Yes, disable" : "Yes, enable")"
+                                                  data-confirm-color="@(item.IsActive ? "#d97706" : "#2196F3")"
+                                                  data-loading-submit="">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <input type="hidden" name="isActive" value="@(!item.IsActive ? "true" : "false")" />
+                                                <button type="submit" title="@(item.IsActive ? "Disable" : "Enable")" aria-label="@(item.IsActive ? "Disable" : "Enable")" data-submit-button>
+                                                    <i data-lucide="@(item.IsActive ? "pause" : "play")" class="@(item.IsActive ? "text-warning" : "text-success")"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        @if (canDelete)
+                                        {
+                                            <form asp-action="Delete" method="post" class="d-inline"
+                                                  data-confirm-title="Delete email account?"
+                                                  data-confirm-message="Remove @item.EmailAddress from the email sender pool?"
+                                                  data-confirm-button-text="Yes, delete"
+                                                  data-loading-submit="">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@item.Id" />
+                                                <button type="submit" title="Delete" aria-label="Delete" class="text-danger" data-submit-button>
+                                                    <i data-lucide="trash-2"></i>
+                                                </button>
+                                            </form>
+                                        }
                                     </div>
                                 </td>
                             </tr>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.IdentityModel.Tokens.Jwt;
+using VotingSystem.Domain.Features.Auth;
 using VotingSystem.Domain.Features.Voting;
 using VotingSystem.Shared;
 
@@ -8,7 +9,7 @@ namespace VotingSystem.WebAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = "SuperAdmin,Admin,User")]
+[Authorize]
 public class VotingController : ControllerBase
 {
     private readonly IVotingService _votingService;
@@ -19,6 +20,7 @@ public class VotingController : ControllerBase
     }
 
     [HttpGet]
+    [Permission(Permissions.VotingView)]
     public async Task<ActionResult<Result<PageResult<VotingResponseModel>>>> GetVotings(
         int pageNumber = 1,
         int pageSize = 10)
@@ -28,6 +30,7 @@ public class VotingController : ControllerBase
     }
 
     [HttpPost("vote")]
+    [Permission(Permissions.VotingCast, checkFromDb: true)]
     public async Task<ActionResult<Result<VoteResponseModel>>> Vote(
         [FromBody] VoteRequestModel request)
     {
@@ -42,7 +45,7 @@ public class VotingController : ControllerBase
     }
 
     [HttpPatch("limit")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [Permission(Permissions.VotingUpdateLimit, checkFromDb: true)]
     public async Task<ActionResult<Result<VotingLimitResponseModel>>> UpdateVotingLimit(
         [FromBody] VotingLimitUpdateRequestModel request)
     {

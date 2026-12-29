@@ -1,6 +1,8 @@
 @model EmailAccountResponseModel
 @{
     ViewData["Title"] = "Email Account Details";
+    var canUpdate = User.HasPermission(PermissionCodes.EmailAccountUpdate);
+    var canDelete = User.HasPermission(PermissionCodes.EmailAccountDelete);
 }
 
 <div class="view is-active">
@@ -9,10 +11,13 @@
             <h1>@Model.EmailAddress</h1>
         </div>
         <div class="d-flex gap-2 flex-wrap">
-            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
-                <i data-lucide="pencil"></i>
-                <span>Edit</span>
-            </a>
+            @if (canUpdate)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    <i data-lucide="pencil"></i>
+                    <span>Edit</span>
+                </a>
+            }
             <a asp-action="Index" class="btn btn-ghost">
                 <i data-lucide="arrow-left"></i>
                 <span>Back</span>
@@ -114,35 +119,44 @@
             <dd class="col-sm-9">@(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt") : "—")</dd>
         </dl>
 
-        <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary-subtle">
-            <form asp-action="ToggleStatus" method="post" class="d-inline"
-                  data-confirm-title="@(Model.IsActive ? "Disable email account?" : "Enable email account?")"
-                  data-confirm-message="@(Model.IsActive ? $"Disable {Model.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {Model.EmailAddress}? It will rejoin Round Robin rotation at order #{Model.PriorityOrder}.")"
-                  data-confirm-button-text="@(Model.IsActive ? "Yes, disable" : "Yes, enable")"
-                  data-confirm-color="@(Model.IsActive ? "#C48A32" : "#2196F3")"
-                  data-loading-submit="@(Model.IsActive ? "Disabling..." : "Enabling...")">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.Id" />
-                <input type="hidden" name="isActive" value="@(!Model.IsActive ? "true" : "false")" />
-                <input type="hidden" name="returnTo" value="Details" />
-                <button type="submit" class="btn @(Model.IsActive ? "btn-outline-secondary" : "btn-outline-primary")" data-submit-button>
-                    <i data-lucide="@(Model.IsActive ? "pause" : "play")"></i>
-                    <span>@(Model.IsActive ? "Disable" : "Enable")</span>
-                </button>
-            </form>
+        @if (canUpdate || canDelete)
+        {
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary-subtle">
+                @if (canUpdate)
+                {
+                    <form asp-action="ToggleStatus" method="post" class="d-inline"
+                          data-confirm-title="@(Model.IsActive ? "Disable email account?" : "Enable email account?")"
+                          data-confirm-message="@(Model.IsActive ? $"Disable {Model.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {Model.EmailAddress}? It will rejoin Round Robin rotation at order #{Model.PriorityOrder}.")"
+                          data-confirm-button-text="@(Model.IsActive ? "Yes, disable" : "Yes, enable")"
+                          data-confirm-color="@(Model.IsActive ? "#C48A32" : "#2196F3")"
+                          data-loading-submit="@(Model.IsActive ? "Disabling..." : "Enabling...")">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <input type="hidden" name="isActive" value="@(!Model.IsActive ? "true" : "false")" />
+                        <input type="hidden" name="returnTo" value="Details" />
+                        <button type="submit" class="btn @(Model.IsActive ? "btn-outline-secondary" : "btn-outline-primary")" data-submit-button>
+                            <i data-lucide="@(Model.IsActive ? "pause" : "play")"></i>
+                            <span>@(Model.IsActive ? "Disable" : "Enable")</span>
+                        </button>
+                    </form>
+                }
 
-            <form asp-action="Delete" method="post" class="d-inline"
-                  data-confirm-title="Delete email account?"
-                  data-confirm-message="Remove @Model.EmailAddress from the email sender pool?"
-                  data-confirm-button-text="Yes, delete account"
-                  data-loading-submit="Deleting...">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.Id" />
-                <button type="submit" class="btn btn-danger" data-submit-button>
-                    <i data-lucide="trash-2"></i>
-                    <span>Delete</span>
-                </button>
-            </form>
-        </div>
+                @if (canDelete)
+                {
+                    <form asp-action="Delete" method="post" class="d-inline"
+                          data-confirm-title="Delete email account?"
+                          data-confirm-message="Remove @Model.EmailAddress from the email sender pool?"
+                          data-confirm-button-text="Yes, delete account"
+                          data-loading-submit="Deleting...">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-danger" data-submit-button>
+                            <i data-lucide="trash-2"></i>
+                            <span>Delete</span>
+                        </button>
+                    </form>
+                }
+            </div>
+        }
     </div>
 </div>

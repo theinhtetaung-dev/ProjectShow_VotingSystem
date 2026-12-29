@@ -2,11 +2,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class UsersController : Controller
 {
     private const string UserApiUrl = "api/User";
@@ -21,6 +23,7 @@ public class UsersController : Controller
         _logger = logger;
     }
 
+    [Permission(PermissionCodes.UserView)]
     public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
     {
         try
@@ -43,10 +46,12 @@ public class UsersController : Controller
         }
     }
 
+    [Permission(PermissionCodes.UserCreate)]
     public IActionResult Create() => View(new UserCreateRequestModel());
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.UserCreate)]
     public async Task<IActionResult> Create(UserCreateRequestModel model)
     {
         if (!ModelState.IsValid)
@@ -57,6 +62,7 @@ public class UsersController : Controller
         return await SaveUser(model, HttpMethod.Post, "create", View(model));
     }
 
+    [Permission(PermissionCodes.UserUpdate)]
     public async Task<IActionResult> Edit(long id)
     {
         var result = await GetUserById(id);
@@ -77,6 +83,7 @@ public class UsersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.UserUpdate)]
     public async Task<IActionResult> Edit(long id, UserUpdateRequestModel model)
     {
         if (id != model.Id)
@@ -92,6 +99,7 @@ public class UsersController : Controller
         return await SaveUser(model, HttpMethod.Patch, "update", View(model));
     }
 
+    [Permission(PermissionCodes.UserDelete)]
     public async Task<IActionResult> Delete(long id)
     {
         var result = await GetUserById(id);
@@ -106,6 +114,7 @@ public class UsersController : Controller
     [HttpPost]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.UserDelete)]
     public async Task<IActionResult> DeleteConfirmed(long id)
     {
         try
@@ -126,6 +135,7 @@ public class UsersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.UserAssignEvent)]
     public async Task<IActionResult> AssignUser(AssignUserToEventRequestModel model)
     {
         return await RunUserOperation("assign-user-to-event", model);
@@ -133,6 +143,7 @@ public class UsersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.UserAssignEvent)]
     public async Task<IActionResult> RemoveUser(RemoveUserFromEventRequestModel model)
     {
         return await RunUserOperation("remove-user-from-event", model);
@@ -140,6 +151,7 @@ public class UsersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.UserAssignAdmin)]
     public async Task<IActionResult> AssignAdmin(AssignAdminToEventRequestModel model)
     {
         return await RunUserOperation("assign-admin-to-event", model);
@@ -147,6 +159,7 @@ public class UsersController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.UserAssignAdmin)]
     public async Task<IActionResult> RemoveAdmin(RemoveAdminFromEventRequestModel model)
     {
         return await RunUserOperation("remove-admin-from-event", model);

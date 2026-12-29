@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VotingSystem.DataAccess.AppDbContextModels;
+using VotingSystem.Domain.Features.Auth;
 
 const string password = "Thanks!12@";
 const string defaultConnection =
@@ -98,6 +99,7 @@ foreach (var account in accounts)
 }
 
 await db.SaveChangesAsync();
+await RbacPermissionSeeder.EnsureSeededAsync(db);
 
 var accountEmails = accounts
     .Select(a => a.Email)

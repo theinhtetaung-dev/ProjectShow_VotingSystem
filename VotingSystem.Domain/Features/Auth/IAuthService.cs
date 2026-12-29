@@ -23,4 +23,8 @@ public interface IAuthService
         long userId,
         string? ipAddress,
         CancellationToken cancellationToken = default);
+
+    Task<Result<List<string>>> GetCurrentPermissionsAsync(
+        long userId,
+        CancellationToken cancellationToken = default);
 }
