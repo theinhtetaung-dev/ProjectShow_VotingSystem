@@ -5,10 +5,10 @@ namespace VotingSystem.MVC.Models;
 public class RoleCreateRequestModel
 {
     [Required]
-    [StringLength(100)]
+    [StringLength(50)]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(500)]
+    [StringLength(255)]
     public string? Description { get; set; }
 }
 
