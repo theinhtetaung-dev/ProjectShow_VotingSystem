@@ -22,8 +22,10 @@ public static class PagingExtensions
         {
             return source.GetEnumRespType() switch
             {
-                Result<List<T>>.EnumRespType.ValidationError => Result<PageResult<T>>.ValidationError(source.Message),
-                Result<List<T>>.EnumRespType.NotFound => Result<PageResult<T>>.NotFound(source.Message),
+                Result<List<T>>.EnumRespType.ValidationError =>
+                    Result<PageResult<T>>.ValidationError(source.Message),
+                Result<List<T>>.EnumRespType.NotFound =>
+                    Result<PageResult<T>>.NotFound(source.Message),
                 _ => Result<PageResult<T>>.SystemError(source.Message)
             };
         }
@@ -35,13 +37,20 @@ public static class PagingExtensions
         var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
         pageNumber = Math.Min(pageNumber, totalPages);
 
-        return Result<PageResult<T>>.Success(new PageResult<T>
-        {
-            Items = allItems.Skip((pageNumber - 1) * pageSize).Take(pageSize).ToList(),
-            PageNumber = pageNumber,
-            PageSize = pageSize,
-            TotalCount = totalCount,
-            TotalPages = totalPages
-        }, source.Message);
+        var pagedItems = allItems
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToList();
+
+        return Result<PageResult<T>>.Success(
+            new PageResult<T>
+            {
+                Items = pagedItems,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+                TotalCount = totalCount,
+                TotalPages = totalPages
+            },
+            source.Message);
     }
 }

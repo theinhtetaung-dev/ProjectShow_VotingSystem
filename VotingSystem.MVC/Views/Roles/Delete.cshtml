@@ -1,0 +1,39 @@
+@model RoleResponseModel
+@{
+    ViewData["Title"] = "Delete Role";
+}
+
+<div class="view is-active">
+    <div class="page-head">
+        <div>
+            <h1 class="text-danger">Delete role</h1>
+        </div>
+        <a asp-action="Index" class="btn btn-ghost">
+            <i data-lucide="arrow-left"></i>
+            <span>Back</span>
+        </a>
+    </div>
+
+    <div class="panel material" style="border-color:#E39CAC">
+        <h3 class="h5 mb-2">Confirm deletion</h3>
+        <p class="text-sub mb-4">
+            <strong>@Model.Name</strong>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <span>— @Model.Description</span>
+            }
+        </p>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"
+              data-confirm-title="Delete role?"
+              data-confirm-message="Delete @Model.Name? Users and permissions assigned to this role may be affected."
+              data-confirm-button-text="Yes, delete role">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">
+                <i data-lucide="trash-2"></i>
+                <span>Delete role</span>
+            </button>
+            <a asp-action="Index" class="btn btn-ghost">Cancel</a>
+        </form>
+    </div>
+</div>

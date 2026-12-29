@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VotingSystem.Domain.Features.Auth;
 using VotingSystem.Domain.Features.Email;
 using VotingSystem.Shared;
 
@@ -7,7 +8,7 @@ namespace VotingSystem.WebAPI.Controllers;
 
 [Route("api/[controller]")]
 [ApiController]
-[Authorize(Roles = "SuperAdmin,Admin")]
+[Authorize]
 public class EmailController : ControllerBase
 {
     private readonly IEmailService _emailService;
@@ -18,6 +19,7 @@ public class EmailController : ControllerBase
     }
 
     [HttpPost("send")]
+    [Permission(Permissions.EmailSend, checkFromDb: true)]
     public async Task<ActionResult<Result<EmailSendResponseModel>>> SendEmail(
         [FromBody] EmailSendRequestModel request,
         CancellationToken cancellationToken = default)

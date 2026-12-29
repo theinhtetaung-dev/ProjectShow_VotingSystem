@@ -9,8 +9,18 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
-    var isSuperAdmin = User.IsInRole("SuperAdmin");
-    var isAdmin = User.IsInRole("Admin");
+    var canViewEvents = User.HasPermission(PermissionCodes.EventView);
+    var canViewProjects = User.HasPermission(PermissionCodes.ProjectView);
+    var canViewProjectTypes = User.HasPermission(PermissionCodes.ProjectTypeView);
+    var canViewUsers = User.HasPermission(PermissionCodes.UserView);
+    var canViewEmailAccounts = User.HasPermission(PermissionCodes.EmailAccountView);
+    var canViewRoles = User.HasPermission(PermissionCodes.RoleView);
+    var canViewPermissions = User.HasPermission(PermissionCodes.PermissionView);
+    var canViewRolePermissions = User.HasPermission(PermissionCodes.RolePermissionView);
+    var canViewVotings = User.HasPermission(PermissionCodes.VotingView);
+    var canViewResults = User.HasPermission(PermissionCodes.ResultView);
+    var showManagementSection = canViewUsers || canViewEmailAccounts || canViewRoles || canViewPermissions || canViewRolePermissions;
+    var showBallotSection = canViewVotings || canViewResults;
     var username = User.Identity?.Name ?? "User";
     var initials = username.Length >= 2 ? username.Substring(0, 2).ToUpperInvariant() : username.ToUpperInvariant();
     var roleName = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? "Voter";
@@ -71,40 +81,61 @@
                             <i data-lucide="layout-grid"></i>
                             <span>Dashboard</span>
                         </a>
-                        <a class="nav-item @(currentController == "Events" ? "is-active" : null)" asp-controller="Events" asp-action="Index">
-                            <i data-lucide="calendar"></i>
-                            <span>Events</span>
-                        </a>
-                        <a class="nav-item @(currentController == "Projects" ? "is-active" : null)" asp-controller="Projects" asp-action="Index">
-                            <i data-lucide="folder"></i>
-                            <span>Projects</span>
-                        </a>
-                        <a class="nav-item @(currentController == "ProjectTypes" ? "is-active" : null)" asp-controller="ProjectTypes" asp-action="Index">
-                            <i data-lucide="layers"></i>
-                            <span>Project Types</span>
-                        </a>
+                        @if (canViewEvents)
+                        {
+                            <a class="nav-item @(currentController == "Events" ? "is-active" : null)" asp-controller="Events" asp-action="Index">
+                                <i data-lucide="calendar"></i>
+                                <span>Events</span>
+                            </a>
+                        }
+                        @if (canViewProjects)
+                        {
+                            <a class="nav-item @(currentController == "Projects" ? "is-active" : null)" asp-controller="Projects" asp-action="Index">
+                                <i data-lucide="folder"></i>
+                                <span>Projects</span>
+                            </a>
+                        }
+                        @if (canViewProjectTypes)
+                        {
+                            <a class="nav-item @(currentController == "ProjectTypes" ? "is-active" : null)" asp-controller="ProjectTypes" asp-action="Index">
+                                <i data-lucide="layers"></i>
+                                <span>Project Types</span>
+                            </a>
+                        }
 
-                        @if (isSuperAdmin || isAdmin)
+                        @if (showManagementSection)
                         {
                             <div class="nav-group">Management</div>
-                            <a class="nav-item @(currentController == "Users" ? "is-active" : null)" asp-controller="Users" asp-action="Index">
-                                <i data-lucide="users"></i>
-                                <span>Users</span>
-                            </a>
-                            <a class="nav-item @(currentController == "EmailAccounts" ? "is-active" : null)" asp-controller="EmailAccounts" asp-action="Index">
-                                <i data-lucide="mail"></i>
-                                <span>Email Accounts</span>
-                            </a>
-                            @if (isSuperAdmin)
+                            @if (canViewUsers)
+                            {
+                                <a class="nav-item @(currentController == "Users" ? "is-active" : null)" asp-controller="Users" asp-action="Index">
+                                    <i data-lucide="users"></i>
+                                    <span>Users</span>
+                                </a>
+                            }
+                            @if (canViewEmailAccounts)
+                            {
+                                <a class="nav-item @(currentController == "EmailAccounts" ? "is-active" : null)" asp-controller="EmailAccounts" asp-action="Index">
+                                    <i data-lucide="mail"></i>
+                                    <span>Email Accounts</span>
+                                </a>
+                            }
+                            @if (canViewRoles)
                             {
                                 <a class="nav-item @(currentController == "Roles" ? "is-active" : null)" asp-controller="Roles" asp-action="Index">
                                     <i data-lucide="shield"></i>
                                     <span>Roles</span>
                                 </a>
+                            }
+                            @if (canViewPermissions)
+                            {
                                 <a class="nav-item @(currentController == "Permissions" ? "is-active" : null)" asp-controller="Permissions" asp-action="Index">
                                     <i data-lucide="key"></i>
                                     <span>Permissions</span>
                                 </a>
+                            }
+                            @if (canViewRolePermissions)
+                            {
                                 <a class="nav-item @(currentController == "RolePermissions" ? "is-active" : null)" asp-controller="RolePermissions" asp-action="Index">
                                     <i data-lucide="shield-check"></i>
                                     <span>Role Permissions</span>
@@ -112,15 +143,24 @@
                             }
                         }
 
-                        <div class="nav-group">Ballot</div>
-                        <a class="nav-item @(currentController == "Votings" ? "is-active" : null)" asp-controller="Votings" asp-action="Index">
-                            <i data-lucide="check-square"></i>
-                            <span>Voting</span>
-                        </a>
-                        <a class="nav-item @(currentController == "Results" ? "is-active" : null)" asp-controller="Results" asp-action="Index">
-                            <i data-lucide="trophy"></i>
-                            <span>Results</span>
-                        </a>
+                        @if (showBallotSection)
+                        {
+                            <div class="nav-group">Ballot</div>
+                            @if (canViewVotings)
+                            {
+                                <a class="nav-item @(currentController == "Votings" ? "is-active" : null)" asp-controller="Votings" asp-action="Index">
+                                    <i data-lucide="check-square"></i>
+                                    <span>Voting</span>
+                                </a>
+                            }
+                            @if (canViewResults)
+                            {
+                                <a class="nav-item @(currentController == "Results" ? "is-active" : null)" asp-controller="Results" asp-action="Index">
+                                    <i data-lucide="trophy"></i>
+                                    <span>Results</span>
+                                </a>
+                            }
+                        }
                     </nav>
                 </div>
 

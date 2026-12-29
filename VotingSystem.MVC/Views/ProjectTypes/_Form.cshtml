@@ -1,0 +1,21 @@
+@model ProjectTypeCreateRequestModel
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label">Project type name</label>
+        <div class="input-wrap">
+            <i data-lucide="layers"></i>
+            <input asp-for="Name" class="input" maxlength="50" placeholder="e.g. Artificial Intelligence" required />
+        </div>
+        <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Code" class="form-label">Code</label>
+        <div class="input-wrap">
+            <i data-lucide="hash"></i>
+            <input asp-for="Code" class="input" maxlength="50" placeholder="e.g. AI" required style="font-family:monospace" />
+        </div>
+        <span asp-validation-for="Code" class="text-danger small d-block mt-1"></span>
+    </div>
+</div>

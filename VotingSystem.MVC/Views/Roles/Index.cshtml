@@ -1,6 +1,10 @@
 @model PageResult<RoleResponseModel>
 @{
     ViewData["Title"] = "Roles";
+    var canCreate = User.HasPermission(PermissionCodes.RoleCreate);
+    var canUpdate = User.HasPermission(PermissionCodes.RoleUpdate);
+    var canDelete = User.HasPermission(PermissionCodes.RoleDelete);
+    var hasActions = canUpdate || canDelete;
 }
 
 <div class="view is-active">
@@ -8,10 +12,13 @@
         <div>
             <h1>Roles</h1>
         </div>
-        <a asp-action="Create" class="btn btn-primary">
-            <i data-lucide="plus"></i>
-            <span>Create role</span>
-        </a>
+        @if (canCreate)
+        {
+            <a asp-action="Create" class="btn btn-primary">
+                <i data-lucide="plus"></i>
+                <span>Create role</span>
+            </a>
+        }
     </div>
 
     @if (Model == null || Model.Items.Count == 0)
@@ -30,7 +37,10 @@
                         <tr>
                             <th>Role</th>
                             <th>Description</th>
-                            <th class="text-end">Actions</th>
+                            @if (hasActions)
+                            {
+                                <th class="text-end">Actions</th>
+                            }
                         </tr>
                     </thead>
                     <tbody>
@@ -44,16 +54,25 @@
                                     </div>
                                 </td>
                                 <td><span class="text-muted">@(item.Description ?? "—")</span></td>
-                                <td>
-                                    <div class="row-actions justify-content-end">
-                                        <a asp-action="Edit" asp-route-id="@item.Id" title="Edit role" aria-label="Edit role">
-                                            <i data-lucide="pencil"></i>
-                                        </a>
-                                        <a asp-action="Delete" asp-route-id="@item.Id" title="Delete role" aria-label="Delete role" class="text-danger">
-                                            <i data-lucide="trash-2"></i>
-                                        </a>
-                                    </div>
-                                </td>
+                                @if (hasActions)
+                                {
+                                    <td>
+                                        <div class="row-actions justify-content-end">
+                                            @if (canUpdate)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@item.Id" title="Edit role" aria-label="Edit role">
+                                                    <i data-lucide="pencil"></i>
+                                                </a>
+                                            }
+                                            @if (canDelete)
+                                            {
+                                                <a asp-action="Delete" asp-route-id="@item.Id" title="Delete role" aria-label="Delete role" class="text-danger">
+                                                    <i data-lucide="trash-2"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>

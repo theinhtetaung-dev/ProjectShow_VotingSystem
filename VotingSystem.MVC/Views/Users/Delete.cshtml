@@ -1,0 +1,35 @@
+@model UserResponseModel
+@{
+    ViewData["Title"] = "Delete User";
+}
+
+<div class="view is-active">
+    <div class="page-head">
+        <div>
+            <h1 class="text-danger">Delete user</h1>
+        </div>
+        <a asp-action="Index" class="btn btn-ghost">
+            <i data-lucide="arrow-left"></i>
+            <span>Back</span>
+        </a>
+    </div>
+
+    <div class="panel material" style="border-color:#E39CAC">
+        <h3 class="h5 mb-2">Confirm deletion</h3>
+        <p class="text-sub mb-4">
+            <strong>@Model.Name</strong> (@Model.Email, Role #@Model.RoleId)
+        </p>
+
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"
+              data-confirm-title="Delete user?"
+              data-confirm-message="Delete @Model.Name (@Model.Email)? This user will be deactivated."
+              data-confirm-button-text="Yes, delete user">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-danger">
+                <i data-lucide="trash-2"></i>
+                <span>Delete user</span>
+            </button>
+            <a asp-action="Index" class="btn btn-ghost">Cancel</a>
+        </form>
+    </div>
+</div>

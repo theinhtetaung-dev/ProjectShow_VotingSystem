@@ -2,7 +2,15 @@
 @{
     ViewData["Title"] = "Event Portal";
     var ev = Model.Event;
-    var isSuperAdmin = User.IsInRole("SuperAdmin");
+    var canEditEvent = User.HasPermission(PermissionCodes.EventUpdate);
+    var canAssignEvent = User.HasPermission(PermissionCodes.UserAssignEvent);
+    var canAssignAdmin = User.HasPermission(PermissionCodes.UserAssignAdmin);
+    var canUpdateLimits = User.HasPermission(PermissionCodes.VotingUpdateLimit);
+    var canCreateProject = User.HasPermission(PermissionCodes.ProjectCreate);
+    var canUpdateProject = User.HasPermission(PermissionCodes.ProjectUpdate);
+    var canDeleteProject = User.HasPermission(PermissionCodes.ProjectDelete);
+    var canManagePeople = canAssignEvent || canAssignAdmin;
+    var hasProjectActions = canUpdateProject || canDeleteProject;
     var statusLower = ev.Status?.ToLowerInvariant() ?? "";
     var badgeCls = statusLower switch {
         "active" => "active-b",
@@ -45,10 +53,13 @@
                 </div>
             </div>
             <div class="d-flex gap-2 align-items-center flex-wrap">
-                <a asp-action="Edit" asp-route-id="@ev.Id" class="btn btn-primary">
-                    <i data-lucide="pencil"></i>
-                    <span>Edit</span>
-                </a>
+                @if (canEditEvent)
+                {
+                    <a asp-action="Edit" asp-route-id="@ev.Id" class="btn btn-primary">
+                        <i data-lucide="pencil"></i>
+                        <span>Edit</span>
+                    </a>
+                }
                 <a asp-action="Index" class="btn btn-ghost">
                     <i data-lucide="arrow-left"></i>
                     <span>Events</span>
@@ -192,72 +203,78 @@
 
         <!-- Tab 2: Users & Admins -->
         <section class="portal-pane" id="pane-people" style="display:none">
-            @if (isSuperAdmin)
+            @if (canManagePeople)
             {
                 <div class="row g-3 mb-4">
-                    <div class="col-xl-7">
-                        <div class="panel material h-100 p-4">
-                            <div class="card-head">
-                                <h3>Assign Participant</h3>
+                    @if (canAssignEvent)
+                    {
+                        <div class="@(canAssignAdmin ? "col-xl-7" : "col-12")">
+                            <div class="panel material h-100 p-4">
+                                <div class="card-head">
+                                    <h3>Assign Participant</h3>
+                                </div>
+                                <form asp-action="AssignEventUser" method="post" class="row g-3">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="EventId" value="@ev.Id" />
+                                    <div class="col-md-6">
+                                        <label class="form-label">User</label>
+                                        <select name="UserId" class="select w-100" required>
+                                            <option value="">Select user</option>
+                                            @foreach (var user in Model.AvailableUsers)
+                                            {
+                                                <option value="@user.Id">@user.Name (@user.Email)</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Expiry</label>
+                                        <input name="PasswordExpiresAt" type="datetime-local" class="input w-100" required />
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Access Token / Password</label>
+                                        <input name="EventPasswordHash" class="input w-100" maxlength="500" required placeholder="Access credential" />
+                                    </div>
+                                    <div class="col-12 pt-1">
+                                        <button class="btn btn-primary" type="submit">
+                                            <i data-lucide="user-plus"></i>
+                                            <span>Assign Participant</span>
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
-                            <form asp-action="AssignEventUser" method="post" class="row g-3">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="EventId" value="@ev.Id" />
-                                <div class="col-md-6">
-                                    <label class="form-label">User</label>
-                                    <select name="UserId" class="select w-100" required>
-                                        <option value="">Select user</option>
-                                        @foreach (var user in Model.AvailableUsers)
-                                        {
-                                            <option value="@user.Id">@user.Name (@user.Email)</option>
-                                        }
-                                    </select>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Expiry</label>
-                                    <input name="PasswordExpiresAt" type="datetime-local" class="input w-100" required />
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label">Access Token / Password</label>
-                                    <input name="EventPasswordHash" class="input w-100" maxlength="500" required placeholder="Access credential" />
-                                </div>
-                                <div class="col-12 pt-1">
-                                    <button class="btn btn-primary" type="submit">
-                                        <i data-lucide="user-plus"></i>
-                                        <span>Assign Participant</span>
-                                    </button>
-                                </div>
-                            </form>
                         </div>
-                    </div>
+                    }
 
-                    <div class="col-xl-5">
-                        <div class="panel material h-100 p-4">
-                            <div class="card-head">
-                                <h3>Assign Admin</h3>
+                    @if (canAssignAdmin)
+                    {
+                        <div class="@(canAssignEvent ? "col-xl-5" : "col-12")">
+                            <div class="panel material h-100 p-4">
+                                <div class="card-head">
+                                    <h3>Assign Admin</h3>
+                                </div>
+                                <form asp-action="AssignEventAdmin" method="post" class="row g-3">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="EventId" value="@ev.Id" />
+                                    <div class="col-12">
+                                        <label class="form-label">Administrator</label>
+                                        <select name="AdminUserId" class="select w-100" required>
+                                            <option value="">Select admin</option>
+                                            @foreach (var user in Model.AvailableAdmins)
+                                            {
+                                                <option value="@user.Id">@user.Name (@user.Email)</option>
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="col-12 pt-2">
+                                        <button class="btn btn-primary" type="submit">
+                                            <i data-lucide="shield"></i>
+                                            <span>Assign Admin</span>
+                                        </button>
+                                    </div>
+                                </form>
                             </div>
-                            <form asp-action="AssignEventAdmin" method="post" class="row g-3">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="EventId" value="@ev.Id" />
-                                <div class="col-12">
-                                    <label class="form-label">Administrator</label>
-                                    <select name="AdminUserId" class="select w-100" required>
-                                        <option value="">Select admin</option>
-                                        @foreach (var user in Model.AvailableAdmins)
-                                        {
-                                            <option value="@user.Id">@user.Name (@user.Email)</option>
-                                        }
-                                    </select>
-                                </div>
-                                <div class="col-12 pt-2">
-                                    <button class="btn btn-primary" type="submit">
-                                        <i data-lucide="shield"></i>
-                                        <span>Assign Admin</span>
-                                    </button>
-                                </div>
-                            </form>
                         </div>
-                    </div>
+                    }
                 </div>
             }
 
@@ -322,36 +339,33 @@
                                         <td><span class="badge active-b">@(person.AccessStatus ?? "Active")</span></td>
                                         <td>
                                             <div class="row-actions justify-content-end">
-                                                @if (isSuperAdmin)
+                                                @if (person.AssignmentType == "Admin" && canAssignAdmin)
                                                 {
-                                                    if (person.AssignmentType == "Admin")
-                                                    {
-                                                        <form asp-action="RemoveEventAdmin" method="post"
-                                                              data-confirm-title="Remove administrator?"
-                                                              data-confirm-message="Revoke administrative access for @person.Name from this event?"
-                                                              data-confirm-button-text="Yes, revoke">
-                                                            @Html.AntiForgeryToken()
-                                                            <input type="hidden" name="EventId" value="@ev.Id" />
-                                                            <input type="hidden" name="AdminUserId" value="@person.UserId" />
-                                                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove admin" aria-label="Remove admin">
-                                                                <i data-lucide="trash-2"></i>
-                                                            </button>
-                                                        </form>
-                                                    }
-                                                    else
-                                                    {
-                                                        <form asp-action="RemoveEventUser" method="post"
-                                                              data-confirm-title="Remove participant?"
-                                                              data-confirm-message="Remove participant @person.Name from this event?"
-                                                              data-confirm-button-text="Yes, remove">
-                                                            @Html.AntiForgeryToken()
-                                                            <input type="hidden" name="EventId" value="@ev.Id" />
-                                                            <input type="hidden" name="UserId" value="@person.UserId" />
-                                                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove participant" aria-label="Remove participant">
-                                                                <i data-lucide="trash-2"></i>
-                                                            </button>
-                                                        </form>
-                                                    }
+                                                    <form asp-action="RemoveEventAdmin" method="post"
+                                                          data-confirm-title="Remove administrator?"
+                                                          data-confirm-message="Revoke administrative access for @person.Name from this event?"
+                                                          data-confirm-button-text="Yes, revoke">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="EventId" value="@ev.Id" />
+                                                        <input type="hidden" name="AdminUserId" value="@person.UserId" />
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove admin" aria-label="Remove admin">
+                                                            <i data-lucide="trash-2"></i>
+                                                        </button>
+                                                    </form>
+                                                }
+                                                else if (person.AssignmentType != "Admin" && canAssignEvent)
+                                                {
+                                                    <form asp-action="RemoveEventUser" method="post"
+                                                          data-confirm-title="Remove participant?"
+                                                          data-confirm-message="Remove participant @person.Name from this event?"
+                                                          data-confirm-button-text="Yes, remove">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="EventId" value="@ev.Id" />
+                                                        <input type="hidden" name="UserId" value="@person.UserId" />
+                                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove participant" aria-label="Remove participant">
+                                                            <i data-lucide="trash-2"></i>
+                                                        </button>
+                                                    </form>
                                                 }
                                             </div>
                                         </td>
@@ -388,7 +402,10 @@
                                     <th>Track</th>
                                     <th>Usage</th>
                                     <th>Limit</th>
-                                    <th class="text-end" style="min-width: 170px;">Update</th>
+                                    @if (canUpdateLimits)
+                                    {
+                                        <th class="text-end" style="min-width: 170px;">Update</th>
+                                    }
                                 </tr>
                             </thead>
                             <tbody>
@@ -411,17 +428,20 @@
                                             </div>
                                         </td>
                                         <td><strong class="text-ink">@allocation.VoteLimit</strong></td>
-                                        <td>
-                                            <form asp-action="UpdateVotingAllocation" method="post" class="d-flex gap-2 justify-content-end align-items-center">
-                                                @Html.AntiForgeryToken()
-                                                <input type="hidden" name="eventId" value="@ev.Id" />
-                                                <input type="hidden" name="EventId" value="@ev.Id" />
-                                                <input type="hidden" name="UserEventId" value="@allocation.UserEventId" />
-                                                <input type="hidden" name="ProjectTypeId" value="@allocation.ProjectTypeId" />
-                                                <input name="VoteLimit" type="number" min="@allocation.VoteUsed" value="@allocation.VoteLimit" class="input text-center" style="width:5.5rem;height:36px;min-height:36px;padding:0 6px;font-size:14px" />
-                                                <button class="btn btn-sm btn-primary" type="submit" title="Update limit">Save</button>
-                                            </form>
-                                        </td>
+                                        @if (canUpdateLimits)
+                                        {
+                                            <td>
+                                                <form asp-action="UpdateVotingAllocation" method="post" class="d-flex gap-2 justify-content-end align-items-center">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="eventId" value="@ev.Id" />
+                                                    <input type="hidden" name="EventId" value="@ev.Id" />
+                                                    <input type="hidden" name="UserEventId" value="@allocation.UserEventId" />
+                                                    <input type="hidden" name="ProjectTypeId" value="@allocation.ProjectTypeId" />
+                                                    <input name="VoteLimit" type="number" min="@allocation.VoteUsed" value="@allocation.VoteLimit" class="input text-center" style="width:5.5rem;height:36px;min-height:36px;padding:0 6px;font-size:14px" />
+                                                    <button class="btn btn-sm btn-primary" type="submit" title="Update limit">Save</button>
+                                                </form>
+                                            </td>
+                                        }
                                     </tr>
                                 }
                             </tbody>
@@ -433,39 +453,42 @@
 
         <!-- Tab 4: Contest Projects -->
         <section class="portal-pane" id="pane-projects" style="display:none">
-            <div class="panel material mb-4 p-4">
-                <div class="card-head">
-                    <h3>Add Project</h3>
+            @if (canCreateProject)
+            {
+                <div class="panel material mb-4 p-4">
+                    <div class="card-head">
+                        <h3>Add Project</h3>
+                    </div>
+                    <form asp-action="CreateEventProject" method="post" class="row g-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="eventId" value="@ev.Id" />
+                        <div class="col-md-4">
+                            <label class="form-label">Title</label>
+                            <input name="name" class="input w-100" maxlength="200" required placeholder="Project name" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Category</label>
+                            <select name="projectTypeId" class="select w-100" required>
+                                <option value="">Select category</option>
+                                @foreach (var type in Model.ProjectTypes)
+                                {
+                                    <option value="@type.Id">@type.Name</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Description</label>
+                            <input name="description" class="input w-100" maxlength="1000" placeholder="Summary" />
+                        </div>
+                        <div class="col-12 pt-1">
+                            <button class="btn btn-primary" type="submit">
+                                <i data-lucide="plus"></i>
+                                <span>Add Project</span>
+                            </button>
+                        </div>
+                    </form>
                 </div>
-                <form asp-action="CreateEventProject" method="post" class="row g-3">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="eventId" value="@ev.Id" />
-                    <div class="col-md-4">
-                        <label class="form-label">Title</label>
-                        <input name="name" class="input w-100" maxlength="200" required placeholder="Project name" />
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Category</label>
-                        <select name="projectTypeId" class="select w-100" required>
-                            <option value="">Select category</option>
-                            @foreach (var type in Model.ProjectTypes)
-                            {
-                                <option value="@type.Id">@type.Name</option>
-                            }
-                        </select>
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label">Description</label>
-                        <input name="description" class="input w-100" maxlength="1000" placeholder="Summary" />
-                    </div>
-                    <div class="col-12 pt-1">
-                        <button class="btn btn-primary" type="submit">
-                            <i data-lucide="plus"></i>
-                            <span>Add Project</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
+            }
 
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
                 <h3 class="h5 text-indigo mb-0">Projects</h3>
@@ -496,7 +519,10 @@
                                     <th>Category</th>
                                     <th>Status</th>
                                     <th>Votes</th>
-                                    <th class="text-end" style="min-width: 140px;">Actions</th>
+                                    @if (hasProjectActions)
+                                    {
+                                        <th class="text-end" style="min-width: 140px;">Actions</th>
+                                    }
                                 </tr>
                             </thead>
                             <tbody>
@@ -524,30 +550,39 @@
                                                 <strong>@project.VoteCounts</strong>
                                             </span>
                                         </td>
-                                        <td>
-                                            <div class="row-actions justify-content-end align-items-center">
-                                                <button type="button" class="btn btn-sm btn-ghost edit-project-btn"
-                                                        data-id="@project.Id"
-                                                        data-name="@project.Name"
-                                                        data-type="@project.ProjectTypeName"
-                                                        data-desc="@project.Description"
-                                                        title="Edit project"
-                                                        aria-label="Edit project">
-                                                    <i data-lucide="pencil" class="text-cobalt"></i>
-                                                </button>
-                                                <form asp-action="DeleteEventProject" method="post" class="d-inline"
-                                                      data-confirm-title="Delete project?"
-                                                      data-confirm-message="This will permanently delete '@project.Name'. Are you sure?"
-                                                      data-confirm-button-text="Yes, delete">
-                                                    @Html.AntiForgeryToken()
-                                                    <input type="hidden" name="eventId" value="@ev.Id" />
-                                                    <input type="hidden" name="id" value="@project.Id" />
-                                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete project" aria-label="Delete project">
-                                                        <i data-lucide="trash-2"></i>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        </td>
+                                        @if (hasProjectActions)
+                                        {
+                                            <td>
+                                                <div class="row-actions justify-content-end align-items-center">
+                                                    @if (canUpdateProject)
+                                                    {
+                                                        <button type="button" class="btn btn-sm btn-ghost edit-project-btn"
+                                                                data-id="@project.Id"
+                                                                data-name="@project.Name"
+                                                                data-type="@project.ProjectTypeName"
+                                                                data-desc="@project.Description"
+                                                                title="Edit project"
+                                                                aria-label="Edit project">
+                                                            <i data-lucide="pencil" class="text-cobalt"></i>
+                                                        </button>
+                                                    }
+                                                    @if (canDeleteProject)
+                                                    {
+                                                        <form asp-action="DeleteEventProject" method="post" class="d-inline"
+                                                              data-confirm-title="Delete project?"
+                                                              data-confirm-message="This will permanently delete '@project.Name'. Are you sure?"
+                                                              data-confirm-button-text="Yes, delete">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="eventId" value="@ev.Id" />
+                                                            <input type="hidden" name="id" value="@project.Id" />
+                                                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Delete project" aria-label="Delete project">
+                                                                <i data-lucide="trash-2"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
+                                                </div>
+                                            </td>
+                                        }
                                     </tr>
                                 }
                             </tbody>

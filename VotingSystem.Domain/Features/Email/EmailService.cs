@@ -45,10 +45,13 @@ public sealed class EmailService : IEmailService
         if (!recipientEmail.IsValidEmail(255))
         {
             return Result<EmailSendResponseModel>.ValidationError(
-                "Recipient email address is required, must be valid, and must not exceed 255 characters.");
+                "Recipient email address is required, must be valid, " +
+                "and must not exceed 255 characters.");
         }
 
-        var recipientName = string.IsNullOrWhiteSpace(request.ToName) ? null : request.ToName.Trim();
+        var recipientName = string.IsNullOrWhiteSpace(request.ToName)
+            ? null
+            : request.ToName.Trim();
         if (!recipientName.IsValidOptionalString(150))
         {
             return Result<EmailSendResponseModel>.ValidationError(
@@ -97,14 +100,16 @@ public sealed class EmailService : IEmailService
             string plainAppPassword;
             try
             {
-                plainAppPassword = _credentialProtector.Unprotect(selectedAccount.EncryptedAppPassword);
+                plainAppPassword = _credentialProtector.Unprotect(
+                    selectedAccount.EncryptedAppPassword);
             }
             catch (CryptographicException ex)
             {
                 lastError = "Unable to decrypt account credentials.";
                 _logger.LogError(
                     ex,
-                    "Attempt {Attempt}: Credential decryption failed for email account {AccountId} ({SenderEmail}).",
+                    "Attempt {Attempt}: Credential decryption failed " +
+                    "for email account {AccountId} ({SenderEmail}).",
                     attempt,
                     selectedAccount.Id,
                     selectedAccount.EmailAddress);
@@ -131,26 +136,30 @@ public sealed class EmailService : IEmailService
                             cancellationToken);
 
                     _logger.LogInformation(
-                        "Email sent to {RecipientEmail} via account {AccountId} ({SenderEmail}) on attempt {Attempt}.",
+                        "Email sent to {RecipientEmail} via account " +
+                        "{AccountId} ({SenderEmail}) on attempt {Attempt}.",
                         recipientEmail,
                         selectedAccount.Id,
                         selectedAccount.EmailAddress,
                         attempt);
 
-                    return Result<EmailSendResponseModel>.Success(new EmailSendResponseModel
-                    {
-                        EmailAccountId = selectedAccount.Id,
-                        SenderEmail = selectedAccount.EmailAddress,
-                        RecipientEmail = recipientEmail!,
-                        Subject = subject!,
-                        SentAtUtc = sentAtUtc,
-                        AttemptsMade = attempt
-                    }, "Email sent successfully.");
+                    return Result<EmailSendResponseModel>.Success(
+                        new EmailSendResponseModel
+                        {
+                            EmailAccountId = selectedAccount.Id,
+                            SenderEmail = selectedAccount.EmailAddress,
+                            RecipientEmail = recipientEmail!,
+                            Subject = subject!,
+                            SentAtUtc = sentAtUtc,
+                            AttemptsMade = attempt
+                        },
+                        "Email sent successfully.");
                 }
 
                 lastError = errorMessage ?? "SMTP delivery failed.";
                 _logger.LogWarning(
-                    "Attempt {Attempt}: Failed to send email to {RecipientEmail} via account {AccountId} ({SenderEmail}). Reason: {Reason}",
+                    "Attempt {Attempt}: Failed to send email to {RecipientEmail} " +
+                    "via account {AccountId} ({SenderEmail}). Reason: {Reason}",
                     attempt,
                     recipientEmail,
                     selectedAccount.Id,
@@ -166,7 +175,8 @@ public sealed class EmailService : IEmailService
                 lastError = ex.Message;
                 _logger.LogError(
                     ex,
-                    "Attempt {Attempt}: Exception while sending email to {RecipientEmail} via account {AccountId} ({SenderEmail}).",
+                    "Attempt {Attempt}: Exception while sending email to {RecipientEmail} " +
+                    "via account {AccountId} ({SenderEmail}).",
                     attempt,
                     recipientEmail,
                     selectedAccount.Id,
@@ -174,9 +184,12 @@ public sealed class EmailService : IEmailService
             }
         }
 
-        var failureMessage = $"Failed to send email after {attemptedAccountIds.Count} attempt(s). {lastError}".Trim();
+        var failureMessage =
+            $"Failed to send email after {attemptedAccountIds.Count} attempt(s). {lastError}"
+                .Trim();
         _logger.LogError(
-            "Email delivery to {RecipientEmail} exhausted all {Attempts} attempt(s). Last error: {LastError}",
+            "Email delivery to {RecipientEmail} exhausted all {Attempts} attempt(s). " +
+            "Last error: {LastError}",
             recipientEmail,
             attemptedAccountIds.Count,
             lastError);

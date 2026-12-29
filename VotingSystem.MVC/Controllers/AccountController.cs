@@ -17,7 +17,9 @@ public class AccountController : Controller
     private readonly HttpClient _httpClient;
     private readonly ILogger<AccountController> _logger;
 
-    public AccountController(IHttpClientFactory httpClientFactory, ILogger<AccountController> logger)
+    public AccountController(
+        IHttpClientFactory httpClientFactory,
+        ILogger<AccountController> logger)
     {
         _httpClient = httpClientFactory.CreateClient("VotingSystemApi");
         _logger = logger;
@@ -26,7 +28,11 @@ public class AccountController : Controller
     [AllowAnonymous]
     public IActionResult Index(string? returnUrl = null)
     {
-        if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "Home");
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
         ViewData["ReturnUrl"] = returnUrl;
         return View(new LoginRequestModel());
     }
@@ -41,6 +47,7 @@ public class AccountController : Controller
             ViewData["ReturnUrl"] = returnUrl;
             return View("Index", model);
         }
+
         return await Authenticate($"{AuthApiUrl}/login", model, returnUrl);
     }
 
@@ -65,17 +72,23 @@ public class AccountController : Controller
             return View("Index", new LoginRequestModel());
         }
 
-        return await Authenticate($"{AuthApiUrl}/login", new LoginRequestModel
-        {
-            Email = email,
-            Password = "Thanks!12@"
-        }, returnUrl);
+        return await Authenticate(
+            $"{AuthApiUrl}/login",
+            new LoginRequestModel
+            {
+                Email = email,
+                Password = "Thanks!12@"
+            },
+            returnUrl);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [AllowAnonymous]
-    public async Task<IActionResult> Refresh(RefreshTokenRequestModel model) => await Authenticate($"{AuthApiUrl}/refresh", model);
+    public async Task<IActionResult> Refresh(RefreshTokenRequestModel model)
+    {
+        return await Authenticate($"{AuthApiUrl}/refresh", model);
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -85,8 +98,11 @@ public class AccountController : Controller
         var refreshToken = HttpContext.Session.GetString(AuthSession.RefreshToken);
         if (!string.IsNullOrWhiteSpace(refreshToken))
         {
-            await PostLogout($"{AuthApiUrl}/logout", new LogoutRequestModel { RefreshToken = refreshToken });
+            await PostLogout(
+                $"{AuthApiUrl}/logout",
+                new LogoutRequestModel { RefreshToken = refreshToken });
         }
+
         HttpContext.Session.Clear();
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction(nameof(Index));
@@ -98,7 +114,12 @@ public class AccountController : Controller
     public async Task<IActionResult> LogoutAll()
     {
         var token = HttpContext.Session.GetString("AccessToken");
-        if (!string.IsNullOrWhiteSpace(token)) _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (!string.IsNullOrWhiteSpace(token))
+        {
+            _httpClient.DefaultRequestHeaders.Authorization =
+                new AuthenticationHeaderValue("Bearer", token);
+        }
+
         await PostLogout($"{AuthApiUrl}/logout-all", null);
         HttpContext.Session.Clear();
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
@@ -108,18 +129,28 @@ public class AccountController : Controller
     [AllowAnonymous]
     public IActionResult AccessDenied() => View();
 
-    private async Task<IActionResult> Authenticate(string url, object model, string? returnUrl = null)
+    private async Task<IActionResult> Authenticate(
+        string url,
+        object model,
+        string? returnUrl = null)
     {
         try
         {
             var response = await _httpClient.PostAsJsonAsync(url, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<AuthResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<AuthResponseModel>>();
             if (result?.IsSuccess != true || result.Data is null)
             {
-                ModelState.AddModelError(string.Empty, result?.Message ?? "Authentication failed.");
+                ModelState.AddModelError(
+                    string.Empty,
+                    result?.Message ?? "Authentication failed.");
                 ViewData["ReturnUrl"] = returnUrl;
-                return View("Index", model is LoginRequestModel login ? new LoginRequestModel { Email = login.Email } : new LoginRequestModel());
+                var fallbackModel = model is LoginRequestModel login
+                    ? new LoginRequestModel { Email = login.Email }
+                    : new LoginRequestModel();
+                return View("Index", fallbackModel);
             }
+
             SessionAuthenticationFilter.SaveTokens(HttpContext.Session, result.Data);
             await SignIn(result.Data);
             TempData["SuccessMessage"] = result.Message ?? "Authentication successful.";
@@ -128,6 +159,7 @@ public class AccountController : Controller
             {
                 return Redirect(returnUrl);
             }
+
             return RedirectToAction("Index", "Home");
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -135,6 +167,7 @@ public class AccountController : Controller
             LogApiError(ex);
             TempData["ErrorMessage"] = "Unable to connect to the Auth API. Please try again.";
         }
+
         ViewData["ReturnUrl"] = returnUrl;
         return View("Index", model as LoginRequestModel ?? new LoginRequestModel());
     }
@@ -148,12 +181,23 @@ public class AccountController : Controller
             new(ClaimTypes.Email, authentication.Email),
             new(ClaimTypes.Role, authentication.Role)
         };
-        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        if (authentication.Permissions is { Count: > 0 })
+        {
+            claims.AddRange(authentication.Permissions
+                .Where(p => !string.IsNullOrWhiteSpace(p))
+                .Distinct(StringComparer.Ordinal)
+                .Select(p => new Claim(AuthSession.PermissionClaimType, p)));
+        }
+        var identity = new ClaimsIdentity(
+            claims,
+            CookieAuthenticationDefaults.AuthenticationScheme);
         var properties = new AuthenticationProperties
         {
             IsPersistent = false,
-            ExpiresUtc = new DateTimeOffset(authentication.RefreshTokenExpiresAt.ToUniversalTime())
+            ExpiresUtc = new DateTimeOffset(
+                authentication.RefreshTokenExpiresAt.ToUniversalTime())
         };
+
         await HttpContext.SignInAsync(
             CookieAuthenticationDefaults.AuthenticationScheme,
             new ClaimsPrincipal(identity),
@@ -164,13 +208,23 @@ public class AccountController : Controller
     {
         try
         {
-            var response = model is null ? await _httpClient.PostAsync(url, null) : await _httpClient.PostAsJsonAsync(url, model);
+            var response = model is null
+                ? await _httpClient.PostAsync(url, null)
+                : await _httpClient.PostAsJsonAsync(url, model);
             var result = await response.Content.ReadFromJsonAsync<ApiResult<JsonElement>>();
-            TempData[result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage"] = result?.Message ?? "Logout failed.";
+            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            TempData[messageKey] = result?.Message ?? "Logout failed.";
         }
-        catch (Exception ex) when (IsApiException(ex)) { LogApiError(ex); TempData["ErrorMessage"] = "Unable to connect to the Auth API."; }
+        catch (Exception ex) when (IsApiException(ex))
+        {
+            LogApiError(ex);
+            TempData["ErrorMessage"] = "Unable to connect to the Auth API.";
+        }
     }
 
-    private static bool IsApiException(Exception ex) => ex is HttpRequestException or TaskCanceledException or JsonException;
-    private void LogApiError(Exception ex) => _logger.LogError(ex, "An Auth API request failed.");
+    private static bool IsApiException(Exception ex) =>
+        ex is HttpRequestException or TaskCanceledException or JsonException;
+
+    private void LogApiError(Exception ex) =>
+        _logger.LogError(ex, "An Auth API request failed.");
 }

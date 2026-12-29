@@ -1,0 +1,49 @@
+flowchart TD
+  start(["Open Voting System"]) --> login["Sign In (Email & Password)"]
+  login --> authOk{"Valid?"}
+  authOk -->|No| loginErr["Show Login Error"]
+  authOk -->|Yes| dash("Role Dashboard")
+
+  dash -->|SuperAdmin| saHub("SuperAdmin")
+  dash -->|Admin| adHub("Admin")
+  dash -->|User| vHub("User / Voter")
+  dash -->|Sign Out| logout(["Log Out"])
+
+  saHub --> saRbac["Manage Users & RBAC"]
+  saRbac --> saAdmin["Assign Admin to Event"]
+  saAdmin --> saVoter["Assign Voter to Event"]
+  saVoter --> otpGen["12h Before Voting: Generate OTP"]
+  otpGen --> otpSend["Send OTP via Round-Robin SMTP"]
+  otpSend --> otpOk{"Sent?"}
+  otpOk -->|Yes| otpDone["OTP Delivered to Voter"]
+  otpOk -->|No| otpRetry["Retry Next SMTP Account"]
+
+  adHub --> adEvent["Create Event & Voting Window"]
+  adEvent --> adProj["Create Projects in Event"]
+  adProj --> adLimit["Set Voter Vote Limits"]
+  adLimit --> adMail["Configure Email Accounts"]
+  adMail --> adPub["Review & Publish Results"]
+
+  vHub --> vMenu{"Action?"}
+  vMenu -->|Vote| vWin{"Voting\nOpen?"}
+  vWin -->|No| vClosed["Show Voting Closed"]
+  vWin -->|Yes| vOtp{"Valid\nOTP?"}
+  vOtp -->|No| vDenied["Deny Access"]
+  vOtp -->|Yes| vPick["Select Event Project"]
+  vPick --> vCan{"Can\nVote?"}
+  vCan -->|No| vReject["Reject Vote"]
+  vCan -->|Yes| vSave["Save Vote & Audit Log"]
+
+  vMenu -->|Results| vPub{"Result\nReady?"}
+  vPub -->|No| vPend["Show Pending Notice"]
+  vPub -->|Yes| vShow["View Rankings & Prizes"]
+
+  classDef pill fill:#1A488E,stroke:#092147,color:#FFFFFF
+  classDef hub fill:#1A488E,stroke:#092147,color:#FFFFFF
+  classDef step fill:#E4ECF8,stroke:#97B2DE,color:#092147
+  classDef decision fill:#97B2DE,stroke:#1A488E,color:#092147
+
+  class start,logout pill
+  class dash,saHub,adHub,vHub hub
+  class login,loginErr,saRbac,saAdmin,saVoter,otpGen,otpSend,otpDone,otpRetry,adEvent,adProj,adLimit,adMail,adPub,vClosed,vDenied,vPick,vReject,vSave,vPend,vShow step
+  class authOk,otpOk,vMenu,vWin,vOtp,vCan,vPub decision

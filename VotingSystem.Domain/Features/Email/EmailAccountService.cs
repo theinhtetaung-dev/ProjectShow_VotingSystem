@@ -53,7 +53,8 @@ public sealed class EmailAccountService : IEmailAccountService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve email accounts.");
-            return Result<List<EmailAccountResponseModel>>.SystemError("Unable to load email accounts.");
+            return Result<List<EmailAccountResponseModel>>.SystemError(
+                "Unable to load email accounts.");
         }
     }
 
@@ -65,7 +66,8 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (!id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError("Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>.ValidationError(
+                    "Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
@@ -84,7 +86,8 @@ public sealed class EmailAccountService : IEmailAccountService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve email account {AccountId}.", id);
-            return Result<EmailAccountResponseModel>.SystemError("Unable to load email account details.");
+            return Result<EmailAccountResponseModel>.SystemError(
+                "Unable to load email account details.");
         }
     }
 
@@ -96,7 +99,8 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (request == null)
             {
-                return Result<EmailAccountResponseModel>.ValidationError("Request payload is required.");
+                return Result<EmailAccountResponseModel>.ValidationError(
+                    "Request payload is required.");
             }
 
             var normalizedEmail = request.EmailAddress?.Trim().ToLowerInvariant();
@@ -129,7 +133,9 @@ public sealed class EmailAccountService : IEmailAccountService
             }
 
             var duplicateExists = await _dbContext.TblEmailAccounts
-                .AnyAsync(x => !x.DeleteFlag && x.EmailAddress == normalizedEmail, cancellationToken);
+                .AnyAsync(
+                    x => !x.DeleteFlag && x.EmailAddress == normalizedEmail,
+                    cancellationToken);
             if (duplicateExists)
             {
                 return Result<EmailAccountResponseModel>.ValidationError(
@@ -155,7 +161,8 @@ public sealed class EmailAccountService : IEmailAccountService
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             _logger.LogInformation(
-                "Created email account {AccountId} ({EmailAddress}) with priority {PriorityOrder} (Active={IsActive}).",
+                "Created email account {AccountId} ({EmailAddress}) " +
+                "with priority {PriorityOrder} (Active={IsActive}).",
                 newAccount.Id,
                 newAccount.EmailAddress,
                 newAccount.PriorityOrder,
@@ -168,7 +175,8 @@ public sealed class EmailAccountService : IEmailAccountService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create email account.");
-            return Result<EmailAccountResponseModel>.SystemError("Unable to create email account.");
+            return Result<EmailAccountResponseModel>.SystemError(
+                "Unable to create email account.");
         }
     }
 
@@ -180,11 +188,14 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (request == null || !request.Id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError("Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>.ValidationError(
+                    "Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
-                .FirstOrDefaultAsync(x => x.Id == request.Id && !x.DeleteFlag, cancellationToken);
+                .FirstOrDefaultAsync(
+                    x => x.Id == request.Id && !x.DeleteFlag,
+                    cancellationToken);
             if (account == null)
             {
                 return Result<EmailAccountResponseModel>.NotFound("Email account not found.");
@@ -203,7 +214,9 @@ public sealed class EmailAccountService : IEmailAccountService
 
                 var duplicateExists = await _dbContext.TblEmailAccounts
                     .AnyAsync(
-                        x => !x.DeleteFlag && x.EmailAddress == normalizedEmail && x.Id != request.Id,
+                        x => !x.DeleteFlag &&
+                            x.EmailAddress == normalizedEmail &&
+                            x.Id != request.Id,
                         cancellationToken);
                 if (duplicateExists)
                 {
@@ -289,7 +302,8 @@ public sealed class EmailAccountService : IEmailAccountService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to update email account {AccountId}.", request?.Id);
-            return Result<EmailAccountResponseModel>.SystemError("Unable to update email account.");
+            return Result<EmailAccountResponseModel>.SystemError(
+                "Unable to update email account.");
         }
     }
 
@@ -302,7 +316,8 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (!id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError("Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>.ValidationError(
+                    "Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
@@ -320,7 +335,8 @@ public sealed class EmailAccountService : IEmailAccountService
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
                 _logger.LogInformation(
-                    "Email account {AccountId} ({EmailAddress}) status changed to Active={IsActive}.",
+                    "Email account {AccountId} ({EmailAddress}) status changed to " +
+                    "Active={IsActive}.",
                     account.Id,
                     account.EmailAddress,
                     account.IsActive);
@@ -334,7 +350,8 @@ public sealed class EmailAccountService : IEmailAccountService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to update status for email account {AccountId}.", id);
-            return Result<EmailAccountResponseModel>.SystemError("Unable to update email account status.");
+            return Result<EmailAccountResponseModel>.SystemError(
+                "Unable to update email account status.");
         }
     }
 
@@ -346,7 +363,8 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (!id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError("Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>.ValidationError(
+                    "Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
@@ -367,17 +385,19 @@ public sealed class EmailAccountService : IEmailAccountService
                 account.Id,
                 account.EmailAddress);
 
-            return Result<EmailAccountResponseModel>.DeleteSuccess("Email account deleted successfully.");
+            return Result<EmailAccountResponseModel>.DeleteSuccess(
+                "Email account deleted successfully.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to delete email account {AccountId}.", id);
-            return Result<EmailAccountResponseModel>.SystemError("Unable to delete email account.");
+            return Result<EmailAccountResponseModel>.SystemError(
+                "Unable to delete email account.");
         }
     }
 
-    private static readonly Expression<Func<TblEmailAccount, EmailAccountResponseModel>> ResponseProjection =
-        account => new EmailAccountResponseModel
+    private static readonly Expression<Func<TblEmailAccount, EmailAccountResponseModel>>
+        ResponseProjection = account => new EmailAccountResponseModel
         {
             Id = account.Id,
             EmailAddress = account.EmailAddress,

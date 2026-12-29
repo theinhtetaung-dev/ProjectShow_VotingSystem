@@ -33,11 +33,11 @@ public static class FeaturesManager
     {
         builder.Services.AddDbContext<AppDbContext>(options =>
             options.UseSqlServer(builder.Configuration.GetConnectionString("DbConnection")));
+
         var jwtOptions = builder.Configuration
             .GetSection(JwtOptions.SectionName)
             .Get<JwtOptions>() ?? new JwtOptions();
         jwtOptions.Validate();
-
         builder.Services.Configure<JwtOptions>(
             builder.Configuration.GetSection(JwtOptions.SectionName));
 
@@ -45,11 +45,12 @@ public static class FeaturesManager
             .GetSection(SmtpOptions.SectionName)
             .Get<SmtpOptions>() ?? new SmtpOptions();
         smtpOptions.Validate();
-
         builder.Services.Configure<SmtpOptions>(
             builder.Configuration.GetSection(SmtpOptions.SectionName));
+
         builder.Services.AddDataProtection();
         builder.Services.AddFluentEmail("noreply@votingsystem.local", smtpOptions.DefaultFromName);
+
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
@@ -73,6 +74,7 @@ public static class FeaturesManager
             // Secure new API controllers by default. Login/refresh explicitly use [AllowAnonymous].
             options.FallbackPolicy = options.DefaultPolicy;
         });
+
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<IPasswordHasher<TblUser>, PasswordHasher<TblUser>>();
         builder.Services.AddScoped<IAuthService, AuthService>();
@@ -87,7 +89,9 @@ public static class FeaturesManager
         builder.Services.AddScoped<IRoleService, RoleService>();
         builder.Services.AddScoped<IPermissionService, PermissionService>();
         builder.Services.AddScoped<IRolePermissionService, RolePermissionService>();
-        builder.Services.AddSingleton<IEmailCredentialProtector, DataProtectionEmailCredentialProtector>();
+        builder.Services.AddSingleton<
+            IEmailCredentialProtector,
+            DataProtectionEmailCredentialProtector>();
         builder.Services.AddScoped<IEmailAccountService, EmailAccountService>();
         builder.Services.AddScoped<IEmailAccountSelector, RoundRobinEmailAccountSelector>();
         builder.Services.AddScoped<IFluentEmailDispatcher, FluentEmailDispatcher>();

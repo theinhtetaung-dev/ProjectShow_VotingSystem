@@ -1,7 +1,9 @@
 @model PageResult<ResultResponseModel>
 @{
     ViewData["Title"] = "Results";
-    var canManage = User.IsInRole("SuperAdmin") || User.IsInRole("Admin");
+    var canCreate = User.HasPermission(PermissionCodes.ResultCreate);
+    var canUpdate = User.HasPermission(PermissionCodes.ResultUpdate);
+    var canManage = canCreate || canUpdate;
 }
 
 <div class="view is-active">
@@ -9,7 +11,7 @@
         <div>
             <h1>Results</h1>
         </div>
-        @if (canManage)
+        @if (canCreate)
         {
             <a asp-action="Create" class="btn btn-primary">
                 <i data-lucide="plus"></i>
@@ -37,7 +39,7 @@
                             <th>Status</th>
                             <th>Version</th>
                             <th>Published</th>
-                            @if (canManage)
+                            @if (canUpdate)
                             {
                                 <th class="text-end">Actions</th>
                             }
@@ -53,7 +55,7 @@
                                 <td><span class="badge published-b">@statusStr</span></td>
                                 <td><span class="badge badge-soft-neutral">v@(item.Version)</span></td>
                                 <td>@(item.PublishedAt?.ToString("dd MMM yyyy, hh:mm tt") ?? "Pending")</td>
-                                @if (canManage)
+                                @if (canUpdate)
                                 {
                                     <td>
                                         <div class="row-actions justify-content-end">

@@ -1,6 +1,7 @@
 @model PageResult<VotingResponseModel>
 @{
     ViewData["Title"] = "Voting";
+    var canCastVote = User.HasPermission(PermissionCodes.VotingCast);
 }
 
 <div class="view is-active">
@@ -10,47 +11,50 @@
         </div>
     </div>
 
-    <!-- Cast Vote Card -->
-    <div class="panel material mb-4">
-        <div class="card-head">
-            <div class="d-flex align-items-center gap-3">
-                <span class="stat-icon">
-                    <i data-lucide="check-square"></i>
-                </span>
-                <h3 class="mb-0">Cast ballot</h3>
+    @if (canCastVote)
+    {
+        <!-- Cast Vote Card -->
+        <div class="panel material mb-4">
+            <div class="card-head">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="stat-icon">
+                        <i data-lucide="check-square"></i>
+                    </span>
+                    <h3 class="mb-0">Cast ballot</h3>
+                </div>
+                <span class="badge active-b">Open</span>
             </div>
-            <span class="badge active-b">Open</span>
+
+            <form asp-action="Vote" method="post" class="row g-3 align-items-end mt-1"
+                  data-confirm-title="Submit this ballot?"
+                  data-confirm-message="Please verify your Participation and Project IDs. Once cast, this ballot is permanently recorded."
+                  data-confirm-button-text="Yes, confirm vote">
+                @Html.AntiForgeryToken()
+                <div class="col-md-5">
+                    <label class="form-label" for="userEventId">Participation ID (UserEventId)</label>
+                    <div class="input-wrap">
+                        <i data-lucide="user-check"></i>
+                        <input id="userEventId" name="UserEventId" type="number" min="1" class="input" placeholder="e.g. 1024" required />
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label" for="projectId">Project ID</label>
+                    <div class="input-wrap">
+                        <i data-lucide="layers"></i>
+                        <input id="projectId" name="ProjectId" type="number" min="1" class="input" placeholder="e.g. 18" required />
+                    </div>
+                </div>
+
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100" style="height:42px">
+                        <i data-lucide="check"></i>
+                        <span>Vote</span>
+                    </button>
+                </div>
+            </form>
         </div>
-
-        <form asp-action="Vote" method="post" class="row g-3 align-items-end mt-1"
-              data-confirm-title="Submit this ballot?"
-              data-confirm-message="Please verify your Participation and Project IDs. Once cast, this ballot is permanently recorded."
-              data-confirm-button-text="Yes, confirm vote">
-            @Html.AntiForgeryToken()
-            <div class="col-md-5">
-                <label class="form-label" for="userEventId">Participation ID (UserEventId)</label>
-                <div class="input-wrap">
-                    <i data-lucide="user-check"></i>
-                    <input id="userEventId" name="UserEventId" type="number" min="1" class="input" placeholder="e.g. 1024" required />
-                </div>
-            </div>
-
-            <div class="col-md-5">
-                <label class="form-label" for="projectId">Project ID</label>
-                <div class="input-wrap">
-                    <i data-lucide="layers"></i>
-                    <input id="projectId" name="ProjectId" type="number" min="1" class="input" placeholder="e.g. 18" required />
-                </div>
-            </div>
-
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100" style="height:42px">
-                    <i data-lucide="check"></i>
-                    <span>Vote</span>
-                </button>
-            </div>
-        </form>
-    </div>
+    }
 
     <!-- Voting Records -->
     <div class="card-head mt-4 mb-2">

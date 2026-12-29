@@ -41,23 +41,27 @@ public class VotingService : IVotingService
     #endregion
 
     #region Update Voting Limit
-    public async Task<Result<VotingLimitResponseModel>> UpdateVotingLimitAsync(VotingLimitUpdateRequestModel request)
+    public async Task<Result<VotingLimitResponseModel>> UpdateVotingLimitAsync(
+        VotingLimitUpdateRequestModel request)
     {
         try
         {
             if (!request.UserEventId.IsPositive())
             {
-                return Result<VotingLimitResponseModel>.ValidationError("User event ID must be greater than zero.");
+                return Result<VotingLimitResponseModel>.ValidationError(
+                    "User event ID must be greater than zero.");
             }
 
             if (!request.ProjectTypeId.IsPositive())
             {
-                return Result<VotingLimitResponseModel>.ValidationError("Project type ID must be greater than zero.");
+                return Result<VotingLimitResponseModel>.ValidationError(
+                    "Project type ID must be greater than zero.");
             }
 
             if (!request.VoteLimit.IsNonNegative())
             {
-                return Result<VotingLimitResponseModel>.ValidationError("Vote limit must be zero or greater.");
+                return Result<VotingLimitResponseModel>.ValidationError(
+                    "Vote limit must be zero or greater.");
             }
 
             var userEvent = await _dbContext.TblUserEvents
@@ -70,23 +74,27 @@ public class VotingService : IVotingService
 
             if (request.EventId.HasValue && userEvent.EventId != request.EventId.Value)
             {
-                return Result<VotingLimitResponseModel>.ValidationError("User does not belong to the selected event.");
+                return Result<VotingLimitResponseModel>.ValidationError(
+                    "User does not belong to the selected event.");
             }
 
             var projectTypeExists = await _dbContext.TblProjectTypes
                 .AnyAsync(x => x.Id == request.ProjectTypeId && !x.DeleteFlag);
             if (!projectTypeExists)
             {
-                return Result<VotingLimitResponseModel>.ValidationError("Project type not found.");
+                return Result<VotingLimitResponseModel>.ValidationError(
+                    "Project type not found.");
             }
 
             var votingLimit = await _dbContext.TblVotingLimits
-                .FirstOrDefaultAsync(x => x.UserEventId == request.UserEventId
-                    && x.ProjectTypeId == request.ProjectTypeId);
+                .FirstOrDefaultAsync(x =>
+                    x.UserEventId == request.UserEventId &&
+                    x.ProjectTypeId == request.ProjectTypeId);
 
             if (votingLimit != null && request.VoteLimit < votingLimit.VoteUsed)
             {
-                return Result<VotingLimitResponseModel>.ValidationError("Vote limit cannot be less than votes already used.");
+                return Result<VotingLimitResponseModel>.ValidationError(
+                    "Vote limit cannot be less than votes already used.");
             }
 
             if (votingLimit == null)
@@ -119,7 +127,9 @@ public class VotingService : IVotingService
                 VoteLimit = votingLimit.VoteLimit,
                 VoteUsed = votingLimit.VoteUsed
             };
-            return Result<VotingLimitResponseModel>.Success(resModel, "Voting limit updated successfully.");
+            return Result<VotingLimitResponseModel>.Success(
+                resModel,
+                "Voting limit updated successfully.");
         }
         catch (Exception ex)
         {
@@ -129,7 +139,9 @@ public class VotingService : IVotingService
     #endregion
 
     #region Vote
-    public async Task<Result<VoteResponseModel>> VoteAsync(VoteRequestModel request, long authenticatedUserId)
+    public async Task<Result<VoteResponseModel>> VoteAsync(
+        VoteRequestModel request,
+        long authenticatedUserId)
     {
         try
         {
@@ -138,35 +150,40 @@ public class VotingService : IVotingService
 
             if (!request.UserEventId.IsPositive())
             {
-                return Result<VoteResponseModel>.ValidationError("User event ID must be greater than zero.");
+                return Result<VoteResponseModel>.ValidationError(
+                    "User event ID must be greater than zero.");
             }
 
             if (!request.ProjectId.IsPositive())
             {
-                return Result<VoteResponseModel>.ValidationError("Project ID must be greater than zero.");
+                return Result<VoteResponseModel>.ValidationError(
+                    "Project ID must be greater than zero.");
             }
 
             var userEvent = await _dbContext.TblUserEvents
-                .FirstOrDefaultAsync(x => x.Id == request.UserEventId
-                    && x.UserId == authenticatedUserId
-                    && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.Id == request.UserEventId &&
+                    x.UserId == authenticatedUserId &&
+                    !x.DeleteFlag);
             if (userEvent == null)
             {
                 return Result<VoteResponseModel>.ValidationError("User event not found.");
             }
 
             var currentTime = DateTime.UtcNow;
-            if (!userEvent.IsActive
-                || userEvent.AccessStatus != "valid"
-                || userEvent.PasswordExpiresAt < currentTime)
+            if (!userEvent.IsActive ||
+                userEvent.AccessStatus != "valid" ||
+                userEvent.PasswordExpiresAt < currentTime)
             {
-                return Result<VoteResponseModel>.ValidationError("User event is inactive or expired.");
+                return Result<VoteResponseModel>.ValidationError(
+                    "User event is inactive or expired.");
             }
 
             var project = await _dbContext.TblProjects
-                .FirstOrDefaultAsync(x => x.Id == request.ProjectId
-                    && x.IsActive
-                    && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.Id == request.ProjectId &&
+                    x.IsActive &&
+                    !x.DeleteFlag);
             if (project == null)
             {
                 return Result<VoteResponseModel>.ValidationError("Project not found.");
@@ -174,27 +191,31 @@ public class VotingService : IVotingService
 
             if (project.EventId != userEvent.EventId)
             {
-                return Result<VoteResponseModel>.ValidationError("Project does not belong to the user's event.");
+                return Result<VoteResponseModel>.ValidationError(
+                    "Project does not belong to the user's event.");
             }
 
             var votingEvent = await _dbContext.TblEvents
-                .FirstOrDefaultAsync(x => x.Id == userEvent.EventId
-                    && x.IsActive
-                    && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.Id == userEvent.EventId &&
+                    x.IsActive &&
+                    !x.DeleteFlag);
             if (votingEvent == null)
             {
                 return Result<VoteResponseModel>.ValidationError("Event not found.");
             }
 
-            if (currentTime < votingEvent.VotingStartAt || currentTime > votingEvent.VotingEndAt)
+            if (currentTime < votingEvent.VotingStartAt ||
+                currentTime > votingEvent.VotingEndAt)
             {
                 return Result<VoteResponseModel>.ValidationError("Voting is not currently open.");
             }
 
             var votingLimit = await _dbContext.TblVotingLimits
-                .FirstOrDefaultAsync(x => x.UserEventId == request.UserEventId
-                    && x.ProjectTypeId == project.ProjectTypeId
-                    && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x =>
+                    x.UserEventId == request.UserEventId &&
+                    x.ProjectTypeId == project.ProjectTypeId &&
+                    !x.DeleteFlag);
             if (votingLimit == null)
             {
                 return Result<VoteResponseModel>.ValidationError("Voting limit not found.");
@@ -206,11 +227,13 @@ public class VotingService : IVotingService
             }
 
             var voteExists = await _dbContext.TblVotes
-                .AnyAsync(x => x.UserEventId == request.UserEventId
-                    && x.ProjectId == request.ProjectId);
+                .AnyAsync(x =>
+                    x.UserEventId == request.UserEventId &&
+                    x.ProjectId == request.ProjectId);
             if (voteExists)
             {
-                return Result<VoteResponseModel>.ValidationError("User has already voted for this project.");
+                return Result<VoteResponseModel>.ValidationError(
+                    "User has already voted for this project.");
             }
 
             var vote = new TblVote

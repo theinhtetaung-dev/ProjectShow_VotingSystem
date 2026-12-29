@@ -60,8 +60,9 @@ public class EventService : IEventService
     {
         try
         {
-            var _event = await _dbContext.TblEvents.FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag);
-            if(_event == null)
+            var _event = await _dbContext.TblEvents
+                .FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag);
+            if (_event == null)
             {
                 return Result<EventResponseModel>.NotFound("Item Not Found!");
             }
@@ -82,7 +83,6 @@ public class EventService : IEventService
             };
             return Result<EventResponseModel>.Success(resModel, "Success");
         }
-
         catch (Exception ex)
         {
             return Result<EventResponseModel>.SystemError(ex.Message);
@@ -92,29 +92,34 @@ public class EventService : IEventService
     #endregion
 
     #region Create Event
-    public async Task<Result<EventResponseModel>> CreateEventAsync(EventCreateRequestModel request)
+    public async Task<Result<EventResponseModel>> CreateEventAsync(
+        EventCreateRequestModel request)
     {
         try
         {
             var eventStatus = request.Status.ToEventStatus();
             if (!request.Name.IsValidRequiredString(200))
             {
-                return Result<EventResponseModel>.ValidationError("Name is required and must not exceed 200 characters.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Name is required and must not exceed 200 characters.");
             }
 
             if (!request.Description.IsValidOptionalString(1000))
             {
-                return Result<EventResponseModel>.ValidationError("Description must not exceed 1000 characters.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Description must not exceed 1000 characters.");
             }
 
             if (!request.EndDate.IsValidEventDate(request.StartDate))
             {
-                return Result<EventResponseModel>.ValidationError("Event end date must be later than event start date.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Event end date must be later than event start date.");
             }
 
             if (!request.VotingEndAt.IsValidVotingDate(request.VotingStartAt))
             {
-                return Result<EventResponseModel>.ValidationError("Voting end date must be later than voting start date.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Voting end date must be later than voting start date.");
             }
 
             if (!request.VotingStartAt.IsVotingInsideEvent(
@@ -122,29 +127,34 @@ public class EventService : IEventService
                     request.StartDate,
                     request.EndDate))
             {
-                return Result<EventResponseModel>.ValidationError("Voting dates must be within the event date range.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Voting dates must be within the event date range.");
             }
 
             if (!request.ResultShowEndAt.IsValidResultShowDate(request.ResultShowStartAt))
             {
-                return Result<EventResponseModel>.ValidationError("Result show end date must be later than result show start date.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Result show end date must be later than result show start date.");
             }
 
             if (!eventStatus.IsValidEventStatus())
             {
-                return Result<EventResponseModel>.ValidationError("Status must be Upcoming, Active, Ended, or Published.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Status must be Upcoming, Active, Ended, or Published.");
             }
 
             if (!request.Code.IsValidRequiredString(100))
             {
-                return Result<EventResponseModel>.ValidationError("Code is required and must not exceed 100 characters.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Code is required and must not exceed 100 characters.");
             }
 
             var codeExists = await _dbContext.TblEvents
                 .AnyAsync(x => x.Code == request.Code);
             if (codeExists)
             {
-                return Result<EventResponseModel>.ValidationError("Event code already exists.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Event code already exists.");
             }
 
             var newEvent = new TblEvent
@@ -194,8 +204,9 @@ public class EventService : IEventService
     {
         try
         {
-            var _event = await _dbContext.TblEvents.FirstOrDefaultAsync(x => x.Id == request.Id && !x.DeleteFlag);
-            if(_event == null)
+            var _event = await _dbContext.TblEvents
+                .FirstOrDefaultAsync(x => x.Id == request.Id && !x.DeleteFlag);
+            if (_event == null)
             {
                 return Result<EventResponseModel>.NotFound("Item Not Found!");
             }
@@ -203,62 +214,71 @@ public class EventService : IEventService
             var eventStatus = request.Status.ToEventStatus();
             if (request.Name != null && !request.Name.IsValidRequiredString(200))
             {
-                return Result<EventResponseModel>.ValidationError("Name is required and must not exceed 200 characters.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Name is required and must not exceed 200 characters.");
             }
 
             if (request.Description != null && !request.Description.IsValidOptionalString(1000))
             {
-                return Result<EventResponseModel>.ValidationError("Description must not exceed 1000 characters.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Description must not exceed 1000 characters.");
             }
 
             var eventStartAt = request.StartDate ?? _event.EventStartAt;
             var eventEndAt = request.EndDate ?? _event.EventEndAt;
-            if ((request.StartDate.HasValue || request.EndDate.HasValue)
-                && !eventEndAt.IsValidEventDate(eventStartAt))
+            if ((request.StartDate.HasValue || request.EndDate.HasValue) &&
+                !eventEndAt.IsValidEventDate(eventStartAt))
             {
-                return Result<EventResponseModel>.ValidationError("Event end date must be later than event start date.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Event end date must be later than event start date.");
             }
 
             var votingStartAt = request.VotingStartAt ?? _event.VotingStartAt;
             var votingEndAt = request.VotingEndAt ?? _event.VotingEndAt;
-            if ((request.VotingStartAt.HasValue || request.VotingEndAt.HasValue)
-                && !votingEndAt.IsValidVotingDate(votingStartAt))
+            if ((request.VotingStartAt.HasValue || request.VotingEndAt.HasValue) &&
+                !votingEndAt.IsValidVotingDate(votingStartAt))
             {
-                return Result<EventResponseModel>.ValidationError("Voting end date must be later than voting start date.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Voting end date must be later than voting start date.");
             }
 
-            if ((request.StartDate.HasValue
-                    || request.EndDate.HasValue
-                    || request.VotingStartAt.HasValue
-                    || request.VotingEndAt.HasValue)
-                && !votingStartAt.IsVotingInsideEvent(votingEndAt, eventStartAt, eventEndAt))
+            if ((request.StartDate.HasValue ||
+                    request.EndDate.HasValue ||
+                    request.VotingStartAt.HasValue ||
+                    request.VotingEndAt.HasValue) &&
+                !votingStartAt.IsVotingInsideEvent(votingEndAt, eventStartAt, eventEndAt))
             {
-                return Result<EventResponseModel>.ValidationError("Voting dates must be within the event date range.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Voting dates must be within the event date range.");
             }
 
             var resultShowStartAt = request.ResultShowStartAt ?? _event.ResultShowStartAt;
             var resultShowEndAt = request.ResultShowEndAt ?? _event.ResultShowEndAt;
-            if ((request.ResultShowStartAt.HasValue || request.ResultShowEndAt.HasValue)
-                && !resultShowEndAt.IsValidResultShowDate(resultShowStartAt))
+            if ((request.ResultShowStartAt.HasValue || request.ResultShowEndAt.HasValue) &&
+                !resultShowEndAt.IsValidResultShowDate(resultShowStartAt))
             {
-                return Result<EventResponseModel>.ValidationError("Result show end date must be later than result show start date.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Result show end date must be later than result show start date.");
             }
 
             if (request.Status != null && !eventStatus.IsValidEventStatus())
             {
-                return Result<EventResponseModel>.ValidationError("Status must be Upcoming, Active, Ended, or Published.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Status must be Upcoming, Active, Ended, or Published.");
             }
 
             if (request.Code != null && !request.Code.IsValidRequiredString(100))
             {
-                return Result<EventResponseModel>.ValidationError("Code is required and must not exceed 100 characters.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Code is required and must not exceed 100 characters.");
             }
 
             var codeExists = await _dbContext.TblEvents
                 .AnyAsync(x => x.Code == request.Code && x.Id != request.Id);
             if (request.Code != null && codeExists)
             {
-                return Result<EventResponseModel>.ValidationError("Event code already exists.");
+                return Result<EventResponseModel>.ValidationError(
+                    "Event code already exists.");
             }
 
             if (request.Name != null)
@@ -377,7 +397,9 @@ public class EventService : IEventService
                 .FirstOrDefaultAsync();
 
             if (eventModel == null)
+            {
                 return Result<EventDashboardResponseModel>.NotFound("Event not found.");
+            }
 
             var eventUsers = await _dbContext.TblUserEvents
                 .AsNoTracking()
@@ -411,9 +433,13 @@ public class EventService : IEventService
 
             var availableUsers = await _dbContext.TblUsers
                 .AsNoTracking()
-                .Where(user => user.IsActive && !user.DeleteFlag
-                    && user.Role.Name == "User"
-                    && !user.TblUserEventUsers.Any(item => item.EventId == id && !item.DeleteFlag))
+                .Where(user =>
+                    user.IsActive &&
+                    !user.DeleteFlag &&
+                    user.Role.Name == "User" &&
+                    !user.TblUserEventUsers.Any(item =>
+                        item.EventId == id &&
+                        !item.DeleteFlag))
                 .OrderBy(user => user.Name)
                 .Select(user => new EventUserOptionResponseModel
                 {
@@ -426,9 +452,13 @@ public class EventService : IEventService
 
             var availableAdmins = await _dbContext.TblUsers
                 .AsNoTracking()
-                .Where(user => user.IsActive && !user.DeleteFlag
-                    && (user.Role.Name == "Admin" || user.Role.Name == "SuperAdmin")
-                    && !user.TblAdminEventAdminUsers.Any(item => item.EventId == id && !item.DeleteFlag))
+                .Where(user =>
+                    user.IsActive &&
+                    !user.DeleteFlag &&
+                    (user.Role.Name == "Admin" || user.Role.Name == "SuperAdmin") &&
+                    !user.TblAdminEventAdminUsers.Any(item =>
+                        item.EventId == id &&
+                        !item.DeleteFlag))
                 .OrderBy(user => user.Name)
                 .Select(user => new EventUserOptionResponseModel
                 {
@@ -442,13 +472,18 @@ public class EventService : IEventService
             var allocations = await (
                 from userEvent in _dbContext.TblUserEvents.AsNoTracking()
                 from projectType in _dbContext.TblProjectTypes.AsNoTracking()
-                join votingLimit in _dbContext.TblVotingLimits.AsNoTracking().Where(limit => !limit.DeleteFlag)
+                join votingLimit in _dbContext.TblVotingLimits
+                    .AsNoTracking()
+                    .Where(limit => !limit.DeleteFlag)
                     on new { UserEventId = userEvent.Id, ProjectTypeId = projectType.Id }
                     equals new { votingLimit.UserEventId, votingLimit.ProjectTypeId }
                     into limits
                 from votingLimit in limits.DefaultIfEmpty()
-                where userEvent.EventId == id && userEvent.IsActive && !userEvent.DeleteFlag
-                    && projectType.IsActive && !projectType.DeleteFlag
+                where userEvent.EventId == id &&
+                    userEvent.IsActive &&
+                    !userEvent.DeleteFlag &&
+                    projectType.IsActive &&
+                    !projectType.DeleteFlag
                 orderby userEvent.User.Name, projectType.Name
                 select new EventVotingAllocationResponseModel
                 {
@@ -459,8 +494,11 @@ public class EventService : IEventService
                     ProjectTypeName = projectType.Name,
                     VoteLimit = votingLimit == null ? 0 : votingLimit.VoteLimit,
                     VoteUsed = votingLimit == null ? 0 : votingLimit.VoteUsed,
-                    VoteRemaining = votingLimit == null ? 0 : votingLimit.VoteLimit - votingLimit.VoteUsed
-                }).ToListAsync();
+                    VoteRemaining = votingLimit == null
+                        ? 0
+                        : votingLimit.VoteLimit - votingLimit.VoteUsed
+                })
+                .ToListAsync();
 
             var projects = await _dbContext.TblProjects
                 .AsNoTracking()
@@ -481,14 +519,20 @@ public class EventService : IEventService
                 .AsNoTracking()
                 .Where(type => type.IsActive && !type.DeleteFlag)
                 .OrderBy(type => type.Name)
-                .Select(type => new EventProjectTypeResponseModel { Id = type.Id, Name = type.Name })
+                .Select(type => new EventProjectTypeResponseModel
+                {
+                    Id = type.Id,
+                    Name = type.Name
+                })
                 .ToListAsync();
 
             eventUsers.AddRange(eventAdmins);
             var dashboard = new EventDashboardResponseModel
             {
                 Event = eventModel,
-                People = eventUsers.OrderBy(person => person.Name).ToList(),
+                People = eventUsers
+                    .OrderBy(person => person.Name)
+                    .ToList(),
                 AvailableUsers = availableUsers,
                 AvailableAdmins = availableAdmins,
                 VotingAllocations = allocations,
@@ -510,15 +554,18 @@ public class EventService : IEventService
     {
         try
         {
-            var _event = await _dbContext.TblEvents.FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag);
+            var _event = await _dbContext.TblEvents
+                .FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag);
             if (_event == null)
             {
                 return Result<EventResponseModel>.NotFound("Item Not Found!");
             }
+
             _event.DeleteFlag = true;
             _event.IsActive = false;
             _event.ModifiedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync();
+
             return Result<EventResponseModel>.DeleteSuccess("Event deleted successfully.");
         }
         catch (Exception ex)

@@ -1,0 +1,18 @@
+@model RoleCreateRequestModel
+
+<div class="row g-3">
+    <div class="col-12">
+        <label asp-for="Name" class="form-label">Role name</label>
+        <div class="input-wrap">
+            <i data-lucide="shield"></i>
+            <input asp-for="Name" class="input" maxlength="50" placeholder="e.g. Moderator" required />
+        </div>
+        <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label">Description <span class="text-muted fw-normal">(optional)</span></label>
+        <textarea asp-for="Description" class="input" rows="3" maxlength="255" placeholder="Describe what this role can access or manage."></textarea>
+        <span asp-validation-for="Description" class="text-danger small d-block mt-1"></span>
+    </div>
+</div>

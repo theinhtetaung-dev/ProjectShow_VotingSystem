@@ -1,7 +1,9 @@
 using Serilog;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.DataProtection;
+using VotingSystem.DataAccess.AppDbContextModels;
 using VotingSystem.Domain.Features;
+using VotingSystem.Domain.Features.Auth;
 using VotingSystem.WebAPI.Controllers;
 
 Log.Logger = new LoggerConfiguration()
@@ -67,6 +69,19 @@ try
     })).AllowAnonymous();
 
     app.MapControllers();
+
+    using (var scope = app.Services.CreateScope())
+    {
+        try
+        {
+            var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            await RbacPermissionSeeder.EnsureSeededAsync(dbContext);
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "RBAC permission catalog seeding skipped at startup.");
+        }
+    }
 
     app.Run();
 }
