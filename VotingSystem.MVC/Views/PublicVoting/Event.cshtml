@@ -1,0 +1,143 @@
+@using System.Globalization
+@model PublicEventShowcaseResponseModel
+@{
+    ViewData["Title"] = Model.Name;
+    ViewData["IsPublicPortal"] = true;
+    var hasVerifiedAccess = ViewBag.HasVerifiedAccess as bool? == true;
+    var now = DateTime.Now;
+    var hasProjects = Model.Categories.Any(c => c.Projects.Count > 0);
+    var statusLower = Model.Status?.ToLowerInvariant() ?? string.Empty;
+    var statusBadgeClass = statusLower switch
+    {
+        "active" => "active-b",
+        "upcoming" => "upcoming-b",
+        "published" => "published-b",
+        _ => "ended-b"
+    };
+
+    string FormatDt(DateTime dt) =>
+        dt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+}
+
+<div class="view is-active rk-public-container">
+    <div class="portal-hero material mb-4">
+        <div class="portal-hero-top">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                    <span class="badge @statusBadgeClass">@Model.Status</span>
+                    <span class="badge badge-code">@Model.Code</span>
+                    @if (Model.IsVotingOpen)
+                    {
+                        <span class="badge active-b">Voting Open</span>
+                    }
+                    else if (now < Model.VotingStartAt)
+                    {
+                        <span class="badge upcoming-b">Opens @FormatDt(Model.VotingStartAt)</span>
+                    }
+                    else
+                    {
+                        <span class="badge ended-b">Voting Closed</span>
+                    }
+                </div>
+                <h1 class="portal-hero-title">@Model.Name</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.Description))
+                {
+                    <p class="portal-hero-desc">@Model.Description</p>
+                }
+                <div class="portal-hero-chips mt-2">
+                    <span class="portal-chip">
+                        <i data-lucide="calendar"></i>
+                        <span>Event: @FormatDt(Model.EventStartAt) – @FormatDt(Model.EventEndAt)</span>
+                    </span>
+                    <span class="portal-chip">
+                        <i data-lucide="check-square"></i>
+                        <span>Voting: @FormatDt(Model.VotingStartAt) – @FormatDt(Model.VotingEndAt)</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                @if (Model.IsVotingOpen && hasProjects)
+                {
+                    if (hasVerifiedAccess)
+                    {
+                        <a asp-action="Ballot" asp-route-code="@Model.Code" asp-route-step="0" class="btn btn-primary">
+                            <i data-lucide="check-square"></i>
+                            <span>Continue Voting</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-action="Access" asp-route-code="@Model.Code" class="btn btn-primary">
+                            <i data-lucide="vote"></i>
+                            <span>Vote Now</span>
+                        </a>
+                    }
+                }
+                <a asp-action="Index" class="btn btn-ghost">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Change Event</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.IsVotingOpen)
+    {
+        <div class="panel material mb-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="stat-icon"><i data-lucide="clock"></i></span>
+                <div>
+                    <strong class="text-indigo d-block">
+                        @(now < Model.VotingStartAt ? "Voting has not opened yet" : "Voting window has closed")
+                    </strong>
+                    <span class="text-muted" style="font-size:13px">
+                        Voting window: @FormatDt(Model.VotingStartAt) – @FormatDt(Model.VotingEndAt)
+                    </span>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (!hasProjects)
+    {
+        <div class="panel material text-center p-5">
+            <i data-lucide="folder" class="mb-3 text-muted" style="width:32px;height:32px"></i>
+            <h3 class="h5 mb-1">No projects registered yet</h3>
+            <p class="text-muted mb-0">Check back later once projects are added to this event.</p>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-4">
+            @foreach (var category in Model.Categories)
+            {
+                <section>
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <h2 class="h4 mb-0">@category.ProjectTypeName</h2>
+                            <span class="badge badge-soft-cobalt">@category.Projects.Count project@(category.Projects.Count == 1 ? "" : "s")</span>
+                        </div>
+                    </div>
+
+                    <div class="project-grid">
+                        @foreach (var project in category.Projects)
+                        {
+                            var isHardware = category.ProjectTypeName.Contains("hard", StringComparison.OrdinalIgnoreCase);
+                            <article class="project material">
+                                <div class="project-top">
+                                    <span class="project-icon" style="color:@(isHardware ? "var(--color-indigo)" : "var(--color-cobalt)")">
+                                        <i data-lucide="@(isHardware ? "cpu" : "code")"></i>
+                                    </span>
+                                    <span class="tag @(isHardware ? "hardware" : "software")">@category.ProjectTypeName</span>
+                                </div>
+                                <h3>@project.Name</h3>
+                                <p>@(string.IsNullOrWhiteSpace(project.Description) ? "No project description provided." : project.Description)</p>
+                            </article>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    }
+</div>

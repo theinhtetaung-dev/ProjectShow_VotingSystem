@@ -52,4 +52,40 @@ public class VotingController : ControllerBase
         var response = await _votingService.UpdateVotingLimitAsync(request);
         return response.ToActionResult();
     }
+
+    [HttpGet("public/event/{eventCode}")]
+    [AllowAnonymous]
+    public async Task<ActionResult<Result<PublicEventShowcaseResponseModel>>> GetPublicEvent(
+        string eventCode,
+        CancellationToken cancellationToken)
+    {
+        var response = await _votingService.GetPublicEventByCodeAsync(
+            eventCode,
+            cancellationToken);
+        return response.ToActionResult();
+    }
+
+    [HttpPost("public/verify-access")]
+    [AllowAnonymous]
+    public async Task<ActionResult<Result<PublicVoterSessionResponseModel>>> VerifyPublicAccess(
+        [FromBody] PublicAccessVerifyRequestModel request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _votingService.VerifyPublicAccessAsync(
+            request,
+            cancellationToken);
+        return response.ToActionResult();
+    }
+
+    [HttpPost("public/submit-ballot")]
+    [AllowAnonymous]
+    public async Task<ActionResult<Result<PublicBallotSubmitResponseModel>>> SubmitPublicBallot(
+        [FromBody] PublicBallotSubmitRequestModel request,
+        CancellationToken cancellationToken)
+    {
+        var response = await _votingService.SubmitPublicBallotAsync(
+            request,
+            cancellationToken);
+        return response.ToActionResult();
+    }
 }

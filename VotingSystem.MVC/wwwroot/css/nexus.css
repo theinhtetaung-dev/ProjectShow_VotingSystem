@@ -2572,3 +2572,283 @@ table tbody tr:hover td { background-color: rgba(227, 242, 253, 0.55); }
   padding-top: 12px;
   margin-top: auto;
 }
+
+/* ==========================================================================
+   PUBLIC VOTING PORTAL & MULTI-STEP BALLOT WIZARD
+   ========================================================================== */
+.rk-public-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rk-public-topbar {
+  border-radius: 18px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rk-public-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.rk-public-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.rk-public-entry-card {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 22px;
+  padding: 28px 30px;
+}
+
+.rk-public-receipt-card {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 22px;
+  padding: 28px 30px;
+}
+
+.rk-public-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.rk-public-brand h1 {
+  font-size: 23px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.rk-public-brand p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.rk-public-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rk-public-container {
+  width: 100%;
+}
+
+.rk-wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.rk-wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle);
+  background: var(--color-frost);
+}
+
+.rk-wizard-step.is-active {
+  border-color: var(--color-cobalt);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.14);
+}
+
+.rk-wizard-step.is-complete {
+  border-color: #96BCE4;
+  background: #FFFFFF;
+}
+
+.rk-wizard-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-cool);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.rk-wizard-step.is-active .rk-wizard-num {
+  background: var(--color-cobalt);
+  border-color: var(--color-cobalt);
+  color: #FFFFFF;
+}
+
+.rk-wizard-step.is-complete .rk-wizard-num {
+  background: var(--valid-bg);
+  border-color: var(--color-valid);
+  color: var(--color-valid);
+}
+
+.rk-wizard-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rk-wizard-copy strong {
+  font-size: 13px;
+  color: var(--color-indigo);
+}
+
+.rk-wizard-copy span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.rk-ballot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+
+.rk-ballot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-cool);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.rk-ballot-card:hover:not(.is-disabled) {
+  border-color: var(--color-cobalt);
+  background: var(--color-frost);
+}
+
+.rk-ballot-card.is-selected {
+  border-color: var(--color-cobalt);
+  background: #F4F9FF;
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.16);
+}
+
+.rk-ballot-card.is-disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.rk-ballot-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rk-ballot-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.rk-ballot-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-cool);
+  background: #FFFFFF;
+  color: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.rk-ballot-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rk-ballot-card.is-selected .rk-ballot-check {
+  background: var(--color-cobalt);
+  border-color: var(--color-cobalt);
+  color: #FFFFFF;
+}
+
+.rk-ballot-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: var(--color-indigo);
+}
+
+.rk-ballot-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+.rk-review-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--color-frost);
+  border: 1px solid var(--border-cool);
+}
+
+.rk-receipt-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--valid-bg);
+  border: 1.5px solid var(--color-valid);
+  color: var(--color-valid);
+  display: grid;
+  place-items: center;
+}
+
+.rk-receipt-badge svg {
+  width: 26px;
+  height: 26px;
+}
+
+.rk-public-stage .stage-footer {
+  width: 100%;
+  color: rgba(255, 255, 255, 0.85);
+  border-top-color: rgba(255, 255, 255, 0.22);
+}
+
+.rk-gate-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 576px) {
+  .rk-public-entry-card,
+  .rk-public-receipt-card {
+    padding: 22px 18px;
+  }
+}

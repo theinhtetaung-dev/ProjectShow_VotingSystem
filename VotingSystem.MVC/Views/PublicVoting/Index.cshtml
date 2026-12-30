@@ -1,0 +1,68 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebEnv
+@model PublicEventLookupModel
+@{
+    ViewData["Title"] = "Voting Portal";
+    ViewData["IsCenteredGate"] = true;
+    var logoUrl = Url.Content(BrandAssets.Resolve(WebEnv).LogoPath);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="login-gate">
+    <div class="glass-shell-strong login-card-modern">
+        <div class="login-brand-head">
+            <div class="rk-logo-frame rk-logo-lg mb-3">
+                <img class="rk-logo-img" src="@logoUrl" data-default-src="@logoUrl" alt="Rway Hkyaal Logo" />
+            </div>
+            <h1>Rway Hkyaal</h1>
+            <p class="rk-gate-subtitle">Enter an event code to view projects &amp; vote</p>
+        </div>
+
+        <form asp-action="Index" method="post" class="login-form">
+            @Html.AntiForgeryToken()
+
+            <div class="field">
+                <label asp-for="EventCode">Event Code</label>
+                <div class="input-wrap">
+                    <i data-lucide="hash"></i>
+                    <input asp-for="EventCode"
+                           class="input"
+                           placeholder="e.g. HKT"
+                           autocomplete="off"
+                           autofocus
+                           required />
+                </div>
+                <span asp-validation-for="EventCode" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="clay-btn clay-btn-cobalt w-100 login-submit-btn">
+                <span>Enter Event</span>
+                <i data-lucide="arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="login-divider">
+            <div class="login-divider-line"></div>
+            <span>Staff</span>
+            <div class="login-divider-line"></div>
+        </div>
+
+        @if (isAuthenticated)
+        {
+            <a asp-controller="Home" asp-action="Index" class="clay-btn clay-btn-white w-100">
+                <i data-lucide="layout-grid"></i>
+                <span>Go to Dashboard</span>
+            </a>
+        }
+        else
+        {
+            <a asp-controller="Account" asp-action="Index" class="clay-btn clay-btn-white w-100">
+                <i data-lucide="shield"></i>
+                <span>Admin Login</span>
+            </a>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

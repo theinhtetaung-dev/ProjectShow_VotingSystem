@@ -1,0 +1,69 @@
+@model PublicBallotSubmitResponseModel
+@{
+    ViewData["Title"] = "Ballot Confirmed";
+    ViewData["IsPublicPortal"] = true;
+    var hasRemaining = Model.Categories.Any(c => c.RemainingVotes > 0);
+}
+
+<section class="rk-public-center">
+    <div class="glass-shell-strong rk-public-receipt-card">
+        <div class="rk-public-brand">
+            <span class="rk-receipt-badge mb-3">
+                <i data-lucide="check"></i>
+            </span>
+            <h1>Votes Recorded</h1>
+            <p>
+                Thank you, <strong>@Model.ParticipantName</strong>.
+                Recorded <strong>@Model.VotesRecorded</strong> vote@(Model.VotesRecorded == 1 ? "" : "s") for
+                <strong>@Model.EventName</strong> (<code>@Model.EventCode</code>).
+            </p>
+        </div>
+
+        <div class="rk-review-card mb-3">
+            <div class="fw-bold text-indigo mb-2" style="font-size:13px">Submitted Selections</div>
+            <div class="d-flex flex-column gap-2">
+                @foreach (var item in Model.VotedProjects)
+                {
+                    <div class="d-flex justify-content-between align-items-center gap-2">
+                        <span class="fw-semibold text-ink">@item.ProjectName</span>
+                        <span class="badge badge-soft-cobalt">@item.ProjectTypeName</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="rk-review-card mb-4">
+            <div class="fw-bold text-indigo mb-2" style="font-size:13px">Remaining Allowance</div>
+            <div class="d-flex flex-column gap-1">
+                @foreach (var cat in Model.Categories)
+                {
+                    <div class="d-flex justify-content-between align-items-center" style="font-size:13px">
+                        <span class="text-muted">@cat.ProjectTypeName</span>
+                        <span class="fw-bold text-ink">@cat.RemainingVotes of @cat.VoteLimit remaining</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            @if (hasRemaining)
+            {
+                <a asp-action="Ballot" asp-route-code="@Model.EventCode" asp-route-step="0" class="btn btn-primary flex-grow-1">
+                    <i data-lucide="vote"></i>
+                    <span>Vote Remaining Categories</span>
+                </a>
+            }
+            <a asp-action="Event" asp-route-code="@Model.EventCode" class="btn btn-ghost flex-grow-1">
+                <i data-lucide="layers"></i>
+                <span>View Event Projects</span>
+            </a>
+            <form asp-action="ExitVoting" asp-route-code="@Model.EventCode" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i data-lucide="log-out"></i>
+                    <span>Done</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
