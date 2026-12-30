@@ -1561,8 +1561,13 @@ table tbody tr:hover td { background-color: rgba(227, 242, 253, 0.55); }
 /* ==========================================================================
    PROJECT, EVENT, USER CARDS & PORTAL VIEW
    ========================================================================== */
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 18px;
+}
+
 .project-grid,
-.event-grid,
 .user-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
@@ -2023,5 +2028,827 @@ table tbody tr:hover td { background-color: rgba(227, 242, 253, 0.55); }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   CUSTOM DATE & HALF-HOUR TIME PICKER
+   ========================================================================== */
+.rk-dt-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rk-dt-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  padding: 0 12px;
+}
+
+.rk-dt-trigger-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rk-dt-trigger-lead svg,
+.rk-dt-caret {
+  width: 15px;
+  height: 15px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.rk-dt-display {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-dt-display.is-placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.rk-dt-trigger.is-open {
+  border-color: var(--color-cobalt);
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.18);
+}
+
+.rk-dt-trigger.is-invalid {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(194, 82, 107, 0.14);
+}
+
+.rk-dt-clear {
+  width: 38px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-cool);
+  background: #FFFFFF;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.rk-dt-clear:hover {
+  border-color: var(--color-danger);
+  background-color: var(--danger-bg);
+  color: var(--color-danger);
+}
+
+.rk-dt-clear svg {
+  width: 15px;
+  height: 15px;
+}
+
+.rk-dt-popover {
+  position: fixed;
+  z-index: 1080;
+  width: min(468px, calc(100vw - 24px));
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-cool);
+  border-radius: 18px;
+  box-shadow: 0 18px 38px rgba(13, 71, 161, 0.16);
+  overflow: hidden;
+}
+
+.rk-dt-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--color-frost);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.rk-dt-pop-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rk-dt-pop-preview {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-indigo);
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-dt-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border-cool);
+  background: #FFFFFF;
+  color: var(--sub);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.rk-dt-icon-btn:hover {
+  background: var(--cobalt-tint);
+  border-color: var(--color-cobalt);
+  color: var(--color-indigo);
+}
+
+.rk-dt-pop-body {
+  display: grid;
+  grid-template-columns: 1fr 142px;
+}
+
+.rk-dt-cal {
+  padding: 12px 14px;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.rk-dt-cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.rk-dt-cal-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rk-dt-weekdays,
+.rk-dt-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.rk-dt-weekdays span {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.rk-dt-day {
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.rk-dt-day:hover:not(:disabled) {
+  background: var(--cobalt-tint);
+  color: var(--color-indigo);
+}
+
+.rk-dt-day.is-outside {
+  color: #9BB2CE;
+}
+
+.rk-dt-day.is-today:not(.is-selected) {
+  border-color: var(--color-cobalt);
+  color: var(--color-indigo);
+}
+
+.rk-dt-day.is-selected {
+  background: var(--color-cobalt);
+  color: #FFFFFF;
+}
+
+.rk-dt-day:disabled {
+  color: #C7D7EA;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.rk-dt-times-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rk-dt-times-head {
+  padding: 10px 10px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.rk-dt-times {
+  max-height: 238px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rk-dt-time-btn {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 6px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.rk-dt-time-btn:hover:not(:disabled) {
+  background: var(--cobalt-tint);
+  color: var(--color-indigo);
+}
+
+.rk-dt-time-btn.is-selected {
+  background: var(--color-cobalt);
+  color: #FFFFFF;
+}
+
+.rk-dt-time-btn:disabled {
+  color: #C7D7EA;
+  cursor: not-allowed;
+}
+
+.rk-dt-pop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--color-frost);
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 576px) {
+  .rk-dt-pop-body {
+    grid-template-columns: 1fr;
+  }
+  .rk-dt-cal {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .rk-dt-times {
+    max-height: 156px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================================================
+   EVENTS TABLE & CARD VIEW POLISH
+   ========================================================================== */
+.rk-events-table th,
+.rk-events-table td {
+  padding: 13px 14px;
+}
+
+.rk-col-no {
+  width: 52px;
+  text-align: center !important;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rk-col-event {
+  min-width: 210px;
+  max-width: 300px;
+}
+
+.rk-event-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rk-event-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-indigo);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.rk-event-name:hover {
+  color: var(--color-cobalt);
+}
+
+.rk-event-sub {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.rk-col-code,
+.rk-col-status,
+.rk-col-actions {
+  white-space: nowrap;
+}
+
+.rk-code-badge {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.rk-col-window {
+  white-space: nowrap;
+}
+
+.rk-dt-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rk-dt-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rk-dt-tag {
+  display: inline-block;
+  min-width: 38px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--color-frost);
+  border: 1px solid var(--border-subtle);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+/* Redesigned Event Cards */
+.rk-event-card {
+  padding: 20px;
+  gap: 14px;
+}
+
+.rk-event-card .event-card-top {
+  margin-bottom: 0;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.rk-code-pill {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  max-width: 140px;
+}
+
+.rk-code-pill span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rk-event-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rk-event-card .event-card-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.rk-event-card .event-card-title a {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.rk-event-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 39px;
+}
+
+.rk-event-card-desc.is-empty {
+  color: #8BA4C4;
+  font-style: italic;
+}
+
+.rk-card-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background-color: var(--color-frost);
+  border: 1px solid var(--border-cool);
+}
+
+.rk-timeline-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rk-timeline-row + .rk-timeline-row {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.rk-timeline-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-cool);
+  color: var(--color-cobalt);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.rk-timeline-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rk-timeline-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rk-timeline-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+.rk-timeline-val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.rk-timeline-sep {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.rk-timeline-empty {
+  font-size: 12.5px;
+  color: #8BA4C4;
+  font-style: italic;
+}
+
+.rk-event-card .event-card-footer {
+  padding-top: 12px;
+  margin-top: auto;
+}
+
+/* ==========================================================================
+   PUBLIC VOTING PORTAL & MULTI-STEP BALLOT WIZARD
+   ========================================================================== */
+.rk-public-stage {
+  position: relative;
+  z-index: 10;
+  min-height: 100vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rk-public-topbar {
+  border-radius: 18px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rk-public-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.rk-public-center {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 0;
+}
+
+.rk-public-entry-card {
+  width: 100%;
+  max-width: 500px;
+  border-radius: 22px;
+  padding: 28px 30px;
+}
+
+.rk-public-receipt-card {
+  width: 100%;
+  max-width: 560px;
+  border-radius: 22px;
+  padding: 28px 30px;
+}
+
+.rk-public-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.rk-public-brand h1 {
+  font-size: 23px;
+  font-weight: 800;
+  margin: 0 0 6px;
+}
+
+.rk-public-brand p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.rk-public-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.rk-public-container {
+  width: 100%;
+}
+
+.rk-wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.rk-wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border-subtle);
+  background: var(--color-frost);
+}
+
+.rk-wizard-step.is-active {
+  border-color: var(--color-cobalt);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.14);
+}
+
+.rk-wizard-step.is-complete {
+  border-color: #96BCE4;
+  background: #FFFFFF;
+}
+
+.rk-wizard-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-cool);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.rk-wizard-step.is-active .rk-wizard-num {
+  background: var(--color-cobalt);
+  border-color: var(--color-cobalt);
+  color: #FFFFFF;
+}
+
+.rk-wizard-step.is-complete .rk-wizard-num {
+  background: var(--valid-bg);
+  border-color: var(--color-valid);
+  color: var(--color-valid);
+}
+
+.rk-wizard-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rk-wizard-copy strong {
+  font-size: 13px;
+  color: var(--color-indigo);
+}
+
+.rk-wizard-copy span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.rk-ballot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+
+.rk-ballot-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--border-cool);
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.rk-ballot-card:hover:not(.is-disabled) {
+  border-color: var(--color-cobalt);
+  background: var(--color-frost);
+}
+
+.rk-ballot-card.is-selected {
+  border-color: var(--color-cobalt);
+  background: #F4F9FF;
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.16);
+}
+
+.rk-ballot-card.is-disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.rk-ballot-input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rk-ballot-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.rk-ballot-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-cool);
+  background: #FFFFFF;
+  color: transparent;
+  display: grid;
+  place-items: center;
+}
+
+.rk-ballot-check svg {
+  width: 14px;
+  height: 14px;
+}
+
+.rk-ballot-card.is-selected .rk-ballot-check {
+  background: var(--color-cobalt);
+  border-color: var(--color-cobalt);
+  color: #FFFFFF;
+}
+
+.rk-ballot-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: var(--color-indigo);
+}
+
+.rk-ballot-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0;
+}
+
+.rk-review-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--color-frost);
+  border: 1px solid var(--border-cool);
+}
+
+.rk-receipt-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--valid-bg);
+  border: 1.5px solid var(--color-valid);
+  color: var(--color-valid);
+  display: grid;
+  place-items: center;
+}
+
+.rk-receipt-badge svg {
+  width: 26px;
+  height: 26px;
+}
+
+.rk-public-stage .stage-footer {
+  width: 100%;
+  color: rgba(255, 255, 255, 0.85);
+  border-top-color: rgba(255, 255, 255, 0.22);
+}
+
+.rk-gate-subtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 576px) {
+  .rk-public-entry-card,
+  .rk-public-receipt-card {
+    padding: 22px 18px;
   }
 }

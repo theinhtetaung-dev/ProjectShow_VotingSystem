@@ -1,4 +1,5 @@
 using System.Data;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VotingSystem.DataAccess.AppDbContextModels;
 using VotingSystem.Shared;
@@ -8,10 +9,14 @@ namespace VotingSystem.Domain.Features.Voting;
 public class VotingService : IVotingService
 {
     private readonly AppDbContext _dbContext;
+    private readonly IPasswordHasher<TblUser> _passwordHasher;
 
-    public VotingService(AppDbContext dbContext)
+    public VotingService(
+        AppDbContext dbContext,
+        IPasswordHasher<TblUser> passwordHasher)
     {
         _dbContext = dbContext;
+        _passwordHasher = passwordHasher;
     }
 
     #region Get Voting List
@@ -182,7 +187,7 @@ public class VotingService : IVotingService
                 return Result<VoteResponseModel>.ValidationError("User event not found.");
             }
 
-            var currentTime = DateTime.UtcNow;
+            var currentTime = DateTime.Now;
             if (!userEvent.IsActive ||
                 userEvent.AccessStatus != "valid" ||
                 userEvent.PasswordExpiresAt < currentTime)
@@ -279,6 +284,410 @@ public class VotingService : IVotingService
         {
             return Result<VoteResponseModel>.SystemError(ex.Message);
         }
+    }
+    #endregion
+
+    #region Public Voting
+    public async Task<Result<PublicEventShowcaseResponseModel>> GetPublicEventByCodeAsync(
+        string eventCode,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var normalizedCode = eventCode?.Trim();
+            if (!normalizedCode.IsValidRequiredString(100))
+            {
+                return Result<PublicEventShowcaseResponseModel>.ValidationError(
+                    "Please enter a valid event code.");
+            }
+
+            var ev = await _dbContext.TblEvents
+                .AsNoTracking()
+                .FirstOrDefaultAsync(
+                    x => x.Code == normalizedCode && x.IsActive && !x.DeleteFlag,
+                    cancellationToken);
+            if (ev == null)
+            {
+                return Result<PublicEventShowcaseResponseModel>.NotFound(
+                    $"No active event found for code '{normalizedCode}'.");
+            }
+
+            var now = DateTime.Now;
+            var categories = await BuildCategoriesAsync(ev.Id, null, cancellationToken);
+
+            var response = new PublicEventShowcaseResponseModel
+            {
+                Id = ev.Id,
+                Name = ev.Name,
+                Code = ev.Code,
+                Description = ev.Description,
+                EventStartAt = ev.EventStartAt,
+                EventEndAt = ev.EventEndAt,
+                VotingStartAt = ev.VotingStartAt,
+                VotingEndAt = ev.VotingEndAt,
+                ResultShowStartAt = ev.ResultShowStartAt,
+                ResultShowEndAt = ev.ResultShowEndAt,
+                Status = ev.Status,
+                IsVotingOpen = now >= ev.VotingStartAt && now <= ev.VotingEndAt,
+                Categories = categories
+            };
+
+            return Result<PublicEventShowcaseResponseModel>.Success(response, "Success");
+        }
+        catch (Exception ex)
+        {
+            return Result<PublicEventShowcaseResponseModel>.SystemError(ex.Message);
+        }
+    }
+
+    public async Task<Result<PublicVoterSessionResponseModel>> VerifyPublicAccessAsync(
+        PublicAccessVerifyRequestModel request,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (request == null)
+            {
+                return Result<PublicVoterSessionResponseModel>.ValidationError(
+                    "Access verification payload is required.");
+            }
+
+            var now = DateTime.Now;
+            var resolved = await ResolveEventAndParticipantAsync(
+                request.EventCode,
+                request.AccessCode,
+                now,
+                cancellationToken);
+            if (!resolved.IsSuccess)
+            {
+                return resolved.IsNotFound()
+                    ? Result<PublicVoterSessionResponseModel>.NotFound(resolved.Message)
+                    : Result<PublicVoterSessionResponseModel>.ValidationError(resolved.Message);
+            }
+
+            var (ev, userEvent) = resolved.Data;
+            var categories = await BuildCategoriesAsync(ev.Id, userEvent.Id, cancellationToken);
+            var response = new PublicVoterSessionResponseModel
+            {
+                UserEventId = userEvent.Id,
+                ParticipantName = userEvent.User.Name,
+                EventId = ev.Id,
+                EventName = ev.Name,
+                EventCode = ev.Code,
+                VotingStartAt = ev.VotingStartAt,
+                VotingEndAt = ev.VotingEndAt,
+                TotalRemainingVotes = categories.Sum(x => x.RemainingVotes),
+                Categories = categories
+            };
+
+            return Result<PublicVoterSessionResponseModel>.Success(
+                response,
+                "Access code verified.");
+        }
+        catch (Exception ex)
+        {
+            return Result<PublicVoterSessionResponseModel>.SystemError(ex.Message);
+        }
+    }
+
+    public async Task<Result<PublicBallotSubmitResponseModel>> SubmitPublicBallotAsync(
+        PublicBallotSubmitRequestModel request,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            if (request == null)
+            {
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    "Ballot submission payload is required.");
+            }
+
+            var selectedIds = (request.ProjectIds ?? [])
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+            if (selectedIds.Count == 0)
+            {
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    "Please select at least one project before submitting.");
+            }
+
+            await using var transaction = await _dbContext.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+
+            var now = DateTime.Now;
+            var resolved = await ResolveEventAndParticipantAsync(
+                request.EventCode,
+                request.AccessCode,
+                now,
+                cancellationToken);
+            if (!resolved.IsSuccess)
+            {
+                return resolved.IsNotFound()
+                    ? Result<PublicBallotSubmitResponseModel>.NotFound(resolved.Message)
+                    : Result<PublicBallotSubmitResponseModel>.ValidationError(resolved.Message);
+            }
+
+            var (ev, userEvent) = resolved.Data;
+
+            var projects = await _dbContext.TblProjects
+                .Include(x => x.ProjectType)
+                .Where(x => selectedIds.Contains(x.Id) && x.IsActive && !x.DeleteFlag)
+                .ToListAsync(cancellationToken);
+
+            if (projects.Count != selectedIds.Count ||
+                projects.Any(x => x.EventId != ev.Id || !x.ProjectType.IsActive || x.ProjectType.DeleteFlag))
+            {
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    "One or more selected projects are invalid for this event.");
+            }
+
+            var existingVotes = await _dbContext.TblVotes
+                .Where(x => x.UserEventId == userEvent.Id && selectedIds.Contains(x.ProjectId))
+                .Select(x => x.ProjectId)
+                .ToListAsync(cancellationToken);
+            if (existingVotes.Count > 0)
+            {
+                var duplicateProject = projects.First(x => existingVotes.Contains(x.Id));
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    $"You have already voted for '{duplicateProject.Name}'.");
+            }
+
+            var limitsByType = await _dbContext.TblVotingLimits
+                .Where(x => x.UserEventId == userEvent.Id && !x.DeleteFlag)
+                .ToDictionaryAsync(x => x.ProjectTypeId, cancellationToken);
+
+            var projectsByType = projects.GroupBy(x => x.ProjectTypeId);
+            foreach (var group in projectsByType)
+            {
+                var typeName = group.First().ProjectType.Name;
+                if (!limitsByType.TryGetValue(group.Key, out var limit))
+                {
+                    return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                        $"Voting limit is not configured for {typeName}.");
+                }
+
+                var remaining = Math.Max(0, limit.VoteLimit - limit.VoteUsed);
+                if (group.Count() > remaining)
+                {
+                    return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                        $"You can only cast {remaining} more vote(s) for {typeName}.");
+                }
+            }
+
+            var auditUtc = DateTime.UtcNow;
+            var votedSummaries = new List<PublicVotedProjectSummaryModel>();
+            foreach (var project in projects.OrderBy(x => x.ProjectTypeId).ThenBy(x => x.Id))
+            {
+                var limit = limitsByType[project.ProjectTypeId];
+                limit.VoteUsed++;
+                limit.ModifiedAt = auditUtc;
+                project.VoteCounts++;
+                project.ModifiedAt = auditUtc;
+
+                _dbContext.TblVotes.Add(new TblVote
+                {
+                    UserEventId = userEvent.Id,
+                    ProjectId = project.Id,
+                    VotedAt = auditUtc
+                });
+
+                votedSummaries.Add(new PublicVotedProjectSummaryModel
+                {
+                    ProjectId = project.Id,
+                    ProjectName = project.Name,
+                    ProjectTypeName = project.ProjectType.Name
+                });
+            }
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+
+            var updatedCategories = await BuildCategoriesAsync(ev.Id, userEvent.Id, cancellationToken);
+            var response = new PublicBallotSubmitResponseModel
+            {
+                ParticipantName = userEvent.User.Name,
+                EventName = ev.Name,
+                EventCode = ev.Code,
+                VotesRecorded = votedSummaries.Count,
+                VotedProjects = votedSummaries,
+                Categories = updatedCategories
+            };
+
+            return Result<PublicBallotSubmitResponseModel>.Success(
+                response,
+                $"Recorded {votedSummaries.Count} vote(s) successfully.");
+        }
+        catch (Exception ex)
+        {
+            return Result<PublicBallotSubmitResponseModel>.SystemError(ex.Message);
+        }
+    }
+
+    private async Task<Result<(TblEvent Event, TblUserEvent UserEvent)>> ResolveEventAndParticipantAsync(
+        string? eventCode,
+        string? accessCode,
+        DateTime localNow,
+        CancellationToken cancellationToken)
+    {
+        var normalizedEventCode = eventCode?.Trim();
+        if (!normalizedEventCode.IsValidRequiredString(100))
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError("Event code is required.");
+        }
+
+        var trimmedAccessCode = accessCode?.Trim();
+        if (!trimmedAccessCode.IsValidRequiredString(256))
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError("Access code is required.");
+        }
+
+        var ev = await _dbContext.TblEvents
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                x => x.Code == normalizedEventCode && x.IsActive && !x.DeleteFlag,
+                cancellationToken);
+        if (ev == null)
+        {
+            return Result<(TblEvent, TblUserEvent)>.NotFound(
+                $"No active event found for code '{normalizedEventCode}'.");
+        }
+
+        if (localNow < ev.VotingStartAt)
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError(
+                $"Voting opens on {ev.VotingStartAt:dd MMM yyyy, hh:mm tt}.");
+        }
+
+        if (localNow > ev.VotingEndAt)
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError(
+                "Voting has ended for this event.");
+        }
+
+        var candidates = await _dbContext.TblUserEvents
+            .Include(x => x.User)
+            .Where(x =>
+                x.EventId == ev.Id &&
+                x.IsActive &&
+                !x.DeleteFlag &&
+                x.AccessStatus == "valid" &&
+                x.EventPasswordHash != null &&
+                x.User.IsActive &&
+                !x.User.DeleteFlag)
+            .OrderByDescending(x => x.EmailSent)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+
+        TblUserEvent? matched = null;
+        foreach (var candidate in candidates)
+        {
+            try
+            {
+                var verify = _passwordHasher.VerifyHashedPassword(
+                    candidate.User,
+                    candidate.EventPasswordHash!,
+                    trimmedAccessCode!);
+                if (verify != PasswordVerificationResult.Failed)
+                {
+                    matched = candidate;
+                    break;
+                }
+            }
+            catch (FormatException)
+            {
+                // Ignore malformed legacy hashes.
+            }
+        }
+
+        if (matched == null)
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError(
+                "Invalid access code for this event.");
+        }
+
+        if (matched.PasswordExpiresAt < localNow)
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError(
+                "This access code has expired.");
+        }
+
+        return Result<(TblEvent, TblUserEvent)>.Success((ev, matched));
+    }
+
+    private async Task<List<PublicProjectCategoryModel>> BuildCategoriesAsync(
+        long eventId,
+        long? userEventId,
+        CancellationToken cancellationToken)
+    {
+        var projects = await _dbContext.TblProjects
+            .AsNoTracking()
+            .Include(x => x.ProjectType)
+            .Where(x =>
+                x.EventId == eventId &&
+                x.IsActive &&
+                !x.DeleteFlag &&
+                x.ProjectType.IsActive &&
+                !x.ProjectType.DeleteFlag)
+            .OrderBy(x => x.ProjectTypeId)
+            .ThenBy(x => x.Id)
+            .ToListAsync(cancellationToken);
+
+        Dictionary<int, (int VoteLimit, int VoteUsed)> limits = new();
+        HashSet<long> votedIds = [];
+
+        if (userEventId.HasValue)
+        {
+            limits = await _dbContext.TblVotingLimits
+                .AsNoTracking()
+                .Where(x => x.UserEventId == userEventId.Value && !x.DeleteFlag)
+                .ToDictionaryAsync(
+                    x => x.ProjectTypeId,
+                    x => (x.VoteLimit, x.VoteUsed),
+                    cancellationToken);
+
+            votedIds = (await _dbContext.TblVotes
+                .AsNoTracking()
+                .Where(x => x.UserEventId == userEventId.Value)
+                .Select(x => x.ProjectId)
+                .ToListAsync(cancellationToken))
+                .ToHashSet();
+        }
+
+        return projects
+            .GroupBy(x => x.ProjectTypeId)
+            .Select(group =>
+            {
+                var type = group.First().ProjectType;
+                var hasLimit = limits.TryGetValue(type.Id, out var limitInfo);
+                var voteLimit = hasLimit ? limitInfo.VoteLimit : 0;
+                var voteUsed = hasLimit ? limitInfo.VoteUsed : 0;
+                var remaining = Math.Max(0, voteLimit - voteUsed);
+
+                return new PublicProjectCategoryModel
+                {
+                    ProjectTypeId = type.Id,
+                    ProjectTypeName = type.Name,
+                    ProjectTypeCode = type.Code,
+                    VoteLimit = voteLimit,
+                    VoteUsed = voteUsed,
+                    RemainingVotes = remaining,
+                    VotedProjectIds = group
+                        .Where(p => votedIds.Contains(p.Id))
+                        .Select(p => p.Id)
+                        .ToList(),
+                    Projects = group.Select(p => new PublicProjectItemModel
+                    {
+                        Id = p.Id,
+                        Name = p.Name,
+                        Description = p.Description,
+                        ProjectTypeId = p.ProjectTypeId,
+                        ProjectTypeName = type.Name,
+                        VoteCounts = p.VoteCounts
+                    }).ToList()
+                };
+            })
+            .ToList();
     }
     #endregion
 }

@@ -9,6 +9,8 @@
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
     var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isPublicPortal = ViewData["IsPublicPortal"] as bool? == true;
+    var isCenteredGate = ViewData["IsCenteredGate"] as bool? == true;
     var canViewEvents = User.HasPermission(PermissionCodes.EventView);
     var canViewProjects = User.HasPermission(PermissionCodes.ProjectView);
     var canViewProjectTypes = User.HasPermission(PermissionCodes.ProjectTypeView);
@@ -52,10 +54,48 @@
     <img id="campusBg" class="campus-bg" src="@bgUrl" asp-append-version="true" data-default-src="@bgUrl" alt="Campus background" />
     <div id="campusVeil" class="campus-veil dim-strong"></div>
 
-    @if (!isAuthenticated)
+    @if (isCenteredGate || (!isAuthenticated && !isPublicPortal))
     {
         <div class="login-stage-wrap">
             @RenderBody()
+        </div>
+    }
+    else if (isPublicPortal)
+    {
+        <div class="rk-public-stage">
+            <header class="glass-shell rk-public-topbar">
+                <a asp-controller="PublicVoting" asp-action="Index" class="brand text-decoration-none">
+                    <div class="rk-logo-frame rk-logo-sm">
+                        <img class="rk-logo-img" src="@logoUrl" data-default-src="@logoUrl" alt="Rway Hkyaal Logo" />
+                    </div>
+                    <div class="brand-copy">
+                        <strong>Rway Hkyaal</strong>
+                    </div>
+                </a>
+                <div class="d-flex align-items-center gap-2">
+                    @if (isAuthenticated)
+                    {
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary btn-sm">
+                            <i data-lucide="layout-grid"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                            <i data-lucide="shield"></i>
+                            <span>Admin Login</span>
+                        </a>
+                    }
+                </div>
+            </header>
+
+            <main class="rk-public-main" role="main">
+                @RenderBody()
+                <footer class="stage-footer">
+                    &copy; @DateTime.Now.Year Rway Hkyaal
+                </footer>
+            </main>
         </div>
     }
     else

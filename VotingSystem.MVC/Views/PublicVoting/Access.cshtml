@@ -1,0 +1,82 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebEnv
+@model PublicAccessFormModel
+@{
+    ViewData["Title"] = "Enter Access Code";
+    ViewData["IsCenteredGate"] = true;
+    var logoUrl = Url.Content(BrandAssets.Resolve(WebEnv).LogoPath);
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+}
+
+<section class="login-gate">
+    <div class="glass-shell-strong login-card-modern">
+        <div class="login-brand-head">
+            <div class="rk-logo-frame rk-logo-lg mb-3">
+                <img class="rk-logo-img" src="@logoUrl" data-default-src="@logoUrl" alt="Rway Hkyaal Logo" />
+            </div>
+            <span class="badge badge-code mb-2">@Model.EventCode</span>
+            <h1>@Model.EventName</h1>
+            <p class="rk-gate-subtitle">Enter the access code sent to your email</p>
+        </div>
+
+        <form asp-action="Access" asp-route-code="@Model.EventCode" method="post" class="login-form">
+            @Html.AntiForgeryToken()
+
+            <div class="field">
+                <label asp-for="AccessCode">Access Code</label>
+                <div class="input-wrap input-wrap-secret">
+                    <i data-lucide="key"></i>
+                    <input asp-for="AccessCode"
+                           type="password"
+                           class="input"
+                           placeholder="Enter your access code"
+                           autocomplete="one-time-code"
+                           autofocus
+                           required />
+                    <button type="button"
+                            class="secret-inline-btn toggle-secret-btn"
+                            data-target="AccessCode"
+                            aria-label="Show or hide access code">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="AccessCode" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="clay-btn clay-btn-cobalt w-100 login-submit-btn">
+                <span>Start Voting</span>
+                <i data-lucide="arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="login-divider">
+            <div class="login-divider-line"></div>
+            <span>Navigation</span>
+            <div class="login-divider-line"></div>
+        </div>
+
+        <div class="rk-public-entry-actions">
+            <a asp-action="Event" asp-route-code="@Model.EventCode" class="clay-btn clay-btn-white flex-grow-1">
+                <i data-lucide="arrow-left"></i>
+                <span>Projects</span>
+            </a>
+            @if (isAuthenticated)
+            {
+                <a asp-controller="Home" asp-action="Index" class="clay-btn clay-btn-white flex-grow-1">
+                    <i data-lucide="layout-grid"></i>
+                    <span>Dashboard</span>
+                </a>
+            }
+            else
+            {
+                <a asp-controller="Account" asp-action="Index" class="clay-btn clay-btn-white flex-grow-1">
+                    <i data-lucide="shield"></i>
+                    <span>Admin Login</span>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -479,8 +479,7 @@ public class UserService : IUserService
                 return Result<UserEventResponseModel>.ValidationError("Event is inactive.");
             }
 
-            var currentTime = DateTime.UtcNow;
-            if (userEvent.Event.EventEndAt <= currentTime)
+            if (userEvent.Event.EventEndAt <= DateTime.Now)
             {
                 return Result<UserEventResponseModel>.ValidationError(
                     "Cannot send access email for an event that has already ended.");

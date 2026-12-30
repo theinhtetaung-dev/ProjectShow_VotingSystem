@@ -1,0 +1,295 @@
+@model PublicBallotWizardViewModel
+@{
+    ViewData["Title"] = $"Ballot — {Model.Session.EventName}";
+    ViewData["IsPublicPortal"] = true;
+    var categories = Model.Session.Categories;
+    var totalSteps = categories.Count + 1;
+    var isReview = Model.CurrentCategory == null;
+}
+
+<div class="view is-active rk-public-container">
+    <div class="panel material mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                    <span class="badge badge-code">@Model.Session.EventCode</span>
+                    <span class="badge active-b">Voter: @Model.Session.ParticipantName</span>
+                </div>
+                <h1 class="h3 mb-0">@Model.Session.EventName</h1>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <a asp-action="Event" asp-route-code="@Model.Session.EventCode" class="btn btn-ghost btn-sm">
+                    <i data-lucide="layers"></i>
+                    <span>All Projects</span>
+                </a>
+                <form asp-action="ExitVoting" asp-route-code="@Model.Session.EventCode" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-secondary btn-sm">
+                        <i data-lucide="log-out"></i>
+                        <span>Exit</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Stepper -->
+        <div class="rk-wizard-steps mt-3 pt-3 border-top border-secondary-subtle">
+            @for (var i = 0; i < categories.Count; i++)
+            {
+                var cat = categories[i];
+                var selectedCount = Model.SelectedByType.TryGetValue(cat.ProjectTypeId, out var ids) ? ids.Count : 0;
+                var isCurrent = Model.StepIndex == i;
+                var isDone = i < Model.StepIndex || selectedCount > 0;
+                <div class="rk-wizard-step @(isCurrent ? "is-active" : null) @(isDone && !isCurrent ? "is-complete" : null)">
+                    <span class="rk-wizard-num">@(i + 1)</span>
+                    <div class="rk-wizard-copy">
+                        <strong>@cat.ProjectTypeName</strong>
+                        <span>
+                            @if (cat.RemainingVotes == 0)
+                            {
+                                @:Limit reached (@cat.VoteUsed/@cat.VoteLimit)
+                            }
+                            else if (selectedCount > 0)
+                            {
+                                @:@selectedCount selected
+                            }
+                            else
+                            {
+                                @:Up to @cat.RemainingVotes vote@(cat.RemainingVotes == 1 ? "" : "s")
+                            }
+                        </span>
+                    </div>
+                </div>
+            }
+            <div class="rk-wizard-step @(isReview ? "is-active" : null)">
+                <span class="rk-wizard-num">@totalSteps</span>
+                <div class="rk-wizard-copy">
+                    <strong>Review &amp; Submit</strong>
+                    <span>@Model.TotalSelectedCount selected total</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!isReview && Model.CurrentCategory != null)
+    {
+        var category = Model.CurrentCategory;
+        var selectedIds = Model.SelectedByType.TryGetValue(category.ProjectTypeId, out var currentIds)
+            ? currentIds.ToHashSet()
+            : [];
+        var isSingleSelect = category.RemainingVotes <= 1;
+        var hasNextCategory = Model.StepIndex + 1 < categories.Count;
+        var nextLabel = hasNextCategory
+            ? $"Next: {categories[Model.StepIndex + 1].ProjectTypeName}"
+            : "Next: Review Ballot";
+
+        <form asp-action="SaveBallotStep" asp-route-code="@Model.Session.EventCode" method="post" id="ballotStepForm"
+              data-remaining="@category.RemainingVotes">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="step" value="@Model.StepIndex" />
+            <input type="hidden" name="projectTypeId" value="@category.ProjectTypeId" />
+
+            <div class="panel material">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                        <h2 class="h4 mb-1">@category.ProjectTypeName Projects</h2>
+                        <p class="text-muted mb-0" style="font-size:13.5px">
+                            @if (category.RemainingVotes == 0)
+                            {
+                                @:You have already used all @category.VoteLimit vote(s) in this category. Continue to the next step.
+                            }
+                            else
+                            {
+                                @:Choose up to <strong>@category.RemainingVotes</strong> project@(category.RemainingVotes == 1 ? "" : "s") in @category.ProjectTypeName.
+                            }
+                        </p>
+                    </div>
+                    <span class="badge @(category.RemainingVotes > 0 ? "badge-soft-cobalt" : "badge-soft-neutral")" data-selection-counter>
+                        @if (category.RemainingVotes > 0)
+                        {
+                            @:Selected: @selectedIds.Count / @category.RemainingVotes
+                        }
+                        else
+                        {
+                            @:Used: @category.VoteUsed / @category.VoteLimit
+                        }
+                    </span>
+                </div>
+
+                <div class="rk-ballot-grid">
+                    @foreach (var project in category.Projects)
+                    {
+                        var alreadyVoted = category.VotedProjectIds.Contains(project.Id);
+                        var isDisabled = alreadyVoted || category.RemainingVotes == 0;
+                        var isChecked = selectedIds.Contains(project.Id);
+
+                        <label class="rk-ballot-card @(isChecked ? "is-selected" : null) @(isDisabled ? "is-disabled" : null)">
+                            <input type="@(isSingleSelect ? "radio" : "checkbox")"
+                                   name="selectedProjectIds"
+                                   value="@project.Id"
+                                   class="rk-ballot-input"
+                                   checked="@isChecked"
+                                   disabled="@isDisabled" />
+                            <div class="rk-ballot-card-top">
+                                <span class="rk-ballot-check" aria-hidden="true">
+                                    <i data-lucide="check"></i>
+                                </span>
+                                @if (alreadyVoted)
+                                {
+                                    <span class="badge published-b">Already Voted</span>
+                                }
+                            </div>
+                            <h3>@project.Name</h3>
+                            <p>@(string.IsNullOrWhiteSpace(project.Description) ? "No project description provided." : project.Description)</p>
+                        </label>
+                    }
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-3 border-top border-secondary-subtle">
+                    @if (Model.StepIndex == 0)
+                    {
+                        <a asp-action="Event" asp-route-code="@Model.Session.EventCode" class="btn btn-ghost">
+                            <i data-lucide="arrow-left"></i>
+                            <span>Back to Projects</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <button type="submit" name="direction" value="prev" class="btn btn-ghost">
+                            <i data-lucide="arrow-left"></i>
+                            <span>Back: @categories[Model.StepIndex - 1].ProjectTypeName</span>
+                        </button>
+                    }
+
+                    <button type="submit" name="direction" value="next" class="btn btn-primary">
+                        <span>@nextLabel</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    }
+    else
+    {
+        <div class="panel material">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h2 class="h4 mb-1">Review Your Ballot</h2>
+                    <p class="text-muted mb-0" style="font-size:13.5px">
+                        Verify your selected projects across all categories before submitting.
+                    </p>
+                </div>
+                <span class="badge badge-soft-cobalt">@Model.TotalSelectedCount project@(Model.TotalSelectedCount == 1 ? "" : "s") selected</span>
+            </div>
+
+            @if (Model.TotalSelectedCount == 0)
+            {
+                <div class="alert-clay-danger mb-3">
+                    You have not selected any projects yet. Go back and choose at least one project to vote for.
+                </div>
+            }
+
+            <div class="d-flex flex-column gap-3">
+                @for (var i = 0; i < Model.ReviewGroups.Count; i++)
+                {
+                    var group = Model.ReviewGroups[i];
+                    <div class="rk-review-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <strong>@group.Category.ProjectTypeName</strong>
+                                <span class="badge badge-soft-neutral">
+                                    @group.SelectedProjects.Count selected (remaining: @group.Category.RemainingVotes)
+                                </span>
+                            </div>
+                            <a asp-action="Ballot"
+                               asp-route-code="@Model.Session.EventCode"
+                               asp-route-step="@i"
+                               class="btn btn-ghost btn-sm">
+                                <i data-lucide="pencil"></i>
+                                <span>Change</span>
+                            </a>
+                        </div>
+
+                        @if (group.SelectedProjects.Count > 0)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var project in group.SelectedProjects)
+                                {
+                                    <span class="badge active-b">
+                                        <i data-lucide="check"></i>
+                                        <span>@project.Name</span>
+                                    </span>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <span class="text-muted" style="font-size:13px">No new project selected in this category.</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4 pt-3 border-top border-secondary-subtle">
+                <a asp-action="Ballot"
+                   asp-route-code="@Model.Session.EventCode"
+                   asp-route-step="@(categories.Count - 1)"
+                   class="btn btn-ghost">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back: @categories[^1].ProjectTypeName</span>
+                </a>
+
+                <form asp-action="SubmitBallot"
+                      asp-route-code="@Model.Session.EventCode"
+                      method="post"
+                      class="m-0"
+                      data-confirm-title="Submit all selected votes?"
+                      data-confirm-message="Please verify your selections across all categories. Submitted votes cannot be undone."
+                      data-confirm-button-text="Yes, submit votes">
+                    @Html.AntiForgeryToken()
+                    <button type="submit"
+                            class="btn btn-primary"
+                            disabled="@(Model.TotalSelectedCount == 0)">
+                        <i data-lucide="check"></i>
+                        <span>Submit All Votes (@Model.TotalSelectedCount)</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const form = document.getElementById("ballotStepForm");
+            if (!form) return;
+            const maxVotes = Number(form.dataset.remaining || "0");
+            const counter = form.querySelector("[data-selection-counter]");
+            const inputs = Array.from(form.querySelectorAll(".rk-ballot-input"));
+
+            const syncCards = () => {
+                const checkedCount = inputs.filter((i) => i.checked).length;
+                inputs.forEach((input) => {
+                    input.closest(".rk-ballot-card")?.classList.toggle("is-selected", input.checked);
+                });
+                if (counter && maxVotes > 0) {
+                    counter.textContent = `Selected: ${checkedCount} / ${maxVotes}`;
+                }
+            };
+
+            inputs.forEach((input) => {
+                input.addEventListener("change", () => {
+                    if (input.type === "checkbox" && maxVotes > 0) {
+                        const checked = inputs.filter((i) => i.checked);
+                        if (checked.length > maxVotes) {
+                            input.checked = false;
+                        }
+                    }
+                    syncCards();
+                });
+            });
+        });
+    </script>
+}

@@ -138,8 +138,17 @@ public static class DevCode
         this DateTime? resultShowEndAt,
         DateTime? resultShowStartAt)
     {
-        return !resultShowStartAt.HasValue ||
-            !resultShowEndAt.HasValue ||
-            resultShowEndAt > resultShowStartAt;
+        if (resultShowStartAt.HasValue != resultShowEndAt.HasValue)
+        {
+            return false;
+        }
+
+        return !resultShowStartAt.HasValue || resultShowEndAt > resultShowStartAt;
+    }
+
+    public static bool IsHalfHourSlot(this DateTime value)
+    {
+        return (value.Minute == 0 || value.Minute == 30)
+            && value.Ticks % TimeSpan.TicksPerMinute == 0;
     }
 }

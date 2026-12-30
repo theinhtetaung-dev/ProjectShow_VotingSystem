@@ -1,4 +1,38 @@
+@using System.Globalization
 @model EventRequestModel
+@{
+    var isEdit = Model is EventUpdateRequestModel;
+    var hasModelOnlyErrors = !ViewData.ModelState.IsValid &&
+        (ViewData.ModelState[string.Empty]?.Errors.Count ?? 0) > 0;
+
+    string FormatIso(DateTime? dt) => dt.HasValue
+        ? dt.Value.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)
+        : string.Empty;
+
+    string FormatDisplay(DateTime? dt) => dt.HasValue
+        ? dt.Value.ToString("dd MMM yyyy · hh:mm tt", CultureInfo.InvariantCulture)
+        : string.Empty;
+
+    string? GetFieldError(string fieldName) =>
+        ViewData.ModelState.TryGetValue(fieldName, out var entry) && entry.Errors.Count > 0
+            ? entry.Errors[0].ErrorMessage
+            : null;
+
+    var dateFields = new (string Name, string Label, DateTime? Value, bool Required, string Placeholder)[]
+    {
+        (nameof(EventRequestModel.StartDate), "Event start", Model.StartDate == default ? null : Model.StartDate, true, "Select event start"),
+        (nameof(EventRequestModel.EndDate), "Event end", Model.EndDate == default ? null : Model.EndDate, true, "Select event end"),
+        (nameof(EventRequestModel.VotingStartAt), "Voting start", Model.VotingStartAt == default ? null : Model.VotingStartAt, true, "Select voting start"),
+        (nameof(EventRequestModel.VotingEndAt), "Voting end", Model.VotingEndAt == default ? null : Model.VotingEndAt, true, "Select voting end"),
+        (nameof(EventRequestModel.ResultShowStartAt), "Results show start (optional)", Model.ResultShowStartAt, false, "Not set — select date & time"),
+        (nameof(EventRequestModel.ResultShowEndAt), "Results show end (optional)", Model.ResultShowEndAt, false, "Not set — select date & time")
+    };
+}
+
+@if (hasModelOnlyErrors)
+{
+    <div asp-validation-summary="ModelOnly" class="alert-clay-danger mb-3"></div>
+}
 
 <div class="row g-3">
     <div class="col-md-8">
@@ -16,44 +50,70 @@
         <textarea asp-for="Description" class="input" rows="3" placeholder="Brief details about the contest scope and tracks"></textarea>
         <span asp-validation-for="Description" class="text-danger small"></span>
     </div>
-    <div class="col-md-6">
-        <label asp-for="StartDate" class="form-label">Event start</label>
-        <input asp-for="StartDate" type="datetime-local" class="input" required />
-        <span asp-validation-for="StartDate" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6">
-        <label asp-for="EndDate" class="form-label">Event end</label>
-        <input asp-for="EndDate" type="datetime-local" class="input" required />
-        <span asp-validation-for="EndDate" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6">
-        <label asp-for="VotingStartAt" class="form-label">Voting start</label>
-        <input asp-for="VotingStartAt" type="datetime-local" class="input" required />
-        <span asp-validation-for="VotingStartAt" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6">
-        <label asp-for="VotingEndAt" class="form-label">Voting end</label>
-        <input asp-for="VotingEndAt" type="datetime-local" class="input" required />
-        <span asp-validation-for="VotingEndAt" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6">
-        <label asp-for="ResultShowStartAt" class="form-label">Results show start</label>
-        <input asp-for="ResultShowStartAt" type="datetime-local" class="input" />
-        <span asp-validation-for="ResultShowStartAt" class="text-danger small"></span>
-    </div>
-    <div class="col-md-6">
-        <label asp-for="ResultShowEndAt" class="form-label">Results show end</label>
-        <input asp-for="ResultShowEndAt" type="datetime-local" class="input" />
-        <span asp-validation-for="ResultShowEndAt" class="text-danger small"></span>
-    </div>
-    <div class="col-md-4">
-        <label asp-for="Status" class="form-label">Contest status</label>
-        <select asp-for="Status" class="select">
-            <option value="Upcoming">Upcoming</option>
-            <option value="Active">Active</option>
-            <option value="Ended">Ended</option>
-            <option value="Published">Published</option>
-        </select>
-        <span asp-validation-for="Status" class="text-danger small"></span>
-    </div>
+
+    @foreach (var field in dateFields)
+    {
+        var isoValue = FormatIso(field.Value);
+        var displayValue = FormatDisplay(field.Value);
+        var fieldError = GetFieldError(field.Name);
+        var hasError = !string.IsNullOrEmpty(fieldError);
+
+        <div class="col-md-6">
+            <label for="@field.Name-trigger" class="form-label">@field.Label</label>
+            <div class="rk-dt-picker"
+                 data-dt-picker
+                 data-field="@field.Name"
+                 data-label="@field.Label"
+                 data-required="@(field.Required ? "true" : "false")"
+                 data-placeholder="@field.Placeholder">
+                <input type="hidden"
+                       id="@field.Name"
+                       name="@field.Name"
+                       value="@isoValue"
+                       data-dt-value />
+                <div class="rk-dt-control">
+                    <button type="button"
+                            id="@field.Name-trigger"
+                            class="input rk-dt-trigger @(hasError ? "is-invalid" : null)"
+                            data-dt-trigger
+                            aria-haspopup="dialog"
+                            aria-expanded="false">
+                        <span class="rk-dt-trigger-lead">
+                            <i data-lucide="calendar"></i>
+                            <span class="rk-dt-display @(string.IsNullOrEmpty(displayValue) ? "is-placeholder" : null)" data-dt-display>
+                                @(string.IsNullOrEmpty(displayValue) ? field.Placeholder : displayValue)
+                            </span>
+                        </span>
+                        <i data-lucide="chevron-down" class="rk-dt-caret"></i>
+                    </button>
+                    @if (!field.Required)
+                    {
+                        <button type="button"
+                                class="rk-dt-clear"
+                                data-dt-clear
+                                title="Clear @field.Label"
+                                aria-label="Clear @field.Label"
+                                @(string.IsNullOrEmpty(isoValue) ? "hidden" : null)>
+                            <i data-lucide="x"></i>
+                        </button>
+                    }
+                </div>
+                <span class="text-danger small d-block mt-1" data-dt-error>@fieldError</span>
+            </div>
+        </div>
+    }
+
+    @if (isEdit)
+    {
+        <div class="col-md-4">
+            <label asp-for="Status" class="form-label">Contest status</label>
+            <select asp-for="Status" class="select">
+                <option value="Upcoming">Upcoming</option>
+                <option value="Active">Active</option>
+                <option value="Ended">Ended</option>
+                <option value="Published">Published</option>
+            </select>
+            <span asp-validation-for="Status" class="text-danger small"></span>
+        </div>
+    }
 </div>
