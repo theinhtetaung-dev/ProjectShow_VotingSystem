@@ -17,7 +17,7 @@
     <div class="panel material" style="border-color:#E39CAC">
         <h3 class="h5 mb-2">Confirm deletion</h3>
         <p class="text-sub mb-4">
-            <strong>@Model.Name</strong> (@Model.Email, @(string.IsNullOrWhiteSpace(Model.RoleName) ? $"Role #{Model.RoleId}" : Model.RoleName))
+            <strong>@Model.Name</strong> (@Model.Email, @(string.IsNullOrWhiteSpace(Model.RoleName) ? $"Role {Model.RoleId}" : Model.RoleName))
         </p>
 
         <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"

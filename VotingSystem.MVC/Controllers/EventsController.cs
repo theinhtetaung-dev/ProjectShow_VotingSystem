@@ -401,7 +401,7 @@ public class EventsController : Controller
             TempData["ErrorMessage"] = "Unable to connect to the API. Please try again.";
         }
 
-        return Redirect($"{Url.Action(nameof(Details), new { id = eventId })}#{tab}");
+        return RedirectToAction(nameof(Details), new { id = eventId, tab });
     }
 
     private IActionResult RedirectToIndexWithError(string message)

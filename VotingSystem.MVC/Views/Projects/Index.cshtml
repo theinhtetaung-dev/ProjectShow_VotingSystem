@@ -13,6 +13,7 @@
     <div class="page-head">
         <div>
             <h1>Projects</h1>
+            <p>Browse registered contest projects by status, category, and vote count.</p>
         </div>
         @if (canCreate)
         {
@@ -99,7 +100,7 @@
                     }
 
                     <div class="project-meta">
-                        <span>@(string.IsNullOrWhiteSpace(item.EventCode) ? "EVENT #" + item.EventId : item.EventCode)</span>
+                        <span>@(string.IsNullOrWhiteSpace(item.EventCode) ? "Event " + item.EventId : item.EventCode)</span>
                         <span class="vote-count d-inline-flex align-items-center gap-1">
                             <i data-lucide="check-square"></i> @item.VoteCounts votes
                         </span>
@@ -167,7 +168,7 @@
                                     <span class="tag @tagCls">@typeName</span>
                                 </td>
                                 <td>
-                                    <span class="badge" style="font-family:monospace">@(string.IsNullOrWhiteSpace(item.EventCode) ? "#" + item.EventId : item.EventCode)</span>
+                                    <span class="badge" style="font-family:monospace">@(string.IsNullOrWhiteSpace(item.EventCode) ? "Event " + item.EventId : item.EventCode)</span>
                                 </td>
                                 <td>
                                     <strong>@item.VoteCounts</strong>

@@ -1,13 +1,45 @@
 @model dynamic
+@{
+    var events = ViewBag.Events as List<EventResponseModel> ?? [];
+    var projectTypes = ViewBag.ProjectTypes as List<ProjectTypeResponseModel> ?? [];
+}
 
 <div class="row g-3">
     <div class="col-md-6">
-        <label for="EventId" class="form-label">Event ID</label>
-        <input id="EventId" name="EventId" value="@Model.EventId" type="number" min="1" class="input" placeholder="e.g. 1" required />
+        <label for="EventId" class="form-label">Event</label>
+        @if (events.Count > 0)
+        {
+            <select id="EventId" name="EventId" class="select" required>
+                <option value="">Select an event</option>
+                @foreach (var ev in events)
+                {
+                    <option value="@ev.Id" selected="@(Model.EventId == ev.Id)">@ev.Name (@ev.Code)</option>
+                }
+            </select>
+        }
+        else
+        {
+            <input id="EventId" name="EventId" value="@(Model.EventId > 0 ? Model.EventId : "")" type="number" min="1" class="input" placeholder="Enter event ID" required />
+            <span class="field-hint">Enter the numeric ID of the event this project belongs to.</span>
+        }
     </div>
     <div class="col-md-6">
-        <label for="ProjectTypeId" class="form-label">Project Type ID (Track)</label>
-        <input id="ProjectTypeId" name="ProjectTypeId" value="@Model.ProjectTypeId" type="number" min="1" class="input" placeholder="e.g. 2" required />
+        <label for="ProjectTypeId" class="form-label">Category (Track)</label>
+        @if (projectTypes.Count > 0)
+        {
+            <select id="ProjectTypeId" name="ProjectTypeId" class="select" required>
+                <option value="">Select a category</option>
+                @foreach (var type in projectTypes)
+                {
+                    <option value="@type.Id" selected="@(Model.ProjectTypeId == type.Id)">@type.Name (@type.Code)</option>
+                }
+            </select>
+        }
+        else
+        {
+            <input id="ProjectTypeId" name="ProjectTypeId" value="@(Model.ProjectTypeId > 0 ? Model.ProjectTypeId : "")" type="number" min="1" class="input" placeholder="Enter project type ID" required />
+            <span class="field-hint">Enter the numeric ID of the project track.</span>
+        }
     </div>
     <div class="col-12">
         <label for="Name" class="form-label">Project name</label>

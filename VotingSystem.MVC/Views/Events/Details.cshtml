@@ -330,72 +330,76 @@
                                             }
                                         </td>
                                         <td><span class="badge active-b">@(person.AccessStatus ?? "Active")</span></td>
-                                        <td>
-                                            <div class="row-actions justify-content-end">
-                                                @if (person.AssignmentType == "Admin" && canAssignAdmin)
+                                <td>
+                                    <div class="row-actions justify-content-end">
+                                        @if (person.AssignmentType == "Admin" && canAssignAdmin)
+                                        {
+                                            <form asp-action="RemoveEventAdmin" method="post"
+                                                  data-confirm-title="Remove administrator?"
+                                                  data-confirm-message="Revoke administrative access for @person.Name from this event?"
+                                                  data-confirm-button-text="Yes, revoke">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="EventId" value="@ev.Id" />
+                                                <input type="hidden" name="AdminUserId" value="@person.UserId" />
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove admin" aria-label="Remove admin">
+                                                    <i data-lucide="trash-2"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                        else if (person.AssignmentType != "Admin" && (canAssignEvent || canSendEmail))
+                                        {
+                                            @if (canSendEmail)
+                                            {
+                                                @if (person.EmailSent)
                                                 {
-                                                    <form asp-action="RemoveEventAdmin" method="post"
-                                                          data-confirm-title="Remove administrator?"
-                                                          data-confirm-message="Revoke administrative access for @person.Name from this event?"
-                                                          data-confirm-button-text="Yes, revoke">
+                                                    <button class="btn btn-sm btn-ghost" type="button" disabled
+                                                            title="@(person.EmailSentAt.HasValue ? $"Email sent on {person.EmailSentAt.Value:dd MMM yyyy, hh:mm tt} UTC" : "Access email already sent")"
+                                                            aria-label="Access email sent">
+                                                        <i data-lucide="check"></i>
+                                                        <span>Sent</span>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <form asp-action="SendParticipantEmail" method="post"
+                                                          data-confirm-title="Send access email?"
+                                                          data-confirm-message="Generate an access credential and send it to @person.Name (@person.Email)?"
+                                                          data-confirm-button-text="Yes, send email">
                                                         @Html.AntiForgeryToken()
                                                         <input type="hidden" name="EventId" value="@ev.Id" />
-                                                        <input type="hidden" name="AdminUserId" value="@person.UserId" />
-                                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove admin" aria-label="Remove admin">
-                                                            <i data-lucide="trash-2"></i>
+                                                        <input type="hidden" name="UserId" value="@person.UserId" />
+                                                        <button class="btn btn-sm btn-primary" type="submit" title="Send access email" aria-label="Send access email">
+                                                            <i data-lucide="send"></i>
+                                                            <span>Send</span>
                                                         </button>
                                                     </form>
                                                 }
-                                                else if (person.AssignmentType != "Admin" && (canAssignEvent || canSendEmail))
-                                                {
-                                                    @if (canSendEmail)
-                                                    {
-                                                        @if (person.EmailSent)
-                                                        {
-                                                            <button class="btn btn-sm btn-ghost" type="button" disabled
-                                                                    title="@(person.EmailSentAt.HasValue ? $"Email sent on {person.EmailSentAt.Value:dd MMM yyyy, hh:mm tt} UTC" : "Access email already sent")"
-                                                                    aria-label="Access email sent">
-                                                                <i data-lucide="check"></i>
-                                                                <span>Sent</span>
-                                                            </button>
-                                                        }
-                                                        else
-                                                        {
-                                                            <form asp-action="SendParticipantEmail" method="post"
-                                                                  data-confirm-title="Send access email?"
-                                                                  data-confirm-message="Generate an access credential and send it to @person.Name (@person.Email)?"
-                                                                  data-confirm-button-text="Yes, send email">
-                                                                @Html.AntiForgeryToken()
-                                                                <input type="hidden" name="EventId" value="@ev.Id" />
-                                                                <input type="hidden" name="UserId" value="@person.UserId" />
-                                                                <button class="btn btn-sm btn-primary" type="submit" title="Send access email" aria-label="Send access email">
-                                                                    <i data-lucide="send"></i>
-                                                                    <span>Send</span>
-                                                                </button>
-                                                            </form>
-                                                        }
-                                                    }
-                                                    @if (canAssignEvent)
-                                                    {
-                                                        <form asp-action="RemoveEventUser" method="post"
-                                                              data-confirm-title="Remove participant?"
-                                                              data-confirm-message="Remove participant @person.Name from this event?"
-                                                              data-confirm-button-text="Yes, remove">
-                                                            @Html.AntiForgeryToken()
-                                                            <input type="hidden" name="EventId" value="@ev.Id" />
-                                                            <input type="hidden" name="UserId" value="@person.UserId" />
-                                                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove participant" aria-label="Remove participant">
-                                                                <i data-lucide="trash-2"></i>
-                                                            </button>
-                                                        </form>
-                                                    }
-                                                }
-                                            </div>
-                                        </td>
-                                    </tr>
+                                            }
+                                            @if (canAssignEvent)
+                                            {
+                                                <form asp-action="RemoveEventUser" method="post"
+                                                      data-confirm-title="Remove participant?"
+                                                      data-confirm-message="Remove participant @person.Name from this event?"
+                                                      data-confirm-button-text="Yes, remove">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="EventId" value="@ev.Id" />
+                                                    <input type="hidden" name="UserId" value="@person.UserId" />
+                                                    <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove participant" aria-label="Remove participant">
+                                                        <i data-lucide="trash-2"></i>
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
                                 }
                             </tbody>
                         </table>
+                    </div>
+                    <div class="empty-filter-state" id="peopleEmpty" hidden>
+                        <p class="text-muted small mb-2">No assigned users match the current search or role filter.</p>
+                        <button type="button" class="btn btn-sm btn-ghost" data-clear-filter="people">Clear filters</button>
                     </div>
                 </div>
             }
@@ -516,6 +520,10 @@
                                 }
                             </tbody>
                         </table>
+                    </div>
+                    <div class="empty-filter-state" id="allocationsEmpty" hidden>
+                        <p class="text-muted small mb-2">No participants match your search.</p>
+                        <button type="button" class="btn btn-sm btn-ghost" data-clear-filter="allocations">Clear search</button>
                     </div>
                 </div>
             }
@@ -658,6 +666,10 @@
                             </tbody>
                         </table>
                     </div>
+                    <div class="empty-filter-state" id="projectsEmpty" hidden>
+                        <p class="text-muted small mb-2">No projects match the current search or status filter.</p>
+                        <button type="button" class="btn btn-sm btn-ghost" data-clear-filter="projects">Clear filters</button>
+                    </div>
                 </div>
             }
         </section>
@@ -714,7 +726,9 @@
     <script>
         function setPortalTab(tabKey) {
             if (!tabKey) tabKey = 'overview';
-            tabKey = tabKey.replace('#', '').replace('pane-', '').replace('btn-', '');
+            tabKey = tabKey.replace('pane-', '').replace('btn-', '').trim();
+            const validTabs = ['overview', 'people', 'allocations', 'projects'];
+            if (!validTabs.includes(tabKey)) tabKey = 'overview';
 
             document.querySelectorAll('.portal-nav-btn').forEach(btn => {
                 const btnTab = btn.getAttribute('data-portal-tab');
@@ -723,7 +737,6 @@
                 btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
             });
 
-            const validTabs = ['overview', 'people', 'allocations', 'projects'];
             validTabs.forEach(t => {
                 const pane = document.getElementById('pane-' + t);
                 if (pane) {
@@ -738,7 +751,14 @@
             });
 
             try {
-                history.replaceState(null, null, '#' + tabKey);
+                const url = new URL(window.location.href);
+                url.hash = '';
+                if (tabKey === 'overview') {
+                    url.searchParams.delete('tab');
+                } else {
+                    url.searchParams.set('tab', tabKey);
+                }
+                history.replaceState(null, '', url.toString());
             } catch (e) {}
         }
         window.setPortalTab = setPortalTab;
@@ -752,8 +772,9 @@
                 });
             });
 
-            const currentHash = window.location.hash ? window.location.hash.substring(1) : 'overview';
-            setPortalTab(currentHash);
+            const params = new URLSearchParams(window.location.search);
+            const initialTab = params.get('tab') || 'overview';
+            setPortalTab(initialTab);
 
             document.querySelectorAll('.edit-project-btn').forEach(btn => {
                 btn.addEventListener('click', function () {
@@ -780,28 +801,53 @@
                 });
             });
 
-            const filterRows = (inputId, tableId, filterId, extraFilter) => {
-                const input = document.getElementById(inputId), table = document.getElementById(tableId);
-                if (!input || !table) return;
-                const apply = () => table.querySelectorAll('tbody tr').forEach(row => {
-                    const matchesText = row.textContent.toLowerCase().includes(input.value.toLowerCase().trim());
-                    row.hidden = !(matchesText && (!extraFilter || extraFilter(row)));
-                });
+            const filterRows = (inputId, tableId, emptyId, filterId, extraFilter) => {
+                const input = document.getElementById(inputId);
+                const table = document.getElementById(tableId);
+                const emptyEl = emptyId ? document.getElementById(emptyId) : null;
+                if (!input || !table) return { reset: () => {} };
+
+                const apply = () => {
+                    let visibleCount = 0;
+                    table.querySelectorAll('tbody tr').forEach(row => {
+                        const matchesText = row.textContent.toLowerCase().includes(input.value.toLowerCase().trim());
+                        const visible = matchesText && (!extraFilter || extraFilter(row));
+                        row.hidden = !visible;
+                        if (visible) visibleCount++;
+                    });
+                    if (emptyEl) emptyEl.hidden = visibleCount > 0;
+                };
+
                 input.addEventListener('input', apply);
                 if (filterId) document.getElementById(filterId)?.addEventListener('change', apply);
+
+                return {
+                    reset: () => {
+                        input.value = '';
+                        if (filterId) {
+                            const filterEl = document.getElementById(filterId);
+                            if (filterEl) filterEl.value = '';
+                        }
+                        apply();
+                    }
+                };
             };
 
-            filterRows('peopleSearch', 'peopleTable', 'peopleRole', row => {
+            const peopleFilter = filterRows('peopleSearch', 'peopleTable', 'peopleEmpty', 'peopleRole', row => {
                 const role = document.getElementById('peopleRole').value;
                 return !role || row.dataset.role === role;
             });
 
-            filterRows('allocationSearch', 'allocationsTable');
+            const allocationsFilter = filterRows('allocationSearch', 'allocationsTable', 'allocationsEmpty');
 
-            filterRows('projectSearch', 'projectsTable', 'projectStatus', row => {
+            const projectsFilter = filterRows('projectSearch', 'projectsTable', 'projectsEmpty', 'projectStatus', row => {
                 const status = document.getElementById('projectStatus').value;
                 return !status || row.dataset.status === status;
             });
+
+            document.querySelector('[data-clear-filter="people"]')?.addEventListener('click', peopleFilter.reset);
+            document.querySelector('[data-clear-filter="allocations"]')?.addEventListener('click', allocationsFilter.reset);
+            document.querySelector('[data-clear-filter="projects"]')?.addEventListener('click', projectsFilter.reset);
         }
 
         if (document.readyState === 'loading') {
