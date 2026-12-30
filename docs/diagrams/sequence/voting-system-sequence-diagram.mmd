@@ -1,0 +1,73 @@
+sequenceDiagram
+    autonumber
+    participant U as Browser / User
+    participant MVC as VotingSystem.MVC
+    participant API as VotingSystem.WebAPI
+    participant Auth as AuthService
+    participant Vote as VotingService
+    participant Mail as EmailService
+    participant DB as AppDbContext / SQL
+    participant SMTP as Gmail SMTP
+
+    U->>MVC: POST /Account/Login
+    Note over U,DB: 1. Authentication & Session Initialization
+    MVC->>API: POST /api/Auth/login
+    API->>Auth: LoginAsync(request, ipAddress)
+    Auth->>DB: Query TblUsers, TblRole, TblRolePermissions
+    DB-->>Auth: Active user & role permissions
+    Auth->>Auth: Verify PasswordHash & build JWT + RefreshToken
+    Auth->>DB: Add TblRefreshTokens & SaveChangesAsync()
+    Auth-->>API: Result.Success(AuthResponseModel)
+    API-->>MVC: 200 OK (AccessToken, RefreshToken, Permissions)
+    MVC->>MVC: SaveTokens in Session & SignInAsync (8h Cookie)
+    MVC-->>U: 302 Redirect to /Home
+
+    Note over U,DB: 2. Token Check, Auto-Refresh & Vote Casting (Serializable)
+    U->>MVC: POST /Votings/Vote (UserEventId, ProjectId)
+    MVC->>MVC: SessionAuthenticationFilter checks AccessTokenExpiresAt
+    alt Token expired or expiring within 30s
+        MVC->>API: POST /api/Auth/refresh (RefreshToken)
+        API->>Auth: RefreshAsync(request, ipAddress)
+        Auth->>DB: Rotate TblRefreshTokens & load permissions
+        Auth-->>API: New AccessToken + RefreshToken
+        API-->>MVC: 200 OK (Updated tokens)
+        MVC->>MVC: SaveTokens in HttpContext.Session
+    end
+    MVC->>API: POST /api/Voting/vote (Bearer JWT)
+    API->>DB: PermissionFilter checks voting.cast in TblRolePermissions
+    alt Missing auth or permission
+        API-->>MVC: 401 Unauthorized / 403 Forbidden
+        MVC-->>U: Redirect to Login or AccessDenied
+    else Authorized
+        API->>Vote: VoteAsync(request, authenticatedUserId)
+        Vote->>DB: BeginTransactionAsync(Serializable)
+        Vote->>DB: Validate TblUserEvents, TblProjects, TblEvents
+        Vote->>DB: Check TblVotingLimits & duplicate TblVotes
+        alt Invalid state, closed, limit reached, or duplicate
+            Vote-->>API: Result.ValidationError(message)
+            API-->>MVC: 400 Bad Request
+            MVC-->>U: Redirect with TempData ErrorMessage
+        else Valid vote
+            Vote->>DB: Add TblVote, increment VoteUsed & VoteCounts
+            DB->>DB: Audit SaveChangesAsync() -> TblAuditLogs
+            Vote->>DB: CommitAsync()
+            Vote-->>API: Result.Success(VoteResponseModel)
+            API-->>MVC: 200 OK (VoteResponseModel)
+            MVC-->>U: Redirect with TempData SuccessMessage
+        end
+    end
+
+    Note over API,SMTP: 3. Email Dispatch via Round-Robin SMTP
+    API->>Mail: POST /api/Email/send (EmailSendRequestModel)
+    loop Up to MaxRetryAttempts
+        Mail->>DB: RoundRobinEmailAccountSelector picks TblEmailAccounts
+        Mail->>Mail: DataProtection Unprotect(EncryptedAppPassword)
+        Mail->>SMTP: FluentEmailDispatcher.SendAsync (TLS 587)
+        SMTP-->>Mail: Delivery status
+    end
+    alt Delivery succeeded
+        Mail->>DB: Increment TotalEmailsSent & LastUsedAt
+        Mail-->>API: Result.Success(EmailSendResponseModel)
+    else All attempts exhausted
+        Mail-->>API: Result.SystemError(failureMessage)
+    end
