@@ -1,9 +1,32 @@
+@using System.Globalization
 @model PageResult<EventResponseModel>
 @{
     ViewData["Title"] = "Events";
     var canCreate = User.HasPermission(PermissionCodes.EventCreate);
     var canUpdate = User.HasPermission(PermissionCodes.EventUpdate);
     var canDelete = User.HasPermission(PermissionCodes.EventDelete);
+    var now = DateTime.Now;
+    var rowOffset = Math.Max(0, Model.PageNumber - 1) * Model.PageSize;
+
+    string GetStatusBadgeClass(string? status) => (status?.ToLowerInvariant() ?? string.Empty) switch
+    {
+        "active" => "active-b",
+        "upcoming" => "upcoming-b",
+        "published" => "published-b",
+        _ => "ended-b"
+    };
+
+    string FormatDt(DateTime dt) =>
+        dt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+
+    (string Label, string CssClass) GetVotingState(EventResponseModel ev)
+    {
+        if (ev.VotingStartAt <= now && now <= ev.VotingEndAt)
+            return ("Voting Open", "active-b");
+        if (now < ev.VotingStartAt)
+            return ("Voting Scheduled", "badge-soft-neutral");
+        return ("Voting Closed", "ended-b");
+    }
 }
 
 <div class="view is-active">
@@ -38,7 +61,9 @@
     else
     {
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
-            <span class="text-muted" style="font-size:13.5px"><strong class="text-indigo">@Model.Items.Count</strong> of <strong class="text-indigo">@Model.TotalCount</strong> events</span>
+            <span class="text-muted" style="font-size:13.5px">
+                <strong class="text-indigo">@Model.Items.Count</strong> of <strong class="text-indigo">@Model.TotalCount</strong> events
+            </span>
             <div class="segmented">
                 <button type="button" class="active" id="eventsTableBtn" title="Table View">
                     <i data-lucide="list"></i>
@@ -55,64 +80,73 @@
         <div class="event-grid mb-4" id="eventsCards" style="display:none">
             @foreach (var item in Model.Items)
             {
-                var statusLower = item.Status?.ToLowerInvariant() ?? "";
-                var badgeCls = statusLower switch {
-                    "active" => "active-b",
-                    "upcoming" => "upcoming-b",
-                    "published" => "published-b",
-                    _ => "ended-b"
-                };
+                var badgeCls = GetStatusBadgeClass(item.Status);
+                var votingState = GetVotingState(item);
+                var hasDescription = !string.IsNullOrWhiteSpace(item.Description);
+                var hasResultsWindow = item.ResultShowStartAt.HasValue && item.ResultShowEndAt.HasValue;
 
-                <article class="event-card material">
+                <article class="event-card rk-event-card material">
                     <div class="event-card-top">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="badge @badgeCls" style="font-size:12px">@item.Status</span>
-                            <span class="badge badge-code" title="Event Code" style="font-size:12px">@item.Code</span>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <span class="badge @badgeCls">@item.Status</span>
+                            <span class="badge @votingState.CssClass">@votingState.Label</span>
                         </div>
-                        <div class="dropdown">
-                            <button class="btn btn-icon btn-ghost btn-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="More options" aria-label="More options">
-                                <i data-lucide="more-vertical"></i>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li>
-                                    <a class="dropdown-item d-flex align-items-center gap-2" asp-action="Details" asp-route-id="@item.Id">
-                                        <i data-lucide="sliders" class="text-cobalt"></i>
-                                        <span>Manage Portal</span>
-                                    </a>
-                                </li>
-                                @if (canUpdate)
-                                {
-                                    <li>
-                                        <a class="dropdown-item d-flex align-items-center gap-2" asp-action="Edit" asp-route-id="@item.Id">
-                                            <i data-lucide="pencil" class="text-muted"></i>
-                                            <span>Edit</span>
-                                        </a>
-                                    </li>
-                                }
-                                @if (canDelete)
-                                {
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li>
-                                        <a class="dropdown-item text-danger d-flex align-items-center gap-2" asp-action="Delete" asp-route-id="@item.Id">
-                                            <i data-lucide="trash-2"></i>
-                                            <span>Delete</span>
-                                        </a>
-                                    </li>
-                                }
-                            </ul>
-                        </div>
+                        <button type="button" class="copy-btn rk-code-pill" data-copy="@item.Code" title="Copy event code">
+                            <i data-lucide="copy"></i>
+                            <span>@item.Code</span>
+                        </button>
                     </div>
 
-                    <h3 class="event-card-title">
-                        <a asp-action="Details" asp-route-id="@item.Id" style="font-size:19px">@item.Name</a>
-                    </h3>
+                    <div class="rk-event-card-body">
+                        <h3 class="event-card-title" title="@item.Name">
+                            <a asp-action="Details" asp-route-id="@item.Id">@item.Name</a>
+                        </h3>
+                        <p class="rk-event-card-desc @(hasDescription ? null : "is-empty")" title="@item.Description">
+                            @(hasDescription ? item.Description : "No description provided.")
+                        </p>
+                    </div>
 
-                    <div class="event-card-schedule">
-                        <div class="schedule-item">
-                            <i data-lucide="calendar" class="text-cobalt"></i>
-                            <div>
-                                <span class="label">Schedule</span>
-                                <strong>@item.EventStartAt.ToString("dd MMM yyyy") - @item.EventEndAt.ToString("dd MMM yyyy")</strong>
+                    <div class="rk-card-timeline">
+                        <div class="rk-timeline-row">
+                            <span class="rk-timeline-icon"><i data-lucide="calendar"></i></span>
+                            <div class="rk-timeline-copy">
+                                <span class="rk-timeline-lbl">Event period</span>
+                                <span class="rk-timeline-val">
+                                    <span>@FormatDt(item.EventStartAt)</span>
+                                    <span class="rk-timeline-sep">to</span>
+                                    <span>@FormatDt(item.EventEndAt)</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="rk-timeline-row">
+                            <span class="rk-timeline-icon"><i data-lucide="check-square"></i></span>
+                            <div class="rk-timeline-copy">
+                                <span class="rk-timeline-lbl">Voting window</span>
+                                <span class="rk-timeline-val">
+                                    <span>@FormatDt(item.VotingStartAt)</span>
+                                    <span class="rk-timeline-sep">to</span>
+                                    <span>@FormatDt(item.VotingEndAt)</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="rk-timeline-row">
+                            <span class="rk-timeline-icon"><i data-lucide="trophy"></i></span>
+                            <div class="rk-timeline-copy">
+                                <span class="rk-timeline-lbl">Results display</span>
+                                @if (hasResultsWindow)
+                                {
+                                    <span class="rk-timeline-val">
+                                        <span>@FormatDt(item.ResultShowStartAt!.Value)</span>
+                                        <span class="rk-timeline-sep">to</span>
+                                        <span>@FormatDt(item.ResultShowEndAt!.Value)</span>
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="rk-timeline-empty">Not scheduled</span>
+                                }
                             </div>
                         </div>
                     </div>
@@ -142,46 +176,69 @@
         <!-- Table View -->
         <div class="table-shell material" id="eventsTable">
             <div class="table-scroll">
-                <table>
+                <table class="rk-events-table">
                     <thead>
                         <tr>
-                            <th>Event</th>
-                            <th>Code</th>
-                            <th>Schedule</th>
-                            <th>Status</th>
-                            <th class="text-end" style="min-width: 190px;">Actions</th>
+                            <th class="rk-col-no">#</th>
+                            <th class="rk-col-event">Event</th>
+                            <th class="rk-col-code">Code</th>
+                            <th class="rk-col-window">Event Schedule</th>
+                            <th class="rk-col-window">Voting Window</th>
+                            <th class="rk-col-status">Status</th>
+                            <th class="text-end rk-col-actions">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model.Items)
+                        @for (var i = 0; i < Model.Items.Count; i++)
                         {
-                            var statusLower = item.Status?.ToLowerInvariant() ?? "";
-                            var badgeCls = statusLower switch {
-                                "active" => "active-b",
-                                "upcoming" => "upcoming-b",
-                                "published" => "published-b",
-                                _ => "ended-b"
-                            };
+                            var item = Model.Items[i];
+                            var rowNo = rowOffset + i + 1;
+                            var badgeCls = GetStatusBadgeClass(item.Status);
 
                             <tr>
-                                <td>
-                                    <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-indigo text-decoration-none" style="font-size:15px">
-                                        @item.Name
-                                    </a>
+                                <td class="rk-col-no">@rowNo</td>
+                                <td class="rk-col-event">
+                                    <div class="rk-event-cell">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="rk-event-name" title="@item.Name">
+                                            @item.Name
+                                        </a>
+                                        @if (!string.IsNullOrWhiteSpace(item.Description))
+                                        {
+                                            <span class="rk-event-sub" title="@item.Description">@item.Description</span>
+                                        }
+                                    </div>
                                 </td>
-                                <td>
-                                    <span class="badge badge-code">@item.Code</span>
+                                <td class="rk-col-code">
+                                    <span class="badge badge-code rk-code-badge" title="@item.Code">@item.Code</span>
                                 </td>
-                                <td>
-                                    <span class="d-inline-flex align-items-center gap-2">
-                                        <i data-lucide="calendar" class="text-muted"></i>
-                                        <span>@item.EventStartAt.ToString("dd MMM yyyy") - @item.EventEndAt.ToString("dd MMM yyyy")</span>
-                                    </span>
+                                <td class="rk-col-window">
+                                    <div class="rk-dt-stack">
+                                        <div class="rk-dt-line">
+                                            <span class="rk-dt-tag">Start</span>
+                                            <span>@FormatDt(item.EventStartAt)</span>
+                                        </div>
+                                        <div class="rk-dt-line">
+                                            <span class="rk-dt-tag">End</span>
+                                            <span>@FormatDt(item.EventEndAt)</span>
+                                        </div>
+                                    </div>
                                 </td>
-                                <td>
+                                <td class="rk-col-window">
+                                    <div class="rk-dt-stack">
+                                        <div class="rk-dt-line">
+                                            <span class="rk-dt-tag">Open</span>
+                                            <span>@FormatDt(item.VotingStartAt)</span>
+                                        </div>
+                                        <div class="rk-dt-line">
+                                            <span class="rk-dt-tag">Close</span>
+                                            <span>@FormatDt(item.VotingEndAt)</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="rk-col-status">
                                     <span class="badge @badgeCls">@item.Status</span>
                                 </td>
-                                <td>
+                                <td class="rk-col-actions">
                                     <div class="row-actions justify-content-end align-items-center">
                                         <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-portal" title="Manage Portal">
                                             <i data-lucide="sliders"></i>

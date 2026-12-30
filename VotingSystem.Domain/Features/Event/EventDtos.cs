@@ -39,7 +39,7 @@ public class EventCreateRequestModel
     public DateTime VotingEndAt { get; set; }
     public DateTime? ResultShowStartAt { get; set; }
     public DateTime? ResultShowEndAt { get; set; }
-    public string Status { get; set; } = null!;
+    public string? Status { get; set; }
 }
 
 public class EventUpdateRequestModel

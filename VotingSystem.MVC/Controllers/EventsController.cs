@@ -206,13 +206,14 @@ public class EventsController : Controller
     [Permission(PermissionCodes.EventCreate)]
     public IActionResult Create()
     {
-        var now = DateTime.Now;
+        var start = RoundUpToNextHalfHour(DateTime.Now);
         var model = new EventCreateRequestModel
         {
-            StartDate = now,
-            EndDate = now.AddDays(1),
-            VotingStartAt = now,
-            VotingEndAt = now.AddDays(1)
+            StartDate = start,
+            EndDate = start.AddDays(1),
+            VotingStartAt = start,
+            VotingEndAt = start.AddDays(1),
+            Status = "Upcoming"
         };
 
         return View(model);
@@ -223,6 +224,9 @@ public class EventsController : Controller
     [Permission(PermissionCodes.EventCreate)]
     public async Task<IActionResult> Create(EventCreateRequestModel model)
     {
+        model.Status = "Upcoming";
+        ModelState.Remove(nameof(model.Status));
+
         if (!ModelState.IsValid)
         {
             return View(model);
@@ -416,5 +420,18 @@ public class EventsController : Controller
     private void LogApiError(Exception ex)
     {
         _logger.LogError(ex, "An Event API request failed.");
+    }
+
+    private static DateTime RoundUpToNextHalfHour(DateTime value)
+    {
+        var baseHour = new DateTime(value.Year, value.Month, value.Day, value.Hour, 0, 0, value.Kind);
+        if (value.Minute == 0 && value.Second == 0 && value.Millisecond == 0)
+        {
+            return baseHour;
+        }
+
+        return value.Minute < 30
+            ? baseHour.AddMinutes(30)
+            : baseHour.AddHours(1);
     }
 }

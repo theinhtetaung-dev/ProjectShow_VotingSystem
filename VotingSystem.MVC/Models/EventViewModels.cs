@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VotingSystem.Shared;
 
 namespace VotingSystem.MVC.Models;
 
@@ -31,11 +32,30 @@ public abstract class EventRequestModel : IValidatableObject
     [Display(Name = "Result show end")]
     public DateTime? ResultShowEndAt { get; set; }
 
-    [Required]
     public string Status { get; set; } = "Upcoming";
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        var halfHourFields = new (DateTime? Value, string MemberName, string Label)[]
+        {
+            (StartDate, nameof(StartDate), "Event start"),
+            (EndDate, nameof(EndDate), "Event end"),
+            (VotingStartAt, nameof(VotingStartAt), "Voting start"),
+            (VotingEndAt, nameof(VotingEndAt), "Voting end"),
+            (ResultShowStartAt, nameof(ResultShowStartAt), "Results show start"),
+            (ResultShowEndAt, nameof(ResultShowEndAt), "Results show end")
+        };
+
+        foreach (var (value, memberName, label) in halfHourFields)
+        {
+            if (value.HasValue && !value.Value.IsHalfHourSlot())
+            {
+                yield return new ValidationResult(
+                    $"{label} time must be on the hour or half-hour (:00 or :30).",
+                    [memberName]);
+            }
+        }
+
         if (EndDate <= StartDate)
         {
             yield return new ValidationResult(
@@ -52,22 +72,35 @@ public abstract class EventRequestModel : IValidatableObject
 
         if (VotingStartAt < StartDate || VotingEndAt > EndDate)
         {
-            yield return new ValidationResult(
-                "Voting dates must be within the event date range.",
-                [nameof(VotingStartAt), nameof(VotingEndAt)]);
+            if (VotingStartAt < StartDate)
+            {
+                yield return new ValidationResult(
+                    "Voting start cannot be earlier than event start.",
+                    [nameof(VotingStartAt)]);
+            }
+
+            if (VotingEndAt > EndDate)
+            {
+                yield return new ValidationResult(
+                    "Voting end cannot be later than event end.",
+                    [nameof(VotingEndAt)]);
+            }
         }
 
         if (ResultShowStartAt.HasValue != ResultShowEndAt.HasValue)
         {
+            var missingMember = ResultShowStartAt.HasValue
+                ? nameof(ResultShowEndAt)
+                : nameof(ResultShowStartAt);
             yield return new ValidationResult(
-                "Both result show dates are required when either one is entered.",
-                [nameof(ResultShowStartAt), nameof(ResultShowEndAt)]);
+                "Both results show dates are required when either one is entered.",
+                [missingMember]);
         }
 
         if (ResultShowStartAt.HasValue && ResultShowEndAt <= ResultShowStartAt)
         {
             yield return new ValidationResult(
-                "Result show end must be later than result show start.",
+                "Results show end must be later than results show start.",
                 [nameof(ResultShowEndAt)]);
         }
     }

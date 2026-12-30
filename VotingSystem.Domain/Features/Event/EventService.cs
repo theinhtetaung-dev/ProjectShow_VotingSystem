@@ -97,7 +97,6 @@ public class EventService : IEventService
     {
         try
         {
-            var eventStatus = request.Status.ToEventStatus();
             if (!request.Name.IsValidRequiredString(200))
             {
                 return Result<EventResponseModel>.ValidationError(
@@ -108,6 +107,17 @@ public class EventService : IEventService
             {
                 return Result<EventResponseModel>.ValidationError(
                     "Description must not exceed 1000 characters.");
+            }
+
+            if (!request.StartDate.IsHalfHourSlot() ||
+                !request.EndDate.IsHalfHourSlot() ||
+                !request.VotingStartAt.IsHalfHourSlot() ||
+                !request.VotingEndAt.IsHalfHourSlot() ||
+                (request.ResultShowStartAt.HasValue && !request.ResultShowStartAt.Value.IsHalfHourSlot()) ||
+                (request.ResultShowEndAt.HasValue && !request.ResultShowEndAt.Value.IsHalfHourSlot()))
+            {
+                return Result<EventResponseModel>.ValidationError(
+                    "Event dates and times must be on the hour or half-hour (:00 or :30).");
             }
 
             if (!request.EndDate.IsValidEventDate(request.StartDate))
@@ -131,16 +141,16 @@ public class EventService : IEventService
                     "Voting dates must be within the event date range.");
             }
 
+            if (request.ResultShowStartAt.HasValue != request.ResultShowEndAt.HasValue)
+            {
+                return Result<EventResponseModel>.ValidationError(
+                    "Both result show dates are required when either one is entered.");
+            }
+
             if (!request.ResultShowEndAt.IsValidResultShowDate(request.ResultShowStartAt))
             {
                 return Result<EventResponseModel>.ValidationError(
                     "Result show end date must be later than result show start date.");
-            }
-
-            if (!eventStatus.IsValidEventStatus())
-            {
-                return Result<EventResponseModel>.ValidationError(
-                    "Status must be Upcoming, Active, Ended, or Published.");
             }
 
             if (!request.Code.IsValidRequiredString(100))
@@ -168,7 +178,7 @@ public class EventService : IEventService
                 VotingEndAt = request.VotingEndAt,
                 ResultShowStartAt = request.ResultShowStartAt,
                 ResultShowEndAt = request.ResultShowEndAt,
-                Status = eventStatus!.Value.ToString(),
+                Status = Enums.EventStatus.Upcoming.ToString(),
                 IsActive = true,
                 DeleteFlag = false,
                 CreatedAt = DateTime.UtcNow
@@ -224,6 +234,17 @@ public class EventService : IEventService
                     "Description must not exceed 1000 characters.");
             }
 
+            if ((request.StartDate.HasValue && !request.StartDate.Value.IsHalfHourSlot()) ||
+                (request.EndDate.HasValue && !request.EndDate.Value.IsHalfHourSlot()) ||
+                (request.VotingStartAt.HasValue && !request.VotingStartAt.Value.IsHalfHourSlot()) ||
+                (request.VotingEndAt.HasValue && !request.VotingEndAt.Value.IsHalfHourSlot()) ||
+                (request.ResultShowStartAt.HasValue && !request.ResultShowStartAt.Value.IsHalfHourSlot()) ||
+                (request.ResultShowEndAt.HasValue && !request.ResultShowEndAt.Value.IsHalfHourSlot()))
+            {
+                return Result<EventResponseModel>.ValidationError(
+                    "Event dates and times must be on the hour or half-hour (:00 or :30).");
+            }
+
             var eventStartAt = request.StartDate ?? _event.EventStartAt;
             var eventEndAt = request.EndDate ?? _event.EventEndAt;
             if ((request.StartDate.HasValue || request.EndDate.HasValue) &&
@@ -254,6 +275,13 @@ public class EventService : IEventService
 
             var resultShowStartAt = request.ResultShowStartAt ?? _event.ResultShowStartAt;
             var resultShowEndAt = request.ResultShowEndAt ?? _event.ResultShowEndAt;
+            if ((request.ResultShowStartAt.HasValue || request.ResultShowEndAt.HasValue) &&
+                resultShowStartAt.HasValue != resultShowEndAt.HasValue)
+            {
+                return Result<EventResponseModel>.ValidationError(
+                    "Both result show dates are required when either one is entered.");
+            }
+
             if ((request.ResultShowStartAt.HasValue || request.ResultShowEndAt.HasValue) &&
                 !resultShowEndAt.IsValidResultShowDate(resultShowStartAt))
             {

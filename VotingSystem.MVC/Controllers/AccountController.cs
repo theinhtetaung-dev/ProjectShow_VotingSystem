@@ -56,12 +56,12 @@ public class AccountController : Controller
     [AllowAnonymous]
     public async Task<IActionResult> DemoLogin(string role, string? returnUrl = null)
     {
-        // shortcut: uses VotingSystem.Seeder default accounts during testing; remove or replace before production.
+        // shortcut: uses seeded example accounts during testing; remove or replace before production.
         var email = role switch
         {
-            "SuperAdmin" => "aungminkhant@gmail.com",
-            "Admin" => "aungthuraaung@gmail.com",
-            "User" => "kyawnandarhlaing@gmail.com",
+            "SuperAdmin" => "theinhtetaung.superadmin@gmail.com",
+            "Admin" => "theinhtetaung.admin@gmail.com",
+            "User" => "theinhtetaung.user@gmail.com",
             _ => null
         };
 
@@ -77,7 +77,7 @@ public class AccountController : Controller
             new LoginRequestModel
             {
                 Email = email,
-                Password = "Thanks!12@"
+                Password = "Thanks!123"
             },
             returnUrl);
     }
