@@ -19,7 +19,6 @@ public class UserCreateRequestModel
 {
     public string Email { get; set; } = null!;
     public string Name { get; set; } = null!;
-    public string? PasswordHash { get; set; }
     public int RoleId { get; set; }
 }
 
@@ -28,7 +27,6 @@ public class UserUpdateRequestModel
     public long Id { get; set; }
     public string? Email { get; set; }
     public string? Name { get; set; }
-    public string? PasswordHash { get; set; }
     public int? RoleId { get; set; }
 }
 
@@ -38,6 +36,7 @@ public class UserResponseModel
     public string Email { get; set; } = null!;
     public string Name { get; set; } = null!;
     public int RoleId { get; set; }
+    public string RoleName { get; set; } = null!;
 }
 
 public class AssignUserToEventRequestModel

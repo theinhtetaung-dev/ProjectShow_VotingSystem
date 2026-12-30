@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using VotingSystem.Domain.Features.Auth;
+using VotingSystem.Domain.Features.Role;
 using VotingSystem.Domain.Features.User;
 using VotingSystem.Shared;
 
@@ -26,6 +27,14 @@ public class UserController : ControllerBase
     {
         var response = await _userService.GetUserlist();
         return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+    }
+
+    [HttpGet("roles")]
+    [Permission(Permissions.UserView)]
+    public async Task<ActionResult<Result<List<RoleResponseModel>>>> GetRoleOptions()
+    {
+        var response = await _userService.GetRoleOptionsAsync();
+        return response.ToActionResult();
     }
 
     [HttpGet("{id:long}")]

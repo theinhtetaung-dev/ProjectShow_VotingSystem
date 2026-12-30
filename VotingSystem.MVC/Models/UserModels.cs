@@ -13,10 +13,8 @@ public class UserCreateRequestModel
     [StringLength(150)]
     public string Name { get; set; } = string.Empty;
 
-    [StringLength(500)]
-    public string? PasswordHash { get; set; }
-
-    [Range(1, int.MaxValue)]
+    [Required(ErrorMessage = "Please select a role.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Please select a role.")]
     public int RoleId { get; set; }
 }
 
@@ -31,6 +29,7 @@ public class UserResponseModel
     public string Email { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int RoleId { get; set; }
+    public string RoleName { get; set; } = string.Empty;
 }
 
 public class AssignUserToEventRequestModel

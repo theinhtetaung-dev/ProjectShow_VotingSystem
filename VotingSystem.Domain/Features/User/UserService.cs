@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VotingSystem.DataAccess.AppDbContextModels;
+using VotingSystem.Domain.Features.Role;
 using VotingSystem.Shared;
 
 namespace VotingSystem.Domain.Features.User;
@@ -18,23 +19,19 @@ public class UserService : IUserService
     {
         try
         {
-            var users = await _dbContext.TblUsers
+            var resModel = await _dbContext.TblUsers
                 .Where(x => !x.DeleteFlag)
-                .ToListAsync();
-            var resModel = new List<UserResponseModel>();
-
-            foreach (var user in users)
-            {
-                resModel.Add(new UserResponseModel
+                .Select(user => new UserResponseModel
                 {
                     Id = user.Id,
                     Email = user.Email,
                     Name = user.Name,
-                    RoleId = user.RoleId
-                });
-            }
+                    RoleId = user.RoleId,
+                    RoleName = user.Role.Name
+                })
+                .ToListAsync();
 
-            string message = users.Count == 0 ? "No users found." : "Success";
+            string message = resModel.Count == 0 ? "No users found." : "Success";
             return Result<List<UserResponseModel>>.Success(resModel, message);
         }
         catch (Exception ex)
@@ -44,25 +41,52 @@ public class UserService : IUserService
     }
     #endregion
 
+    #region Get Role Options
+    public async Task<Result<List<RoleResponseModel>>> GetRoleOptionsAsync()
+    {
+        try
+        {
+            var roles = await _dbContext.TblRoles
+                .Where(x => x.IsActive && !x.DeleteFlag)
+                .OrderBy(x => x.Id)
+                .Select(x => new RoleResponseModel
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Description = x.Description
+                })
+                .ToListAsync();
+
+            return Result<List<RoleResponseModel>>.Success(roles, "Success");
+        }
+        catch (Exception ex)
+        {
+            return Result<List<RoleResponseModel>>.SystemError(ex.Message);
+        }
+    }
+    #endregion
+
     #region Get User By ID
     public async Task<Result<UserResponseModel>> GetUserByID(long id)
     {
         try
         {
-            var user = await _dbContext.TblUsers
-                .FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag);
-            if (user == null)
+            var resModel = await _dbContext.TblUsers
+                .Where(x => x.Id == id && !x.DeleteFlag)
+                .Select(user => new UserResponseModel
+                {
+                    Id = user.Id,
+                    Email = user.Email,
+                    Name = user.Name,
+                    RoleId = user.RoleId,
+                    RoleName = user.Role.Name
+                })
+                .FirstOrDefaultAsync();
+            if (resModel == null)
             {
                 return Result<UserResponseModel>.NotFound("Item Not Found!");
             }
 
-            var resModel = new UserResponseModel
-            {
-                Id = user.Id,
-                Email = user.Email,
-                Name = user.Name,
-                RoleId = user.RoleId
-            };
             return Result<UserResponseModel>.Success(resModel, "Success");
         }
         catch (Exception ex)
@@ -89,12 +113,6 @@ public class UserService : IUserService
                     "Name is required and must not exceed 150 characters.");
             }
 
-            if (!request.PasswordHash.IsValidOptionalString(500))
-            {
-                return Result<UserResponseModel>.ValidationError(
-                    "Password hash must not exceed 500 characters.");
-            }
-
             if (!request.RoleId.IsPositive())
             {
                 return Result<UserResponseModel>.ValidationError(
@@ -108,9 +126,9 @@ public class UserService : IUserService
                 return Result<UserResponseModel>.ValidationError("Email already exists.");
             }
 
-            var roleExists = await _dbContext.TblRoles
-                .AnyAsync(x => x.Id == request.RoleId && !x.DeleteFlag);
-            if (!roleExists)
+            var role = await _dbContext.TblRoles
+                .FirstOrDefaultAsync(x => x.Id == request.RoleId && x.IsActive && !x.DeleteFlag);
+            if (role == null)
             {
                 return Result<UserResponseModel>.ValidationError("Role not found.");
             }
@@ -119,7 +137,6 @@ public class UserService : IUserService
             {
                 Email = request.Email,
                 Name = request.Name,
-                PasswordHash = request.PasswordHash,
                 RoleId = request.RoleId,
                 IsActive = true,
                 DeleteFlag = false,
@@ -133,7 +150,8 @@ public class UserService : IUserService
                 Id = newUser.Id,
                 Email = newUser.Email,
                 Name = newUser.Name,
-                RoleId = newUser.RoleId
+                RoleId = newUser.RoleId,
+                RoleName = role.Name
             };
             return Result<UserResponseModel>.Success(resModel, "User created successfully.");
         }
@@ -150,6 +168,7 @@ public class UserService : IUserService
         try
         {
             var user = await _dbContext.TblUsers
+                .Include(x => x.Role)
                 .FirstOrDefaultAsync(x => x.Id == request.Id && !x.DeleteFlag);
             if (user == null)
             {
@@ -168,12 +187,6 @@ public class UserService : IUserService
                     "Name is required and must not exceed 150 characters.");
             }
 
-            if (request.PasswordHash != null && !request.PasswordHash.IsValidOptionalString(500))
-            {
-                return Result<UserResponseModel>.ValidationError(
-                    "Password hash must not exceed 500 characters.");
-            }
-
             if (request.RoleId.HasValue && !request.RoleId.Value.IsPositive())
             {
                 return Result<UserResponseModel>.ValidationError(
@@ -187,11 +200,15 @@ public class UserService : IUserService
                 return Result<UserResponseModel>.ValidationError("Email already exists.");
             }
 
-            var roleExists = await _dbContext.TblRoles
-                .AnyAsync(x => x.Id == request.RoleId && !x.DeleteFlag);
-            if (request.RoleId.HasValue && !roleExists)
+            var role = user.Role;
+            if (request.RoleId.HasValue)
             {
-                return Result<UserResponseModel>.ValidationError("Role not found.");
+                role = await _dbContext.TblRoles
+                    .FirstOrDefaultAsync(x => x.Id == request.RoleId.Value && x.IsActive && !x.DeleteFlag);
+                if (role == null)
+                {
+                    return Result<UserResponseModel>.ValidationError("Role not found.");
+                }
             }
 
             if (request.Email != null)
@@ -204,11 +221,6 @@ public class UserService : IUserService
                 user.Name = request.Name;
             }
 
-            if (request.PasswordHash != null)
-            {
-                user.PasswordHash = request.PasswordHash;
-            }
-
             if (request.RoleId.HasValue)
             {
                 user.RoleId = request.RoleId.Value;
@@ -216,7 +228,6 @@ public class UserService : IUserService
 
             var hasUpdates = request.Email != null
                 || request.Name != null
-                || request.PasswordHash != null
                 || request.RoleId.HasValue;
             if (hasUpdates)
             {
@@ -229,7 +240,8 @@ public class UserService : IUserService
                 Id = user.Id,
                 Email = user.Email,
                 Name = user.Name,
-                RoleId = user.RoleId
+                RoleId = user.RoleId,
+                RoleName = role.Name
             };
             return Result<UserResponseModel>.Success(resModel, "User updated successfully.");
         }
