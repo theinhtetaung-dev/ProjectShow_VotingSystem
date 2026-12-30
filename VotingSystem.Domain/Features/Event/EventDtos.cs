@@ -103,6 +103,8 @@ public class EventPersonResponseModel
     public string AssignmentType { get; set; } = null!;
     public string? AccessStatus { get; set; }
     public DateTime AssignedAt { get; set; }
+    public bool EmailSent { get; set; }
+    public DateTime? EmailSentAt { get; set; }
 }
 
 public class EventUserOptionResponseModel
@@ -118,6 +120,14 @@ public class EventVotingAllocationResponseModel
     public long UserEventId { get; set; }
     public long UserId { get; set; }
     public string UserName { get; set; } = null!;
+    public int VoteLimit { get; set; }
+    public int MaxVoteUsed { get; set; }
+    public bool HasMixedLimits { get; set; }
+    public List<EventTrackAllocationResponseModel> Tracks { get; set; } = [];
+}
+
+public class EventTrackAllocationResponseModel
+{
     public int ProjectTypeId { get; set; }
     public string ProjectTypeName { get; set; } = null!;
     public int VoteLimit { get; set; }

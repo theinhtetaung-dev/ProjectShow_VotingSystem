@@ -3,6 +3,10 @@
     ViewData["Title"] = "Dashboard";
     var canCreateEvent = User.HasPermission(PermissionCodes.EventCreate);
     var canCastVote = User.HasPermission(PermissionCodes.VotingCast);
+    var canViewEvents = User.HasPermission(PermissionCodes.EventView);
+    var canViewProjects = User.HasPermission(PermissionCodes.ProjectView);
+    var canViewVotings = User.HasPermission(PermissionCodes.VotingView);
+    var canViewResults = User.HasPermission(PermissionCodes.ResultView);
     var metrics = ViewData["Metrics"] as (string Label, int? Count)[] ?? [];
     var eventCount = metrics.FirstOrDefault(x => x.Label == "Events").Count;
     var projectCount = metrics.FirstOrDefault(x => x.Label == "Projects").Count;
@@ -15,6 +19,7 @@
     <div class="page-head">
         <div>
             <h1>Dashboard</h1>
+            <p>Live overview of events, registered projects, ballots, and published results.</p>
         </div>
         @if (canCreateEvent)
         {
@@ -34,37 +39,93 @@
 
     <!-- 4 Stats Cards -->
     <div class="stats">
-        <article class="stat material">
-            <div class="stat-top">
-                <span>Events</span>
-                <span class="stat-icon"><i data-lucide="calendar"></i></span>
-            </div>
-            <div class="stat-value">@(eventCount?.ToString("N0") ?? "15")</div>
-        </article>
+        @if (canViewEvents)
+        {
+            <a asp-controller="Events" asp-action="Index" class="stat material stat-link">
+                <div class="stat-top">
+                    <span>Events</span>
+                    <span class="stat-icon"><i data-lucide="calendar"></i></span>
+                </div>
+                <div class="stat-value">@(eventCount?.ToString("N0") ?? "0")</div>
+                <span class="stat-foot"><span>Browse events</span><i data-lucide="arrow-right" style="width:12px;height:12px"></i></span>
+            </a>
+        }
+        else
+        {
+            <article class="stat material">
+                <div class="stat-top">
+                    <span>Events</span>
+                    <span class="stat-icon"><i data-lucide="calendar"></i></span>
+                </div>
+                <div class="stat-value">@(eventCount?.ToString("N0") ?? "—")</div>
+            </article>
+        }
 
-        <article class="stat material">
-            <div class="stat-top">
-                <span>Projects</span>
-                <span class="stat-icon"><i data-lucide="folder"></i></span>
-            </div>
-            <div class="stat-value">@(projectCount?.ToString("N0") ?? "39")</div>
-        </article>
+        @if (canViewProjects)
+        {
+            <a asp-controller="Projects" asp-action="Index" class="stat material stat-link">
+                <div class="stat-top">
+                    <span>Projects</span>
+                    <span class="stat-icon"><i data-lucide="folder"></i></span>
+                </div>
+                <div class="stat-value">@(projectCount?.ToString("N0") ?? "0")</div>
+                <span class="stat-foot"><span>View projects</span><i data-lucide="arrow-right" style="width:12px;height:12px"></i></span>
+            </a>
+        }
+        else
+        {
+            <article class="stat material">
+                <div class="stat-top">
+                    <span>Projects</span>
+                    <span class="stat-icon"><i data-lucide="folder"></i></span>
+                </div>
+                <div class="stat-value">@(projectCount?.ToString("N0") ?? "—")</div>
+            </article>
+        }
 
-        <article class="stat material">
-            <div class="stat-top">
-                <span>Votes</span>
-                <span class="stat-icon"><i data-lucide="check-square"></i></span>
-            </div>
-            <div class="stat-value">@(voteCount?.ToString("N0") ?? "963")</div>
-        </article>
+        @if (canViewVotings)
+        {
+            <a asp-controller="Votings" asp-action="Index" class="stat material stat-link">
+                <div class="stat-top">
+                    <span>Votes</span>
+                    <span class="stat-icon"><i data-lucide="check-square"></i></span>
+                </div>
+                <div class="stat-value">@(voteCount?.ToString("N0") ?? "0")</div>
+                <span class="stat-foot"><span>Open voting</span><i data-lucide="arrow-right" style="width:12px;height:12px"></i></span>
+            </a>
+        }
+        else
+        {
+            <article class="stat material">
+                <div class="stat-top">
+                    <span>Votes</span>
+                    <span class="stat-icon"><i data-lucide="check-square"></i></span>
+                </div>
+                <div class="stat-value">@(voteCount?.ToString("N0") ?? "—")</div>
+            </article>
+        }
 
-        <article class="stat material">
-            <div class="stat-top">
-                <span>Results</span>
-                <span class="stat-icon"><i data-lucide="trophy"></i></span>
-            </div>
-            <div class="stat-value">@(resultCount?.ToString("N0") ?? "15")</div>
-        </article>
+        @if (canViewResults)
+        {
+            <a asp-controller="Results" asp-action="Index" class="stat material stat-link">
+                <div class="stat-top">
+                    <span>Results</span>
+                    <span class="stat-icon"><i data-lucide="trophy"></i></span>
+                </div>
+                <div class="stat-value">@(resultCount?.ToString("N0") ?? "0")</div>
+                <span class="stat-foot"><span>View results</span><i data-lucide="arrow-right" style="width:12px;height:12px"></i></span>
+            </a>
+        }
+        else
+        {
+            <article class="stat material">
+                <div class="stat-top">
+                    <span>Results</span>
+                    <span class="stat-icon"><i data-lucide="trophy"></i></span>
+                </div>
+                <div class="stat-value">@(resultCount?.ToString("N0") ?? "—")</div>
+            </article>
+        }
     </div>
 
     <!-- Charts Row -->
@@ -209,7 +270,9 @@
                 const r = svg("rect", { x: left, y, width: 0, height: 16, rx: 6, fill: p.color, class: "vote-bar", tabindex: 0 });
                 r.dataset.w = tw;
                 r.addEventListener("mousemove", e => window.showTip(e, p.name, p.votes + " votes - " + p.category));
+                r.addEventListener("focus", () => window.showTip(r, p.name, p.votes + " votes - " + p.category));
                 r.addEventListener("mouseleave", window.hideTip);
+                r.addEventListener("blur", window.hideTip);
                 b.append(r);
                 const v = svg("text", { x: 665, y: y + 13, class: "bar-value" });
                 v.textContent = p.votes;
@@ -239,7 +302,9 @@
                 seg.dataset.len = len;
                 seg.dataset.c = c;
                 seg.addEventListener("mousemove", e => window.showTip(e, item.name, item.value + " projects (" + Math.round((item.value / total) * 100) + "%)"));
+                seg.addEventListener("focus", () => window.showTip(seg, item.name, item.value + " projects (" + Math.round((item.value / total) * 100) + "%)"));
                 seg.addEventListener("mouseleave", window.hideTip);
+                seg.addEventListener("blur", window.hideTip);
                 d.append(seg);
                 off += len + gap;
                 legend.insertAdjacentHTML("beforeend", '<div class="legend-row"><span class="legend-dot" style="background:' + item.color + '"></span><span>' + item.name + '</span><b>' + item.value + '</b></div>');

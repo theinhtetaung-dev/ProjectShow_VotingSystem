@@ -6,6 +6,7 @@
     var activeOnPage = items.Count(x => x.IsActive);
     var disabledOnPage = items.Count(x => !x.IsActive);
     var sentOnPage = items.Sum(x => x.TotalEmailsSent);
+    var rowStart = ((Model?.PageNumber ?? 1) - 1) * (Model?.PageSize ?? 10);
     var canCreate = User.HasPermission(PermissionCodes.EmailAccountCreate);
     var canUpdate = User.HasPermission(PermissionCodes.EmailAccountUpdate);
     var canDelete = User.HasPermission(PermissionCodes.EmailAccountDelete);
@@ -15,6 +16,7 @@
     <div class="page-head">
         <div>
             <h1>Email Accounts</h1>
+            <p>Configure Gmail sender accounts, credentials, and delivery status.</p>
         </div>
         @if (canCreate)
         {
@@ -114,11 +116,12 @@
     {
         <!-- Cards View -->
         <div class="user-grid mb-4" id="emailAccountsCards" style="display:none">
+            @{ var cardIndex = 0; }
             @foreach (var item in items)
             {
                 <article class="user-card material">
                     <div class="user-card-header">
-                        <span class="badge upcoming-b">#@item.PriorityOrder</span>
+                        <span class="badge upcoming-b">#@(rowStart + (++cardIndex))</span>
                         @if (item.IsActive)
                         {
                             <span class="badge active-b">Active</span>
@@ -133,6 +136,22 @@
                         <strong class="text-truncate" title="@item.EmailAddress">@item.EmailAddress</strong>
                         <div class="text-muted small mb-2">
                             @(string.IsNullOrWhiteSpace(item.DisplayName) ? "Default sender" : item.DisplayName)
+                        </div>
+                        <div class="mb-2">
+                            @if (item.HasCredential)
+                            {
+                                <span class="badge badge-soft-cobalt">
+                                    <i data-lucide="lock"></i>
+                                    <span>Protected</span>
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-soft-amber">
+                                    <i data-lucide="alert-triangle"></i>
+                                    <span>Gmail App Password not set</span>
+                                </span>
+                            }
                         </div>
                         <div class="d-flex justify-content-between small text-muted pt-2" style="border-top:1px solid var(--edge)">
                             <span class="d-inline-flex align-items-center gap-1"><i data-lucide="send" class="text-cobalt"></i> @item.TotalEmailsSent sent</span>
@@ -190,7 +209,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Order</th>
+                            <th>#</th>
                             <th>Account</th>
                             <th>Status</th>
                             <th>Sent</th>
@@ -200,10 +219,11 @@
                         </tr>
                     </thead>
                     <tbody>
+                        @{ var tableIndex = 0; }
                         @foreach (var item in items)
                         {
                             <tr>
-                                <td><span class="badge upcoming-b">#@item.PriorityOrder</span></td>
+                                <td><span class="badge upcoming-b">#@(rowStart + (++tableIndex))</span></td>
                                 <td>
                                     <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold text-indigo text-decoration-none d-block">
                                         @item.EmailAddress
@@ -235,10 +255,20 @@
                                     }
                                 </td>
                                 <td>
-                                    <span class="badge badge-soft-cobalt">
-                                        <i data-lucide="lock"></i>
-                                        <span>@(item.HasCredential ? "Protected" : "Missing")</span>
-                                    </span>
+                                    @if (item.HasCredential)
+                                    {
+                                        <span class="badge badge-soft-cobalt">
+                                            <i data-lucide="lock"></i>
+                                            <span>Protected</span>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-soft-amber">
+                                            <i data-lucide="alert-triangle"></i>
+                                            <span>Gmail App Password not set</span>
+                                        </span>
+                                    }
                                 </td>
                                 <td>
                                     <div class="row-actions justify-content-end">
@@ -252,7 +282,7 @@
                                             </a>
                                             <form asp-action="ToggleStatus" method="post" class="d-inline"
                                                   data-confirm-title="@(item.IsActive ? "Disable email account?" : "Enable email account?")"
-                                                  data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation at order #{item.PriorityOrder}.")"
+                                                  data-confirm-message="@(item.IsActive ? $"Disable {item.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {item.EmailAddress}? It will rejoin Round Robin rotation.")"
                                                   data-confirm-button-text="@(item.IsActive ? "Yes, disable" : "Yes, enable")"
                                                   data-confirm-color="@(item.IsActive ? "#d97706" : "#2196F3")"
                                                   data-loading-submit="">

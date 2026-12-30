@@ -10,6 +10,7 @@
     <div class="page-head">
         <div>
             <h1>Results</h1>
+            <p>Review published event winners, versions, and publication timestamps.</p>
         </div>
         @if (canCreate)
         {
@@ -50,8 +51,8 @@
                         {
                             var statusStr = item.Status.ToString().Replace('_', ' ');
                             <tr>
-                                <td><span class="badge" style="font-family:monospace">Event #@item.EventId</span></td>
-                                <td><strong>Project #@item.ProjectId</strong></td>
+                                <td><span class="badge" style="font-family:monospace">Event @item.EventId</span></td>
+                                <td><strong>Project @item.ProjectId</strong></td>
                                 <td><span class="badge published-b">@statusStr</span></td>
                                 <td><span class="badge badge-soft-neutral">v@(item.Version)</span></td>
                                 <td>@(item.PublishedAt?.ToString("dd MMM yyyy, hh:mm tt") ?? "Pending")</td>

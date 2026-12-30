@@ -47,7 +47,11 @@ public class UsersController : Controller
     }
 
     [Permission(PermissionCodes.UserCreate)]
-    public IActionResult Create() => View(new UserCreateRequestModel());
+    public async Task<IActionResult> Create()
+    {
+        await LoadRolesAsync();
+        return View(new UserCreateRequestModel());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -56,10 +60,11 @@ public class UsersController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await LoadRolesAsync();
             return View(model);
         }
 
-        return await SaveUser(model, HttpMethod.Post, "create", View(model));
+        return await SaveUser(model, HttpMethod.Post, "create");
     }
 
     [Permission(PermissionCodes.UserUpdate)]
@@ -71,6 +76,7 @@ public class UsersController : Controller
             return RedirectToIndexWithError(result?.Message ?? "User not found.");
         }
 
+        await LoadRolesAsync();
         var model = new UserUpdateRequestModel
         {
             Id = result.Data.Id,
@@ -93,10 +99,11 @@ public class UsersController : Controller
 
         if (!ModelState.IsValid)
         {
+            await LoadRolesAsync();
             return View(model);
         }
 
-        return await SaveUser(model, HttpMethod.Patch, "update", View(model));
+        return await SaveUser(model, HttpMethod.Patch, "update");
     }
 
     [Permission(PermissionCodes.UserDelete)]
@@ -168,8 +175,7 @@ public class UsersController : Controller
     private async Task<IActionResult> SaveUser(
         object model,
         HttpMethod method,
-        string operation,
-        IActionResult errorView)
+        string operation)
     {
         try
         {
@@ -179,22 +185,40 @@ public class UsersController : Controller
             };
             using var response = await _httpClient.SendAsync(request);
             var result = await response.Content.ReadFromJsonAsync<ApiResult<UserResponseModel>>();
-            if (result?.IsSuccess != true)
+            if (result?.IsSuccess == true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? $"Unable to {operation} the user.");
-                return errorView;
+                TempData["SuccessMessage"] = result.Message ?? $"User {operation}d successfully.";
+                return RedirectToAction(nameof(Index));
             }
 
-            TempData["SuccessMessage"] = result.Message ?? $"User {operation}d successfully.";
-            return RedirectToAction(nameof(Index));
+            ModelState.AddModelError(
+                string.Empty,
+                result?.Message ?? $"Unable to {operation} the user.");
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
             ModelState.AddModelError(string.Empty, "Unable to connect to the User API.");
-            return errorView;
+        }
+
+        await LoadRolesAsync();
+        return View(model);
+    }
+
+    private async Task LoadRolesAsync()
+    {
+        try
+        {
+            var result = await _httpClient
+                .GetFromJsonAsync<ApiResult<List<RoleResponseModel>>>($"{UserApiUrl}/roles");
+            ViewBag.Roles = result?.IsSuccess == true && result.Data is not null
+                ? result.Data
+                : new List<RoleResponseModel>();
+        }
+        catch (Exception ex) when (IsApiException(ex))
+        {
+            LogApiError(ex);
+            ViewBag.Roles = new List<RoleResponseModel>();
         }
     }
 

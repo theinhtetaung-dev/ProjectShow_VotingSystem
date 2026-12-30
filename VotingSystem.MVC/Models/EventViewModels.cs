@@ -119,6 +119,8 @@ public class EventPersonViewModel
     public string AssignmentType { get; set; } = string.Empty;
     public string? AccessStatus { get; set; }
     public DateTime AssignedAt { get; set; }
+    public bool EmailSent { get; set; }
+    public DateTime? EmailSentAt { get; set; }
 }
 
 public class EventUserOptionViewModel
@@ -134,6 +136,14 @@ public class EventVotingAllocationViewModel
     public long UserEventId { get; set; }
     public long UserId { get; set; }
     public string UserName { get; set; } = string.Empty;
+    public int VoteLimit { get; set; }
+    public int MaxVoteUsed { get; set; }
+    public bool HasMixedLimits { get; set; }
+    public List<EventTrackAllocationViewModel> Tracks { get; set; } = [];
+}
+
+public class EventTrackAllocationViewModel
+{
     public int ProjectTypeId { get; set; }
     public string ProjectTypeName { get; set; } = string.Empty;
     public int VoteLimit { get; set; }

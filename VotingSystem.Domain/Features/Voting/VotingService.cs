@@ -52,12 +52,6 @@ public class VotingService : IVotingService
                     "User event ID must be greater than zero.");
             }
 
-            if (!request.ProjectTypeId.IsPositive())
-            {
-                return Result<VotingLimitResponseModel>.ValidationError(
-                    "Project type ID must be greater than zero.");
-            }
-
             if (!request.VoteLimit.IsNonNegative())
             {
                 return Result<VotingLimitResponseModel>.ValidationError(
@@ -78,58 +72,76 @@ public class VotingService : IVotingService
                     "User does not belong to the selected event.");
             }
 
-            var projectTypeExists = await _dbContext.TblProjectTypes
-                .AnyAsync(x => x.Id == request.ProjectTypeId && !x.DeleteFlag);
-            if (!projectTypeExists)
+            var activeProjectTypeIds = await _dbContext.TblProjectTypes
+                .AsNoTracking()
+                .Where(x => x.IsActive && !x.DeleteFlag)
+                .OrderBy(x => x.Id)
+                .Select(x => x.Id)
+                .ToListAsync();
+            if (activeProjectTypeIds.Count == 0)
             {
                 return Result<VotingLimitResponseModel>.ValidationError(
-                    "Project type not found.");
+                    "No active project types found.");
             }
 
-            var votingLimit = await _dbContext.TblVotingLimits
-                .FirstOrDefaultAsync(x =>
-                    x.UserEventId == request.UserEventId &&
-                    x.ProjectTypeId == request.ProjectTypeId);
+            var existingLimits = await _dbContext.TblVotingLimits
+                .Where(x => x.UserEventId == request.UserEventId)
+                .ToListAsync();
 
-            if (votingLimit != null && request.VoteLimit < votingLimit.VoteUsed)
+            var maxVoteUsed = existingLimits
+                .Where(x => !x.DeleteFlag)
+                .Select(x => x.VoteUsed)
+                .DefaultIfEmpty(0)
+                .Max();
+
+            if (request.VoteLimit < maxVoteUsed)
             {
                 return Result<VotingLimitResponseModel>.ValidationError(
-                    "Vote limit cannot be less than votes already used.");
+                    $"Vote limit cannot be less than votes already used ({maxVoteUsed}).");
             }
 
-            if (votingLimit == null)
+            var currentTime = DateTime.UtcNow;
+            var limitsByType = existingLimits.ToDictionary(x => x.ProjectTypeId);
+            TblVotingLimit? primaryLimit = null;
+
+            foreach (var projectTypeId in activeProjectTypeIds)
             {
-                votingLimit = new TblVotingLimit
+                if (limitsByType.TryGetValue(projectTypeId, out var votingLimit))
                 {
-                    UserEventId = request.UserEventId,
-                    ProjectTypeId = request.ProjectTypeId,
-                    VoteLimit = request.VoteLimit,
-                    VoteUsed = 0,
-                    CreatedAt = DateTime.UtcNow,
-                    DeleteFlag = false
-                };
-                _dbContext.TblVotingLimits.Add(votingLimit);
-            }
-            else
-            {
-                votingLimit.VoteLimit = request.VoteLimit;
-                votingLimit.ModifiedAt = DateTime.UtcNow;
-                votingLimit.DeleteFlag = false;
+                    votingLimit.VoteLimit = request.VoteLimit;
+                    votingLimit.ModifiedAt = currentTime;
+                    votingLimit.DeleteFlag = false;
+                }
+                else
+                {
+                    votingLimit = new TblVotingLimit
+                    {
+                        UserEventId = request.UserEventId,
+                        ProjectTypeId = projectTypeId,
+                        VoteLimit = request.VoteLimit,
+                        VoteUsed = 0,
+                        CreatedAt = currentTime,
+                        DeleteFlag = false
+                    };
+                    _dbContext.TblVotingLimits.Add(votingLimit);
+                }
+
+                primaryLimit ??= votingLimit;
             }
 
             await _dbContext.SaveChangesAsync();
 
             var resModel = new VotingLimitResponseModel
             {
-                Id = votingLimit.Id,
-                UserEventId = votingLimit.UserEventId,
-                ProjectTypeId = votingLimit.ProjectTypeId,
-                VoteLimit = votingLimit.VoteLimit,
-                VoteUsed = votingLimit.VoteUsed
+                Id = primaryLimit!.Id,
+                UserEventId = request.UserEventId,
+                ProjectTypeId = primaryLimit.ProjectTypeId,
+                VoteLimit = request.VoteLimit,
+                VoteUsed = maxVoteUsed
             };
             return Result<VotingLimitResponseModel>.Success(
                 resModel,
-                "Voting limit updated successfully.");
+                "Voting limit updated across all project types.");
         }
         catch (Exception ex)
         {

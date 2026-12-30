@@ -9,25 +9,44 @@ document.addEventListener("DOMContentLoaded", () => {
   };
   renderIcons();
 
-  // 1. Sidebar Rail Toggle & Mobile Drawer
+  // 1. Sidebar Rail Toggle, Persistent Mini State & Mobile Drawer
   const railToggle = document.getElementById("railToggle");
   const rail = document.getElementById("rail");
   const mobileOverlay = document.getElementById("mobileOverlay");
+  const RAIL_STORAGE_KEY = "rk_rail_mini";
+
+  const syncRailAria = () => {
+    if (!railToggle || !rail) return;
+    const isExpanded = window.innerWidth <= 991
+      ? rail.classList.contains("mobile-open")
+      : !rail.classList.contains("is-mini");
+    railToggle.setAttribute("aria-expanded", String(isExpanded));
+  };
 
   const closeMobileRail = () => {
     if (rail) rail.classList.remove("mobile-open");
     if (mobileOverlay) mobileOverlay.classList.remove("is-open");
+    syncRailAria();
   };
 
   if (railToggle && rail) {
+    try {
+      if (window.innerWidth > 991 && localStorage.getItem(RAIL_STORAGE_KEY) === "1") {
+        rail.classList.add("is-mini");
+      }
+    } catch { /* ignore storage errors */ }
+    syncRailAria();
+
     railToggle.addEventListener("click", () => {
       if (window.innerWidth <= 991) {
         const opening = !rail.classList.contains("mobile-open");
         rail.classList.toggle("mobile-open", opening);
         if (mobileOverlay) mobileOverlay.classList.toggle("is-open", opening);
       } else {
-        rail.classList.toggle("is-mini");
+        const mini = rail.classList.toggle("is-mini");
+        try { localStorage.setItem(RAIL_STORAGE_KEY, mini ? "1" : "0"); } catch { /* ignore */ }
       }
+      syncRailAria();
     });
 
     if (mobileOverlay) {
@@ -41,19 +60,41 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       }
     });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && rail.classList.contains("mobile-open")) {
+        closeMobileRail();
+      }
+    });
   }
 
   // Background appearance is fixed in CSS; discard old browser previews.
   try {
     ["rk_bg_dim", "rk_bg_blur", "rk_custom_bg", "rk_custom_logo"].forEach((key) => localStorage.removeItem(key));
   } catch { /* ignore storage errors */ }
-  // 4. Global Tooltip System
+  // 4. Global Tooltip System (Mouse & Keyboard Focus)
   const tooltip = document.getElementById("tooltip");
-  window.showTip = (e, title, text) => {
+  window.showTip = (eOrEl, title, text) => {
     if (!tooltip) return;
-    tooltip.innerHTML = "<b>" + title + "</b><span>" + text + "</span>";
-    tooltip.style.left = Math.min(e.clientX + 12, window.innerWidth - 230) + "px";
-    tooltip.style.top = Math.max(10, e.clientY - 20) + "px";
+    tooltip.textContent = "";
+    const b = document.createElement("b");
+    b.textContent = title;
+    const span = document.createElement("span");
+    span.textContent = text;
+    tooltip.append(b, span);
+
+    let x = 20;
+    let y = 20;
+    if (eOrEl && typeof eOrEl.clientX === "number") {
+      x = eOrEl.clientX + 12;
+      y = eOrEl.clientY - 20;
+    } else if (eOrEl && typeof eOrEl.getBoundingClientRect === "function") {
+      const rect = eOrEl.getBoundingClientRect();
+      x = rect.left + rect.width / 2;
+      y = rect.top - 36;
+    }
+    tooltip.style.left = Math.min(Math.max(10, x), window.innerWidth - 230) + "px";
+    tooltip.style.top = Math.max(10, y) + "px";
     tooltip.classList.add("show");
   };
 
@@ -134,4 +175,13 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  // 8. Escape parent stacking contexts (backdrop-filter / z-index) so modals sit above .modal-backdrop
+  const hoistModalToBody = (modal) => {
+    if (modal && modal.parentElement !== document.body) {
+      document.body.appendChild(modal);
+    }
+  };
+  document.querySelectorAll(".modal").forEach(hoistModalToBody);
+  document.addEventListener("show.bs.modal", (e) => hoistModalToBody(e.target));
 });

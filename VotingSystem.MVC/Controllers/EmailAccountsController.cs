@@ -83,11 +83,7 @@ public class EmailAccountsController : Controller
     [Permission(PermissionCodes.EmailAccountCreate)]
     public IActionResult Create()
     {
-        return View(new EmailAccountCreateRequestModel
-        {
-            PriorityOrder = 1,
-            IsActive = true
-        });
+        return View(new EmailAccountCreateRequestModel());
     }
 
     [HttpPost]
@@ -104,9 +100,20 @@ public class EmailAccountsController : Controller
 
         try
         {
+            var payload = new
+            {
+                model.EmailAddress,
+                model.DisplayName,
+                AppPassword = string.IsNullOrWhiteSpace(model.AppPassword)
+                    ? null
+                    : model.AppPassword.Trim(),
+                PriorityOrder = 1,
+                IsActive = true
+            };
+
             var response = await _httpClient.PostAsJsonAsync(
                 EmailAccountApiUrl,
-                model,
+                payload,
                 cancellationToken);
             var result = await ReadApiResultAsync<EmailAccountResponseModel>(
                 response,
@@ -147,8 +154,7 @@ public class EmailAccountsController : Controller
             Id = result.Data.Id,
             EmailAddress = result.Data.EmailAddress,
             DisplayName = result.Data.DisplayName,
-            PriorityOrder = result.Data.PriorityOrder,
-            IsActive = result.Data.IsActive
+            HasCredential = result.Data.HasCredential
         };
 
         return View(model);
@@ -181,9 +187,7 @@ public class EmailAccountsController : Controller
                 DisplayName = model.DisplayName ?? string.Empty,
                 AppPassword = string.IsNullOrWhiteSpace(model.AppPassword)
                     ? null
-                    : model.AppPassword,
-                model.PriorityOrder,
-                model.IsActive
+                    : model.AppPassword.Trim()
             };
 
             var response = await _httpClient.PatchAsJsonAsync(

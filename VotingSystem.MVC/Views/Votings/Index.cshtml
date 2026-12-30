@@ -2,12 +2,15 @@
 @{
     ViewData["Title"] = "Voting";
     var canCastVote = User.HasPermission(PermissionCodes.VotingCast);
+    var projects = ViewBag.Projects as List<ProjectResponseModel> ?? [];
+    var projectLookup = projects.ToDictionary(p => p.Id, p => p);
 }
 
 <div class="view is-active">
     <div class="page-head">
         <div>
             <h1>Voting</h1>
+            <p>Cast a ballot for an active project and review verified voting records.</p>
         </div>
     </div>
 
@@ -20,33 +23,59 @@
                     <span class="stat-icon">
                         <i data-lucide="check-square"></i>
                     </span>
-                    <h3 class="mb-0">Cast ballot</h3>
+                    <div>
+                        <h3 class="mb-0">Cast ballot</h3>
+                        <p>Select a project and enter your participation ID to submit a vote.</p>
+                    </div>
                 </div>
                 <span class="badge active-b">Open</span>
             </div>
 
-            <form asp-action="Vote" method="post" class="row g-3 align-items-end mt-1"
+            <form asp-action="Vote" method="post" class="row g-3 align-items-start mt-1"
                   data-confirm-title="Submit this ballot?"
-                  data-confirm-message="Please verify your Participation and Project IDs. Once cast, this ballot is permanently recorded."
+                  data-confirm-message="Please verify your Participation ID and selected project. Once cast, this ballot is permanently recorded."
                   data-confirm-button-text="Yes, confirm vote">
                 @Html.AntiForgeryToken()
                 <div class="col-md-5">
-                    <label class="form-label" for="userEventId">Participation ID (UserEventId)</label>
+                    <label class="form-label" for="userEventId">Participation ID</label>
                     <div class="input-wrap">
                         <i data-lucide="user-check"></i>
                         <input id="userEventId" name="UserEventId" type="number" min="1" class="input" placeholder="e.g. 1024" required />
                     </div>
+                    <span class="field-hint">Your event participation number from the event access email.</span>
                 </div>
 
                 <div class="col-md-5">
-                    <label class="form-label" for="projectId">Project ID</label>
-                    <div class="input-wrap">
-                        <i data-lucide="layers"></i>
-                        <input id="projectId" name="ProjectId" type="number" min="1" class="input" placeholder="e.g. 18" required />
-                    </div>
+                    <label class="form-label" for="projectId">Project</label>
+                    @if (projects.Count > 0)
+                    {
+                        <div class="input-wrap">
+                            <i data-lucide="layers"></i>
+                            <select id="projectId" name="ProjectId" class="select" required>
+                                <option value="">Select a project</option>
+                                @foreach (var project in projects)
+                                {
+                                    var label = string.IsNullOrWhiteSpace(project.EventCode)
+                                        ? project.Name
+                                        : $"{project.Name} ({project.EventCode})";
+                                    <option value="@project.Id">@label</option>
+                                }
+                            </select>
+                        </div>
+                        <span class="field-hint">Choose the competing project to vote for.</span>
+                    }
+                    else
+                    {
+                        <div class="input-wrap">
+                            <i data-lucide="layers"></i>
+                            <input id="projectId" name="ProjectId" type="number" min="1" class="input" placeholder="e.g. 18" required />
+                        </div>
+                        <span class="field-hint">Enter the numeric ID of the project you are voting for.</span>
+                    }
                 </div>
 
                 <div class="col-md-2">
+                    <label class="form-label d-none d-md-block">&nbsp;</label>
                     <button type="submit" class="btn btn-primary w-100" style="height:42px">
                         <i data-lucide="check"></i>
                         <span>Vote</span>
@@ -77,7 +106,7 @@
                         <tr>
                             <th>Vote ID</th>
                             <th>Participation ID</th>
-                            <th>Project ID</th>
+                            <th>Project</th>
                             <th>Submitted</th>
                             <th>Status</th>
                         </tr>
@@ -85,10 +114,20 @@
                     <tbody>
                         @foreach (var item in Model.Items)
                         {
+                            var hasProject = projectLookup.TryGetValue(item.ProjectId, out var matchedProject);
                             <tr>
-                                <td><strong>#@item.Id</strong></td>
-                                <td><span class="badge" style="font-family:monospace">ID: @item.UserEventId</span></td>
-                                <td><span class="badge active-b">Project #@item.ProjectId</span></td>
+                                <td><strong>Vote @item.Id</strong></td>
+                                <td><span class="badge" style="font-family:monospace">ID @item.UserEventId</span></td>
+                                <td>
+                                    @if (hasProject && matchedProject != null)
+                                    {
+                                        <span class="badge active-b">@matchedProject.Name</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge active-b">Project @item.ProjectId</span>
+                                    }
+                                </td>
                                 <td>@item.VotedAt.ToString("dd MMM yyyy, hh:mm tt")</td>
                                 <td>
                                     <span class="badge published-b">

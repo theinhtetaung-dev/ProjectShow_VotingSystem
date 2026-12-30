@@ -84,6 +84,17 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EmailSend)]
+    public Task<IActionResult> SendParticipantEmail(SendEventAccessEmailRequestModel model) =>
+        RunDashboardOperation(
+            HttpMethod.Post,
+            "api/User/send-event-access-email",
+            model,
+            model.EventId,
+            "people");
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.UserAssignEvent)]
     public Task<IActionResult> RemoveEventUser(RemoveUserFromEventRequestModel model) =>
         RunDashboardOperation(
@@ -390,7 +401,7 @@ public class EventsController : Controller
             TempData["ErrorMessage"] = "Unable to connect to the API. Please try again.";
         }
 
-        return Redirect($"{Url.Action(nameof(Details), new { id = eventId })}#{tab}");
+        return RedirectToAction(nameof(Details), new { id = eventId, tab });
     }
 
     private IActionResult RedirectToIndexWithError(string message)

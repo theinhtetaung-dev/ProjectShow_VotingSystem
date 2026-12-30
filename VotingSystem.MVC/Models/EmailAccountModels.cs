@@ -13,27 +13,21 @@ public abstract class EmailAccountFormModel
     [StringLength(150)]
     [Display(Name = "Sender display name")]
     public string? DisplayName { get; set; }
-
-    [Range(1, 100000, ErrorMessage = "Priority order must be at least 1.")]
-    [Display(Name = "Priority order")]
-    public int PriorityOrder { get; set; } = 1;
-
-    [Display(Name = "Active in Round Robin")]
-    public bool IsActive { get; set; } = true;
 }
 
 public class EmailAccountCreateRequestModel : EmailAccountFormModel
 {
-    [Required(ErrorMessage = "Gmail App Password is required.")]
     [StringLength(256)]
     [DataType(DataType.Password)]
-    [Display(Name = "App Password")]
-    public string AppPassword { get; set; } = string.Empty;
+    [Display(Name = "Gmail App Password (optional)")]
+    public string? AppPassword { get; set; }
 }
 
 public class EmailAccountUpdateRequestModel : EmailAccountFormModel
 {
     public long Id { get; set; }
+
+    public bool HasCredential { get; set; }
 
     [StringLength(256)]
     [DataType(DataType.Password)]

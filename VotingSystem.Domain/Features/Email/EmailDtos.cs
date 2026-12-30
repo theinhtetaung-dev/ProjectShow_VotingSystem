@@ -4,7 +4,7 @@ public class EmailAccountCreateRequestModel
 {
     public string EmailAddress { get; set; } = null!;
     public string? DisplayName { get; set; }
-    public string AppPassword { get; set; } = null!;
+    public string? AppPassword { get; set; }
     public int PriorityOrder { get; set; } = 1;
     public bool IsActive { get; set; } = true;
 }

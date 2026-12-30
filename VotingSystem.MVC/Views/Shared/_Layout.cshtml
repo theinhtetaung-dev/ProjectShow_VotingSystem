@@ -77,27 +77,27 @@
 
                     <nav class="nav" aria-label="Main navigation">
                         <div class="nav-group">Core</div>
-                        <a class="nav-item @(currentController == "Home" && currentAction == "Index" ? "is-active" : null)" asp-controller="Home" asp-action="Index">
+                        <a class="nav-item @(currentController == "Home" && currentAction == "Index" ? "is-active" : null)" asp-controller="Home" asp-action="Index" title="Dashboard">
                             <i data-lucide="layout-grid"></i>
                             <span>Dashboard</span>
                         </a>
                         @if (canViewEvents)
                         {
-                            <a class="nav-item @(currentController == "Events" ? "is-active" : null)" asp-controller="Events" asp-action="Index">
+                            <a class="nav-item @(currentController == "Events" ? "is-active" : null)" asp-controller="Events" asp-action="Index" title="Events">
                                 <i data-lucide="calendar"></i>
                                 <span>Events</span>
                             </a>
                         }
                         @if (canViewProjects)
                         {
-                            <a class="nav-item @(currentController == "Projects" ? "is-active" : null)" asp-controller="Projects" asp-action="Index">
+                            <a class="nav-item @(currentController == "Projects" ? "is-active" : null)" asp-controller="Projects" asp-action="Index" title="Projects">
                                 <i data-lucide="folder"></i>
                                 <span>Projects</span>
                             </a>
                         }
                         @if (canViewProjectTypes)
                         {
-                            <a class="nav-item @(currentController == "ProjectTypes" ? "is-active" : null)" asp-controller="ProjectTypes" asp-action="Index">
+                            <a class="nav-item @(currentController == "ProjectTypes" ? "is-active" : null)" asp-controller="ProjectTypes" asp-action="Index" title="Project Types">
                                 <i data-lucide="layers"></i>
                                 <span>Project Types</span>
                             </a>
@@ -108,35 +108,35 @@
                             <div class="nav-group">Management</div>
                             @if (canViewUsers)
                             {
-                                <a class="nav-item @(currentController == "Users" ? "is-active" : null)" asp-controller="Users" asp-action="Index">
+                                <a class="nav-item @(currentController == "Users" ? "is-active" : null)" asp-controller="Users" asp-action="Index" title="Users">
                                     <i data-lucide="users"></i>
                                     <span>Users</span>
                                 </a>
                             }
                             @if (canViewEmailAccounts)
                             {
-                                <a class="nav-item @(currentController == "EmailAccounts" ? "is-active" : null)" asp-controller="EmailAccounts" asp-action="Index">
+                                <a class="nav-item @(currentController == "EmailAccounts" ? "is-active" : null)" asp-controller="EmailAccounts" asp-action="Index" title="Email Accounts">
                                     <i data-lucide="mail"></i>
                                     <span>Email Accounts</span>
                                 </a>
                             }
                             @if (canViewRoles)
                             {
-                                <a class="nav-item @(currentController == "Roles" ? "is-active" : null)" asp-controller="Roles" asp-action="Index">
+                                <a class="nav-item @(currentController == "Roles" ? "is-active" : null)" asp-controller="Roles" asp-action="Index" title="Roles">
                                     <i data-lucide="shield"></i>
                                     <span>Roles</span>
                                 </a>
                             }
                             @if (canViewPermissions)
                             {
-                                <a class="nav-item @(currentController == "Permissions" ? "is-active" : null)" asp-controller="Permissions" asp-action="Index">
+                                <a class="nav-item @(currentController == "Permissions" ? "is-active" : null)" asp-controller="Permissions" asp-action="Index" title="Permissions">
                                     <i data-lucide="key"></i>
                                     <span>Permissions</span>
                                 </a>
                             }
                             @if (canViewRolePermissions)
                             {
-                                <a class="nav-item @(currentController == "RolePermissions" ? "is-active" : null)" asp-controller="RolePermissions" asp-action="Index">
+                                <a class="nav-item @(currentController == "RolePermissions" ? "is-active" : null)" asp-controller="RolePermissions" asp-action="Index" title="Role Permissions">
                                     <i data-lucide="shield-check"></i>
                                     <span>Role Permissions</span>
                                 </a>
@@ -148,14 +148,14 @@
                             <div class="nav-group">Ballot</div>
                             @if (canViewVotings)
                             {
-                                <a class="nav-item @(currentController == "Votings" ? "is-active" : null)" asp-controller="Votings" asp-action="Index">
+                                <a class="nav-item @(currentController == "Votings" ? "is-active" : null)" asp-controller="Votings" asp-action="Index" title="Voting">
                                     <i data-lucide="check-square"></i>
                                     <span>Voting</span>
                                 </a>
                             }
                             @if (canViewResults)
                             {
-                                <a class="nav-item @(currentController == "Results" ? "is-active" : null)" asp-controller="Results" asp-action="Index">
+                                <a class="nav-item @(currentController == "Results" ? "is-active" : null)" asp-controller="Results" asp-action="Index" title="Results">
                                     <i data-lucide="trophy"></i>
                                     <span>Results</span>
                                 </a>
@@ -176,7 +176,7 @@
                     </div>
                     <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="clay-btn clay-btn-white w-100 py-2 text-danger-soft">
+                        <button type="submit" class="clay-btn clay-btn-white w-100 py-2 text-danger-soft" title="Sign Out">
                             <i data-lucide="log-out"></i>
                             <span>Sign Out</span>
                         </button>
@@ -188,10 +188,11 @@
             <div class="shell" id="shell">
                 <header class="glass-shell topbar">
                     <div class="top-left">
-                        <button class="clay-btn clay-btn-white btn-icon" id="railToggle" type="button" aria-label="Toggle sidebar">
+                        <button class="clay-btn clay-btn-white btn-icon" id="railToggle" type="button" aria-label="Toggle sidebar" aria-expanded="true">
                             <i data-lucide="menu"></i>
                         </button>
                         <div class="top-heading">
+                            <span class="crumb">Rway Hkyaal</span>
                             <h2 class="top-title" id="crumb">@pageTitle</h2>
                         </div>
                     </div>

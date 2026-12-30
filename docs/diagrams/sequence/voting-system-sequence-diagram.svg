@@ -1,0 +1,320 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1414 2361" style="background:#F7F9FC;max-width:100%;height:auto;display:block">
+<text x="28" y="30" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="22" font-weight="700" fill="#1A488E">Project Voting System (PJVS) — Sequence Diagram</text>
+
+<svg x="0" y="44" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1413.0344999999998 2317" width="1413.0344999999998" height="2317" style="--bg:#F7F9FC;--fg:#092147;--line:#092147;--accent:#1A488E;--muted:#092147;--surface:#E4ECF8;--border:#97B2DE;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter%2C%20Segoe%20UI%2C%20Arial%2C%20sans-serif:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter, Segoe UI, Arial, sans-serif', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+  .message text { paint-order: stroke; stroke: rgba(247, 249, 252, 0.72); stroke-width: 2.2px; stroke-linejoin: round; }
+</style>
+<defs>
+  <marker id="seq-arrow" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" />
+  </marker>
+  <marker id="seq-arrow-open" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polyline points="0 0, 8 2.5, 0 5" fill="none" stroke="var(--_arrow)" stroke-width="1" />
+  </marker>
+
+  <marker id="seq-arrow-req" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#1E3A8A" />
+  </marker>
+  <marker id="seq-arrow-ok" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#15803D" />
+  </marker>
+  <marker id="seq-arrow-err" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#B91C1C" />
+  </marker>
+  <marker id="seq-arrow-self" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#6D28D9" />
+  </marker>
+  <marker id="seq-arrow-db" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto-start-reverse">
+    <polygon points="0 0, 8 2.5, 0 5" fill="#0369A1" />
+  </marker>
+</defs>
+<g class="block" data-type="alt" data-label="Missing auth or permission">
+  <rect x="30" y="1096" width="1185.2979999999998" height="116" fill="#FEE2E2" fill-opacity="0.45" />
+  <rect x="30" y="1212" width="1185.2979999999998" height="610" fill="#EFF6FF" fill-opacity="0.45" />
+  <rect x="30" y="1096" width="1185.2979999999998" height="726" rx="0" ry="0" fill="none" stroke="#64748B" stroke-width="1.25" />
+  <rect x="30" y="1096" width="178.03" height="18" fill="#FEE2E2" stroke="#64748B" stroke-width="1.25" />
+  <text x="36" y="1105" font-size="11" font-weight="600" fill="#991B1B" dy="3.8499999999999996">alt [Missing auth or permission]</text>
+  <line x1="30" y1="1212" x2="1215.2979999999998" y2="1212" stroke="#64748B" stroke-width="1" stroke-dasharray="6 4" />
+  <text x="38" y="1226" font-size="11" text-anchor="start" font-weight="600" fill="#1E40AF" dy="3.8499999999999996">[Authorized]</text>
+</g>
+<g class="block" data-type="alt" data-label="Invalid state, closed, limit reached, or duplicate">
+  <rect x="30" y="1388" width="1185.2979999999998" height="156" fill="#FEE2E2" fill-opacity="0.60" />
+  <rect x="30" y="1544" width="1185.2979999999998" height="278" fill="#DCFCE7" fill-opacity="0.55" />
+  <rect x="30" y="1388" width="1185.2979999999998" height="434" rx="0" ry="0" fill="none" stroke="#64748B" stroke-width="1.25" />
+  <rect x="30" y="1388" width="275.7099999999999" height="18" fill="#FEE2E2" stroke="#64748B" stroke-width="1.25" />
+  <text x="36" y="1397" font-size="11" font-weight="600" fill="#991B1B" dy="3.8499999999999996">alt [Invalid state, closed, limit reached, or duplicate]</text>
+  <line x1="30" y1="1544" x2="1215.2979999999998" y2="1544" stroke="#16A34A" stroke-width="1" stroke-dasharray="6 4" />
+  <text x="38" y="1558" font-size="11" text-anchor="start" font-weight="600" fill="#166534" dy="3.8499999999999996">[Valid vote]</text>
+</g>
+<g class="block" data-type="alt" data-label="Token expired or expiring within 30s">
+  <rect x="193.611" y="718" width="1021.6869999999998" height="260" fill="#FEF9C3" fill-opacity="0.55" />
+  <rect x="193.611" y="718" width="1021.6869999999998" height="260" rx="0" ry="0" fill="none" stroke="#CA8A04" stroke-width="1.25" />
+  <rect x="193.611" y="718" width="227.52999999999997" height="18" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.25" />
+  <text x="199.611" y="727" font-size="11" font-weight="600" fill="#713F12" dy="3.8499999999999996">alt [Token expired or expiring within 30s]</text>
+</g>
+<g class="block" data-type="alt" data-label="Delivery succeeded">
+  <rect x="379.452" y="2103" width="835.8459999999998" height="116" fill="#DCFCE7" fill-opacity="0.55" />
+  <rect x="379.452" y="2219" width="835.8459999999998" height="48" fill="#FEE2E2" fill-opacity="0.55" />
+  <rect x="379.452" y="2103" width="835.8459999999998" height="164" rx="0" ry="0" fill="none" stroke="#64748B" stroke-width="1.25" />
+  <rect x="379.452" y="2103" width="144.37000000000003" height="18" fill="#DCFCE7" stroke="#64748B" stroke-width="1.25" />
+  <text x="385.452" y="2112" font-size="11" font-weight="600" fill="#166534" dy="3.8499999999999996">alt [Delivery succeeded]</text>
+  <line x1="379.452" y1="2219" x2="1215.2979999999998" y2="2219" stroke="#DC2626" stroke-width="1" stroke-dasharray="6 4" />
+  <text x="387.452" y="2233" font-size="11" text-anchor="start" font-weight="600" fill="#991B1B" dy="3.8499999999999996">[All attempts exhausted]</text>
+</g>
+<g class="block" data-type="loop" data-label="Up to MaxRetryAttempts">
+  <rect x="889.5509999999997" y="1885" width="470.83299999999986" height="210" fill="#F3E8FF" fill-opacity="0.50" />
+  <rect x="889.5509999999997" y="1885" width="470.83299999999986" height="210" rx="0" ry="0" fill="none" stroke="#9333EA" stroke-width="1.25" />
+  <rect x="889.5509999999997" y="1885" width="172.08999999999995" height="18" fill="#E9D5FF" stroke="#9333EA" stroke-width="1.25" />
+  <text x="895.5509999999997" y="1894" font-size="11" font-weight="600" fill="#581C87" dy="3.8499999999999996">loop [Up to MaxRetryAttempts]</text>
+</g>
+<line class="lifeline" data-actor="U" x1="101.8055" y1="70" x2="101.8055" y2="2287" stroke="#1E3A8A" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="MVC" x1="276.5315" y1="70" x2="276.5315" y2="2287" stroke="#2563EB" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="API" x1="471.26449999999994" y1="70" x2="471.26449999999994" y2="2287" stroke="#4F46E5" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Auth" x1="647.1019999999999" y1="70" x2="647.1019999999999" y2="2287" stroke="#7C3AED" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Vote" x1="800.3389999999998" y1="70" x2="800.3389999999998" y2="2287" stroke="#0D9488" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="Mail" x1="955.7989999999998" y1="70" x2="955.7989999999998" y2="2287" stroke="#D97706" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="DB" x1="1128.6724999999997" y1="70" x2="1128.6724999999997" y2="2287" stroke="#0284C7" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<line class="lifeline" data-actor="SMTP" x1="1297.8409999999997" y1="70" x2="1297.8409999999997" y2="2287" stroke="#DB2777" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="6 4" />
+<g class="message" data-from="U" data-to="MVC" data-label="POST /Account/Login" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="101.8055" y1="90" x2="276.5315" y2="90" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="189.1685" y="80" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">POST /Account/Login</text>
+</g>
+<g class="message" data-from="MVC" data-to="API" data-label="POST /api/Auth/login" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="276.5315" y1="145" x2="471.26449999999994" y2="145" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="373.89799999999997" y="135" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">POST /api/Auth/login</text>
+</g>
+<g class="message" data-from="API" data-to="Auth" data-label="LoginAsync(request, ipAddress)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="185" x2="647.1019999999999" y2="185" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="559.1832499999999" y="175" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">LoginAsync(request, ipAddress)</text>
+</g>
+<g class="message" data-from="Auth" data-to="DB" data-label="Query TblUsers, TblRole, TblRolePermissions" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="647.1019999999999" y1="225" x2="1128.6724999999997" y2="225" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="887.8872499999998" y="215" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Query TblUsers, TblRole, TblRolePermissions</text>
+</g>
+<g class="message" data-from="DB" data-to="Auth" data-label="Active user &amp; role permissions" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="1128.6724999999997" y1="265" x2="647.1019999999999" y2="265" stroke="#0369A1" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-db)" />
+  <text x="887.8872499999998" y="255" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Active user &amp; role permissions</text>
+</g>
+<g class="message" data-from="Auth" data-to="Auth" data-label="Verify PasswordHash &amp; build JWT + RefreshToken" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="647.1019999999999,305 677.1019999999999,305 677.1019999999999,325 647.1019999999999,325" fill="none" stroke="#6D28D9" stroke-width="1.35" marker-end="url(#seq-arrow-self)" />
+  <text x="685.1019999999999" y="315" font-size="11" text-anchor="start" font-weight="500" fill="#5B21B6" dy="3.8499999999999996">Verify PasswordHash &amp; build JWT + RefreshToken</text>
+</g>
+<g class="message" data-from="Auth" data-to="DB" data-label="Add TblRefreshTokens &amp; SaveChangesAsync()" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="647.1019999999999" y1="375" x2="1128.6724999999997" y2="375" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="887.8872499999998" y="365" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Add TblRefreshTokens &amp; SaveChangesAsync()</text>
+</g>
+<g class="message" data-from="Auth" data-to="API" data-label="Result.Success(AuthResponseModel)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="647.1019999999999" y1="415" x2="471.26449999999994" y2="415" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="559.1832499999999" y="405" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">Result.Success(AuthResponseModel)</text>
+</g>
+<g class="message" data-from="API" data-to="MVC" data-label="200 OK (AccessToken, RefreshToken, Permissions)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="455" x2="276.5315" y2="455" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="373.89799999999997" y="445" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">200 OK (AccessToken, RefreshToken, Permissions)</text>
+</g>
+<g class="message" data-from="MVC" data-to="MVC" data-label="SaveTokens in Session &amp; SignInAsync (8h Cookie)" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="276.5315,495 306.5315,495 306.5315,515 276.5315,515" fill="none" stroke="#6D28D9" stroke-width="1.35" marker-end="url(#seq-arrow-self)" />
+  <text x="314.5315" y="505" font-size="11" text-anchor="start" font-weight="500" fill="#5B21B6" dy="3.8499999999999996">SaveTokens in Session &amp; SignInAsync (8h Cookie)</text>
+</g>
+<g class="message" data-from="MVC" data-to="U" data-label="302 Redirect to /Home" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="276.5315" y1="565" x2="101.8055" y2="565" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="189.1685" y="555" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">302 Redirect to /Home</text>
+</g>
+<g class="message" data-from="U" data-to="MVC" data-label="POST /Votings/Vote (UserEventId, ProjectId)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="101.8055" y1="620" x2="276.5315" y2="620" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="189.1685" y="610" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">POST /Votings/Vote (UserEventId, ProjectId)</text>
+</g>
+<g class="message" data-from="MVC" data-to="MVC" data-label="SessionAuthenticationFilter checks AccessTokenExpiresAt" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="276.5315,660 306.5315,660 306.5315,680 276.5315,680" fill="none" stroke="#6D28D9" stroke-width="1.35" marker-end="url(#seq-arrow-self)" />
+  <text x="314.5315" y="670" font-size="11" text-anchor="start" font-weight="500" fill="#5B21B6" dy="3.8499999999999996">SessionAuthenticationFilter checks AccessTokenExpiresAt</text>
+</g>
+<g class="message" data-from="MVC" data-to="API" data-label="POST /api/Auth/refresh (RefreshToken)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="276.5315" y1="758" x2="471.26449999999994" y2="758" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="373.89799999999997" y="748" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">POST /api/Auth/refresh (RefreshToken)</text>
+</g>
+<g class="message" data-from="API" data-to="Auth" data-label="RefreshAsync(request, ipAddress)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="798" x2="647.1019999999999" y2="798" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="559.1832499999999" y="788" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">RefreshAsync(request, ipAddress)</text>
+</g>
+<g class="message" data-from="Auth" data-to="DB" data-label="Rotate TblRefreshTokens &amp; load permissions" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="647.1019999999999" y1="838" x2="1128.6724999999997" y2="838" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="887.8872499999998" y="828" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Rotate TblRefreshTokens &amp; load permissions</text>
+</g>
+<g class="message" data-from="Auth" data-to="API" data-label="New AccessToken + RefreshToken" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="647.1019999999999" y1="878" x2="471.26449999999994" y2="878" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="559.1832499999999" y="868" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">New AccessToken + RefreshToken</text>
+</g>
+<g class="message" data-from="API" data-to="MVC" data-label="200 OK (Updated tokens)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="918" x2="276.5315" y2="918" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="373.89799999999997" y="908" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">200 OK (Updated tokens)</text>
+</g>
+<g class="message" data-from="MVC" data-to="MVC" data-label="SaveTokens in HttpContext.Session" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="276.5315,958 306.5315,958 306.5315,978 276.5315,978" fill="none" stroke="#6D28D9" stroke-width="1.35" marker-end="url(#seq-arrow-self)" />
+  <text x="314.5315" y="968" font-size="11" text-anchor="start" font-weight="500" fill="#5B21B6" dy="3.8499999999999996">SaveTokens in HttpContext.Session</text>
+</g>
+<g class="message" data-from="MVC" data-to="API" data-label="POST /api/Voting/vote (Bearer JWT)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="276.5315" y1="1028" x2="471.26449999999994" y2="1028" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="373.89799999999997" y="1018" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">POST /api/Voting/vote (Bearer JWT)</text>
+</g>
+<g class="message" data-from="API" data-to="DB" data-label="PermissionFilter checks voting.cast in TblRolePermissions" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="1068" x2="1128.6724999999997" y2="1068" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="799.9684999999998" y="1058" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">PermissionFilter checks voting.cast in TblRolePermissions</text>
+</g>
+<g class="message" data-from="API" data-to="MVC" data-label="401 Unauthorized / 403 Forbidden" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="1136" x2="276.5315" y2="1136" stroke="#B91C1C" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-err)" />
+  <text x="373.89799999999997" y="1126" font-size="11" text-anchor="middle" font-weight="600" fill="#991B1B" dy="3.8499999999999996">401 Unauthorized / 403 Forbidden</text>
+</g>
+<g class="message" data-from="MVC" data-to="U" data-label="Redirect to Login or AccessDenied" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="276.5315" y1="1176" x2="101.8055" y2="1176" stroke="#B91C1C" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-err)" />
+  <text x="189.1685" y="1166" font-size="11" text-anchor="middle" font-weight="600" fill="#991B1B" dy="3.8499999999999996">Redirect to Login or AccessDenied</text>
+</g>
+<g class="message" data-from="API" data-to="Vote" data-label="VoteAsync(request, authenticatedUserId)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="1240" x2="800.3389999999998" y2="1240" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="635.8017499999999" y="1230" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">VoteAsync(request, authenticatedUserId)</text>
+</g>
+<g class="message" data-from="Vote" data-to="DB" data-label="BeginTransactionAsync(Serializable)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="800.3389999999998" y1="1280" x2="1128.6724999999997" y2="1280" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="964.5057499999998" y="1270" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">BeginTransactionAsync(Serializable)</text>
+</g>
+<g class="message" data-from="Vote" data-to="DB" data-label="Validate TblUserEvents, TblProjects, TblEvents" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="800.3389999999998" y1="1320" x2="1128.6724999999997" y2="1320" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="964.5057499999998" y="1310" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Validate TblUserEvents, TblProjects, TblEvents</text>
+</g>
+<g class="message" data-from="Vote" data-to="DB" data-label="Check TblVotingLimits &amp; duplicate TblVotes" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="800.3389999999998" y1="1360" x2="1128.6724999999997" y2="1360" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="964.5057499999998" y="1350" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Check TblVotingLimits &amp; duplicate TblVotes</text>
+</g>
+<g class="message" data-from="Vote" data-to="API" data-label="Result.ValidationError(message)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="800.3389999999998" y1="1428" x2="471.26449999999994" y2="1428" stroke="#B91C1C" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-err)" />
+  <text x="635.8017499999999" y="1418" font-size="11" text-anchor="middle" font-weight="600" fill="#991B1B" dy="3.8499999999999996">Result.ValidationError(message)</text>
+</g>
+<g class="message" data-from="API" data-to="MVC" data-label="400 Bad Request" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="1468" x2="276.5315" y2="1468" stroke="#B91C1C" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-err)" />
+  <text x="373.89799999999997" y="1458" font-size="11" text-anchor="middle" font-weight="600" fill="#991B1B" dy="3.8499999999999996">400 Bad Request</text>
+</g>
+<g class="message" data-from="MVC" data-to="U" data-label="Redirect with TempData ErrorMessage" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="276.5315" y1="1508" x2="101.8055" y2="1508" stroke="#B91C1C" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-err)" />
+  <text x="189.1685" y="1498" font-size="11" text-anchor="middle" font-weight="600" fill="#991B1B" dy="3.8499999999999996">Redirect with TempData ErrorMessage</text>
+</g>
+<g class="message" data-from="Vote" data-to="DB" data-label="Add TblVote, increment VoteUsed &amp; VoteCounts" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="800.3389999999998" y1="1572" x2="1128.6724999999997" y2="1572" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="964.5057499999998" y="1562" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Add TblVote, increment VoteUsed &amp; VoteCounts</text>
+</g>
+<g class="message" data-from="DB" data-to="DB" data-label="Audit SaveChangesAsync() -&gt; TblAuditLogs" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="1128.6724999999997,1612 1158.6724999999997,1612 1158.6724999999997,1632 1128.6724999999997,1632" fill="none" stroke="#6D28D9" stroke-width="1.35" marker-end="url(#seq-arrow-self)" />
+  <text x="1166.6724999999997" y="1622" font-size="11" text-anchor="start" font-weight="500" fill="#5B21B6" dy="3.8499999999999996">Audit SaveChangesAsync() -&gt; TblAuditLogs</text>
+</g>
+<g class="message" data-from="Vote" data-to="DB" data-label="CommitAsync()" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="800.3389999999998" y1="1682" x2="1128.6724999999997" y2="1682" stroke="#15803D" stroke-width="1.35" marker-end="url(#seq-arrow-ok)" />
+  <text x="964.5057499999998" y="1672" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">CommitAsync()</text>
+</g>
+<g class="message" data-from="Vote" data-to="API" data-label="Result.Success(VoteResponseModel)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="800.3389999999998" y1="1722" x2="471.26449999999994" y2="1722" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="635.8017499999999" y="1712" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">Result.Success(VoteResponseModel)</text>
+</g>
+<g class="message" data-from="API" data-to="MVC" data-label="200 OK (VoteResponseModel)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="1762" x2="276.5315" y2="1762" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="373.89799999999997" y="1752" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">200 OK (VoteResponseModel)</text>
+</g>
+<g class="message" data-from="MVC" data-to="U" data-label="Redirect with TempData SuccessMessage" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="276.5315" y1="1802" x2="101.8055" y2="1802" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="189.1685" y="1792" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">Redirect with TempData SuccessMessage</text>
+</g>
+<g class="message" data-from="API" data-to="Mail" data-label="POST /api/Email/send (EmailSendRequestModel)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="471.26449999999994" y1="1857" x2="955.7989999999998" y2="1857" stroke="#1E3A8A" stroke-width="1.35" marker-end="url(#seq-arrow-req)" />
+  <text x="713.5317499999999" y="1847" font-size="11" text-anchor="middle" font-weight="500" fill="#1E3A8A" dy="3.8499999999999996">POST /api/Email/send (EmailSendRequestModel)</text>
+</g>
+<g class="message" data-from="Mail" data-to="DB" data-label="RoundRobinEmailAccountSelector picks TblEmailAccounts" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="955.7989999999998" y1="1925" x2="1128.6724999999997" y2="1925" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="1042.2357499999998" y="1915" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">RoundRobinEmailAccountSelector picks TblEmailAccounts</text>
+</g>
+<g class="message" data-from="Mail" data-to="Mail" data-label="DataProtection Unprotect(EncryptedAppPassword)" data-line-style="solid" data-arrow-head="filled" data-self="true">
+  <polyline points="955.7989999999998,1965 985.7989999999998,1965 985.7989999999998,1985 955.7989999999998,1985" fill="none" stroke="#6D28D9" stroke-width="1.35" marker-end="url(#seq-arrow-self)" />
+  <text x="993.7989999999998" y="1975" font-size="11" text-anchor="start" font-weight="500" fill="#5B21B6" dy="3.8499999999999996">DataProtection Unprotect(EncryptedAppPassword)</text>
+</g>
+<g class="message" data-from="Mail" data-to="SMTP" data-label="FluentEmailDispatcher.SendAsync (TLS 587)" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="955.7989999999998" y1="2035" x2="1297.8409999999997" y2="2035" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="1126.8199999999997" y="2025" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">FluentEmailDispatcher.SendAsync (TLS 587)</text>
+</g>
+<g class="message" data-from="SMTP" data-to="Mail" data-label="Delivery status" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="1297.8409999999997" y1="2075" x2="955.7989999999998" y2="2075" stroke="#0369A1" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-db)" />
+  <text x="1126.8199999999997" y="2065" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Delivery status</text>
+</g>
+<g class="message" data-from="Mail" data-to="DB" data-label="Increment TotalEmailsSent &amp; LastUsedAt" data-line-style="solid" data-arrow-head="filled" data-self="false">
+  <line x1="955.7989999999998" y1="2143" x2="1128.6724999999997" y2="2143" stroke="#0369A1" stroke-width="1.35" marker-end="url(#seq-arrow-db)" />
+  <text x="1042.2357499999998" y="2133" font-size="11" text-anchor="middle" font-weight="500" fill="#0C4A6E" dy="3.8499999999999996">Increment TotalEmailsSent &amp; LastUsedAt</text>
+</g>
+<g class="message" data-from="Mail" data-to="API" data-label="Result.Success(EmailSendResponseModel)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="955.7989999999998" y1="2183" x2="471.26449999999994" y2="2183" stroke="#15803D" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-ok)" />
+  <text x="713.5317499999999" y="2173" font-size="11" text-anchor="middle" font-weight="600" fill="#166534" dy="3.8499999999999996">Result.Success(EmailSendResponseModel)</text>
+</g>
+<g class="message" data-from="Mail" data-to="API" data-label="Result.SystemError(failureMessage)" data-line-style="dashed" data-arrow-head="filled" data-self="false">
+  <line x1="955.7989999999998" y1="2247" x2="471.26449999999994" y2="2247" stroke="#B91C1C" stroke-width="1.35" stroke-dasharray="6 4" marker-end="url(#seq-arrow-err)" />
+  <text x="713.5317499999999" y="2237" font-size="11" text-anchor="middle" font-weight="600" fill="#991B1B" dy="3.8499999999999996">Result.SystemError(failureMessage)</text>
+</g>
+<g class="note" data-position="over" data-actors="U,DB">
+  <polygon points="513.3139999999999,98 711.1639999999998,98 717.1639999999998,104 717.1639999999998,121 513.3139999999999,121" fill="#EEF2FF" stroke="#4F46E5" stroke-width="1.25" />
+  <polygon points="711.1639999999998,98 717.1639999999998,104 711.1639999999998,104" fill="#C7D2FE" stroke="#4F46E5" stroke-width="1.25" />
+  <text x="615.2389999999998" y="109.5" font-size="11" text-anchor="middle" font-weight="600" fill="#312E81" dy="3.8499999999999996">1. Authentication &amp; Session Initialization</text>
+</g>
+<g class="note" data-position="over" data-actors="U,DB">
+  <polygon points="465.79399999999987,573 758.6839999999997,573 764.6839999999997,579 764.6839999999997,596 465.79399999999987,596" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.25" />
+  <polygon points="758.6839999999997,573 764.6839999999997,579 758.6839999999997,579" fill="#99F6E4" stroke="#0D9488" stroke-width="1.25" />
+  <text x="615.2389999999998" y="584.5" font-size="11" text-anchor="middle" font-weight="600" fill="#134E4A" dy="3.8499999999999996">2. Token Check, Auto-Refresh &amp; Vote Casting (Serializable)</text>
+</g>
+<g class="note" data-position="over" data-actors="API,SMTP">
+  <polygon points="776.9847499999998,1810 986.1207499999998,1810 992.1207499999998,1816 992.1207499999998,1833 776.9847499999998,1833" fill="#FEF3C7" stroke="#D97706" stroke-width="1.25" />
+  <polygon points="986.1207499999998,1810 992.1207499999998,1816 986.1207499999998,1816" fill="#FDE68A" stroke="#D97706" stroke-width="1.25" />
+  <text x="884.5527499999998" y="1821.5" font-size="11" text-anchor="middle" font-weight="600" fill="#78350F" dy="3.8499999999999996">3. Email Dispatch via Round-Robin SMTP</text>
+</g>
+<g class="actor" data-id="U" data-label="Browser / User" data-type="participant">
+  <rect x="40" y="30" width="123.61099999999999" height="40" rx="4" ry="4" fill="#1E3A8A" stroke="#0F172A" stroke-width="1.5" />
+  <text x="101.8055" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#FFFFFF" font-weight="600" dy="4.55">Browser / User</text>
+</g>
+<g class="actor" data-id="MVC" data-label="VotingSystem.MVC" data-type="participant">
+  <rect x="203.611" y="30" width="145.84099999999998" height="40" rx="4" ry="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" />
+  <text x="276.5315" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#1E3A8A" font-weight="600" dy="4.55">VotingSystem.MVC</text>
+</g>
+<g class="actor" data-id="API" data-label="VotingSystem.WebAPI" data-type="participant">
+  <rect x="389.452" y="30" width="163.62499999999994" height="40" rx="4" ry="4" fill="#E0E7FF" stroke="#4F46E5" stroke-width="1.5" />
+  <text x="471.26449999999994" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#312E81" font-weight="600" dy="4.55">VotingSystem.WebAPI</text>
+</g>
+<g class="actor" data-id="Auth" data-label="AuthService" data-type="participant">
+  <rect x="593.0769999999999" y="30" width="108.05" height="40" rx="4" ry="4" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.5" />
+  <text x="647.1019999999999" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#4C1D95" font-weight="600" dy="4.55">AuthService</text>
+</g>
+<g class="actor" data-id="Vote" data-label="VotingService" data-type="participant">
+  <rect x="741.1269999999998" y="30" width="118.424" height="40" rx="4" ry="4" fill="#CCFBF1" stroke="#0D9488" stroke-width="1.5" />
+  <text x="800.3389999999998" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#134E4A" font-weight="600" dy="4.55">VotingService</text>
+</g>
+<g class="actor" data-id="Mail" data-label="EmailService" data-type="participant">
+  <rect x="899.5509999999997" y="30" width="112.49599999999998" height="40" rx="4" ry="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" />
+  <text x="955.7989999999998" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#78350F" font-weight="600" dy="4.55">EmailService</text>
+</g>
+<g class="actor" data-id="DB" data-label="AppDbContext / SQL" data-type="participant">
+  <rect x="1052.0469999999996" y="30" width="153.251" height="40" rx="4" ry="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+  <text x="1128.6724999999997" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#0C4A6E" font-weight="600" dy="4.55">AppDbContext / SQL</text>
+</g>
+<g class="actor" data-id="SMTP" data-label="Gmail SMTP" data-type="participant">
+  <rect x="1245.2979999999998" y="30" width="105.086" height="40" rx="4" ry="4" fill="#FCE7F3" stroke="#DB2777" stroke-width="1.5" />
+  <text x="1297.8409999999997" y="50" font-size="13" text-anchor="middle" font-weight="500" fill="#831843" font-weight="600" dy="4.55">Gmail SMTP</text>
+</g>
+</svg>
+</svg>

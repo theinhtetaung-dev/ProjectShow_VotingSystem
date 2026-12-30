@@ -65,7 +65,11 @@ public class ProjectsController : Controller
     }
 
     [Permission(PermissionCodes.ProjectCreate)]
-    public IActionResult Create() => View(new ProjectCreateRequestModel());
+    public async Task<IActionResult> Create()
+    {
+        await PopulateFormOptionsAsync();
+        return View(new ProjectCreateRequestModel());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -74,6 +78,7 @@ public class ProjectsController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await PopulateFormOptionsAsync();
             return View(model);
         }
 
@@ -87,6 +92,7 @@ public class ProjectsController : Controller
                 ModelState.AddModelError(
                     string.Empty,
                     result?.Message ?? "Unable to create the project.");
+                await PopulateFormOptionsAsync();
                 return View(model);
             }
 
@@ -99,6 +105,7 @@ public class ProjectsController : Controller
             ModelState.AddModelError(
                 string.Empty,
                 "Unable to connect to the Project API. Please try again.");
+            await PopulateFormOptionsAsync();
             return View(model);
         }
     }
@@ -112,6 +119,7 @@ public class ProjectsController : Controller
             return RedirectToIndexWithError(result?.Message ?? "Project not found.");
         }
 
+        await PopulateFormOptionsAsync();
         var model = new ProjectUpdateRequestModel
         {
             Id = result.Data.Id,
@@ -135,6 +143,7 @@ public class ProjectsController : Controller
 
         if (!ModelState.IsValid)
         {
+            await PopulateFormOptionsAsync();
             return View(model);
         }
 
@@ -148,6 +157,7 @@ public class ProjectsController : Controller
                 ModelState.AddModelError(
                     string.Empty,
                     result?.Message ?? "Unable to update the project.");
+                await PopulateFormOptionsAsync();
                 return View(model);
             }
 
@@ -160,6 +170,7 @@ public class ProjectsController : Controller
             ModelState.AddModelError(
                 string.Empty,
                 "Unable to connect to the Project API. Please try again.");
+            await PopulateFormOptionsAsync();
             return View(model);
         }
     }
@@ -197,6 +208,44 @@ public class ProjectsController : Controller
         }
 
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task PopulateFormOptionsAsync()
+    {
+        ViewBag.Events = new List<EventResponseModel>();
+        ViewBag.ProjectTypes = new List<ProjectTypeResponseModel>();
+
+        try
+        {
+            if (User.HasPermission(PermissionCodes.EventView))
+            {
+                var eventsResult = await _httpClient.GetFromJsonAsync<ApiResult<PageResult<EventResponseModel>>>(
+                    "api/Event?pageNumber=1&pageSize=100");
+                ViewBag.Events = eventsResult?.IsSuccess == true && eventsResult.Data?.Items != null
+                    ? eventsResult.Data.Items
+                    : new List<EventResponseModel>();
+            }
+        }
+        catch (Exception ex) when (IsApiException(ex))
+        {
+            LogApiError(ex);
+        }
+
+        try
+        {
+            if (User.HasPermission(PermissionCodes.ProjectTypeView))
+            {
+                var typesResult = await _httpClient.GetFromJsonAsync<ApiResult<PageResult<ProjectTypeResponseModel>>>(
+                    "api/ProjectType?pageNumber=1&pageSize=100");
+                ViewBag.ProjectTypes = typesResult?.IsSuccess == true && typesResult.Data?.Items != null
+                    ? typesResult.Data.Items
+                    : new List<ProjectTypeResponseModel>();
+            }
+        }
+        catch (Exception ex) when (IsApiException(ex))
+        {
+            LogApiError(ex);
+        }
     }
 
     private async Task<ApiResult<ProjectResponseModel>?> GetById(long id)

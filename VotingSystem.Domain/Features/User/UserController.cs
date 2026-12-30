@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using VotingSystem.Domain.Features.Auth;
+using VotingSystem.Domain.Features.Role;
 using VotingSystem.Domain.Features.User;
 using VotingSystem.Shared;
 
@@ -26,6 +27,14 @@ public class UserController : ControllerBase
     {
         var response = await _userService.GetUserlist();
         return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+    }
+
+    [HttpGet("roles")]
+    [Permission(Permissions.UserView)]
+    public async Task<ActionResult<Result<List<RoleResponseModel>>>> GetRoleOptions()
+    {
+        var response = await _userService.GetRoleOptionsAsync();
+        return response.ToActionResult();
     }
 
     [HttpGet("{id:long}")]
@@ -68,6 +77,16 @@ public class UserController : ControllerBase
         [FromBody] AssignUserToEventRequestModel request)
     {
         var response = await _userService.AssignUserToEventAsync(request);
+        return response.ToActionResult();
+    }
+
+    [HttpPost("send-event-access-email")]
+    [Permission(Permissions.EmailSend, checkFromDb: true)]
+    public async Task<ActionResult<Result<UserEventResponseModel>>> SendEventAccessEmail(
+        [FromBody] SendEventAccessEmailRequestModel request,
+        CancellationToken cancellationToken = default)
+    {
+        var response = await _userService.SendEventAccessEmailAsync(request, cancellationToken);
         return response.ToActionResult();
     }
 

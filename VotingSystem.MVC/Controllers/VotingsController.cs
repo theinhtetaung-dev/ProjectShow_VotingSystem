@@ -26,11 +26,38 @@ public class VotingsController : Controller
     [Permission(PermissionCodes.VotingView)]
     public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
     {
+        ViewBag.Projects = new List<ProjectResponseModel>();
         try
         {
-            var result = await _httpClient
+            var votingTask = _httpClient
                 .GetFromJsonAsync<ApiResult<PageResult<VotingResponseModel>>>(
                     $"{VotingApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+            Task<ApiResult<PageResult<ProjectResponseModel>>?>? projectsTask = null;
+            if (User.HasPermission(PermissionCodes.ProjectView))
+            {
+                projectsTask = _httpClient
+                    .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(
+                        "api/Project?pageNumber=1&pageSize=100");
+            }
+
+            await votingTask;
+            if (projectsTask != null)
+            {
+                try
+                {
+                    var projectsResult = await projectsTask;
+                    if (projectsResult?.IsSuccess == true && projectsResult.Data?.Items != null)
+                    {
+                        ViewBag.Projects = projectsResult.Data.Items;
+                    }
+                }
+                catch (Exception ex) when (IsApiException(ex))
+                {
+                    LogApiError(ex);
+                }
+            }
+
+            var result = votingTask.Result;
             if (result?.IsSuccess != true)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load voting records.";
