@@ -84,6 +84,17 @@ public class EventsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [Permission(PermissionCodes.EmailSend)]
+    public Task<IActionResult> SendParticipantEmail(SendEventAccessEmailRequestModel model) =>
+        RunDashboardOperation(
+            HttpMethod.Post,
+            "api/User/send-event-access-email",
+            model,
+            model.EventId,
+            "people");
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.UserAssignEvent)]
     public Task<IActionResult> RemoveEventUser(RemoveUserFromEventRequestModel model) =>
         RunDashboardOperation(

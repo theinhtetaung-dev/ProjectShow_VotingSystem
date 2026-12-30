@@ -80,6 +80,16 @@ public class UserController : ControllerBase
         return response.ToActionResult();
     }
 
+    [HttpPost("send-event-access-email")]
+    [Permission(Permissions.EmailSend, checkFromDb: true)]
+    public async Task<ActionResult<Result<UserEventResponseModel>>> SendEventAccessEmail(
+        [FromBody] SendEventAccessEmailRequestModel request,
+        CancellationToken cancellationToken = default)
+    {
+        var response = await _userService.SendEventAccessEmailAsync(request, cancellationToken);
+        return response.ToActionResult();
+    }
+
     [HttpPost("remove-user-from-event")]
     [Permission(Permissions.UserAssignEvent, checkFromDb: true)]
     public async Task<ActionResult<Result<UserEventResponseModel>>> RemoveUserFromEvent(

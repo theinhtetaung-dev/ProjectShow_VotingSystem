@@ -36,12 +36,13 @@ public class AssignUserToEventRequestModel
 {
     public long UserId { get; set; }
     public long EventId { get; set; }
-
-    [Required]
-    public string EventPasswordHash { get; set; } = string.Empty;
-
-    public DateTime PasswordExpiresAt { get; set; }
     public long? AssignedBy { get; set; }
+}
+
+public class SendEventAccessEmailRequestModel
+{
+    public long UserId { get; set; }
+    public long EventId { get; set; }
 }
 
 public class RemoveUserFromEventRequestModel

@@ -18,5 +18,8 @@ public interface IUserService
         RemoveAdminFromEventRequestModel request);
     Task<Result<UserEventResponseModel>> RemoveUserFromEventAsync(
         RemoveUserFromEventRequestModel request);
+    Task<Result<UserEventResponseModel>> SendEventAccessEmailAsync(
+        SendEventAccessEmailRequestModel request,
+        CancellationToken cancellationToken = default);
     Task<Result<UserResponseModel>> UpdateUser(UserUpdateRequestModel request);
 }
