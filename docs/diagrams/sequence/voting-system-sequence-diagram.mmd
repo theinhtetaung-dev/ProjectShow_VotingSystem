@@ -1,13 +1,19 @@
 sequenceDiagram
     autonumber
-    participant U as Browser / User
-    participant MVC as VotingSystem.MVC
-    participant API as VotingSystem.WebAPI
-    participant Auth as AuthService
-    participant Vote as VotingService
-    participant Mail as EmailService
-    participant DB as AppDbContext / SQL
-    participant SMTP as Gmail SMTP
+    box rgba(219, 234, 254, 0.45) Client & Web Tier
+        participant U as Browser / User
+        participant MVC as VotingSystem.MVC
+    end
+    box rgba(224, 231, 255, 0.45) API & Domain Services
+        participant API as VotingSystem.WebAPI
+        participant Auth as AuthService
+        participant Vote as VotingService
+        participant Mail as EmailService
+    end
+    box rgba(209, 250, 229, 0.45) Data & External
+        participant DB as AppDbContext / SQL
+        participant SMTP as Gmail SMTP
+    end
 
     U->>MVC: POST /Account/Login
     Note over U,DB: 1. Authentication & Session Initialization
