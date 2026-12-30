@@ -413,7 +413,9 @@ public class EventService : IEventService
                     Role = item.User.Role.Name,
                     AssignmentType = "User",
                     AccessStatus = item.AccessStatus,
-                    AssignedAt = item.AssignedAt
+                    AssignedAt = item.AssignedAt,
+                    EmailSent = item.EmailSent,
+                    EmailSentAt = item.EmailSentAt
                 })
                 .ToListAsync();
 
@@ -469,36 +471,70 @@ public class EventService : IEventService
                 })
                 .ToListAsync();
 
-            var allocations = await (
-                from userEvent in _dbContext.TblUserEvents.AsNoTracking()
-                from projectType in _dbContext.TblProjectTypes.AsNoTracking()
-                join votingLimit in _dbContext.TblVotingLimits
-                    .AsNoTracking()
-                    .Where(limit => !limit.DeleteFlag)
-                    on new { UserEventId = userEvent.Id, ProjectTypeId = projectType.Id }
-                    equals new { votingLimit.UserEventId, votingLimit.ProjectTypeId }
-                    into limits
-                from votingLimit in limits.DefaultIfEmpty()
-                where userEvent.EventId == id &&
-                    userEvent.IsActive &&
-                    !userEvent.DeleteFlag &&
-                    projectType.IsActive &&
-                    !projectType.DeleteFlag
-                orderby userEvent.User.Name, projectType.Name
-                select new EventVotingAllocationResponseModel
+            var projectTypes = await _dbContext.TblProjectTypes
+                .AsNoTracking()
+                .Where(type => type.IsActive && !type.DeleteFlag)
+                .OrderBy(type => type.Name)
+                .Select(type => new EventProjectTypeResponseModel
                 {
-                    UserEventId = userEvent.Id,
-                    UserId = userEvent.UserId,
-                    UserName = userEvent.User.Name,
-                    ProjectTypeId = projectType.Id,
-                    ProjectTypeName = projectType.Name,
-                    VoteLimit = votingLimit == null ? 0 : votingLimit.VoteLimit,
-                    VoteUsed = votingLimit == null ? 0 : votingLimit.VoteUsed,
-                    VoteRemaining = votingLimit == null
-                        ? 0
-                        : votingLimit.VoteLimit - votingLimit.VoteUsed
+                    Id = type.Id,
+                    Name = type.Name
                 })
                 .ToListAsync();
+
+            var activeParticipants = await _dbContext.TblUserEvents
+                .AsNoTracking()
+                .Where(userEvent =>
+                    userEvent.EventId == id &&
+                    userEvent.IsActive &&
+                    !userEvent.DeleteFlag)
+                .OrderBy(userEvent => userEvent.User.Name)
+                .Select(userEvent => new
+                {
+                    userEvent.Id,
+                    userEvent.UserId,
+                    UserName = userEvent.User.Name
+                })
+                .ToListAsync();
+
+            var participantIds = activeParticipants.Select(x => x.Id).ToList();
+            var limitLookup = (await _dbContext.TblVotingLimits
+                .AsNoTracking()
+                .Where(limit =>
+                    participantIds.Contains(limit.UserEventId) &&
+                    !limit.DeleteFlag)
+                .ToListAsync())
+                .ToDictionary(x => (x.UserEventId, x.ProjectTypeId));
+
+            var allocations = activeParticipants.Select(participant =>
+            {
+                var tracks = projectTypes.Select(projectType =>
+                {
+                    limitLookup.TryGetValue((participant.Id, projectType.Id), out var limit);
+                    var voteLimit = limit?.VoteLimit ?? 0;
+                    var voteUsed = limit?.VoteUsed ?? 0;
+                    return new EventTrackAllocationResponseModel
+                    {
+                        ProjectTypeId = projectType.Id,
+                        ProjectTypeName = projectType.Name,
+                        VoteLimit = voteLimit,
+                        VoteUsed = voteUsed,
+                        VoteRemaining = Math.Max(0, voteLimit - voteUsed)
+                    };
+                }).ToList();
+
+                var distinctLimits = tracks.Select(t => t.VoteLimit).Distinct().Count();
+                return new EventVotingAllocationResponseModel
+                {
+                    UserEventId = participant.Id,
+                    UserId = participant.UserId,
+                    UserName = participant.UserName,
+                    VoteLimit = tracks.Count > 0 ? tracks.Max(t => t.VoteLimit) : 0,
+                    MaxVoteUsed = tracks.Count > 0 ? tracks.Max(t => t.VoteUsed) : 0,
+                    HasMixedLimits = distinctLimits > 1,
+                    Tracks = tracks
+                };
+            }).ToList();
 
             var projects = await _dbContext.TblProjects
                 .AsNoTracking()
@@ -512,17 +548,6 @@ public class EventService : IEventService
                     ProjectTypeName = project.ProjectType.Name,
                     Status = project.Event.Status,
                     VoteCounts = project.VoteCounts
-                })
-                .ToListAsync();
-
-            var projectTypes = await _dbContext.TblProjectTypes
-                .AsNoTracking()
-                .Where(type => type.IsActive && !type.DeleteFlag)
-                .OrderBy(type => type.Name)
-                .Select(type => new EventProjectTypeResponseModel
-                {
-                    Id = type.Id,
-                    Name = type.Name
                 })
                 .ToListAsync();
 

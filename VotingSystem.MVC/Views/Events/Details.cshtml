@@ -5,6 +5,7 @@
     var canEditEvent = User.HasPermission(PermissionCodes.EventUpdate);
     var canAssignEvent = User.HasPermission(PermissionCodes.UserAssignEvent);
     var canAssignAdmin = User.HasPermission(PermissionCodes.UserAssignAdmin);
+    var canSendEmail = User.HasPermission(PermissionCodes.EmailSend);
     var canUpdateLimits = User.HasPermission(PermissionCodes.VotingUpdateLimit);
     var canCreateProject = User.HasPermission(PermissionCodes.ProjectCreate);
     var canUpdateProject = User.HasPermission(PermissionCodes.ProjectUpdate);
@@ -216,7 +217,7 @@
                                 <form asp-action="AssignEventUser" method="post" class="row g-3">
                                     @Html.AntiForgeryToken()
                                     <input type="hidden" name="EventId" value="@ev.Id" />
-                                    <div class="col-md-6">
+                                    <div class="col-12">
                                         <label class="form-label">User</label>
                                         <select name="UserId" class="select w-100" required>
                                             <option value="">Select user</option>
@@ -226,15 +227,7 @@
                                             }
                                         </select>
                                     </div>
-                                    <div class="col-md-6">
-                                        <label class="form-label">Expiry</label>
-                                        <input name="PasswordExpiresAt" type="datetime-local" class="input w-100" required />
-                                    </div>
-                                    <div class="col-12">
-                                        <label class="form-label">Access Token / Password</label>
-                                        <input name="EventPasswordHash" class="input w-100" maxlength="500" required placeholder="Access credential" />
-                                    </div>
-                                    <div class="col-12 pt-1">
+                                    <div class="col-12 pt-2">
                                         <button class="btn btn-primary" type="submit">
                                             <i data-lucide="user-plus"></i>
                                             <span>Assign Participant</span>
@@ -310,7 +303,7 @@
                                     <th>Role</th>
                                     <th>Assignment</th>
                                     <th>Status</th>
-                                    <th class="text-end" style="min-width: 100px;">Actions</th>
+                                    <th class="text-end" style="min-width: 150px;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -353,19 +346,49 @@
                                                         </button>
                                                     </form>
                                                 }
-                                                else if (person.AssignmentType != "Admin" && canAssignEvent)
+                                                else if (person.AssignmentType != "Admin" && (canAssignEvent || canSendEmail))
                                                 {
-                                                    <form asp-action="RemoveEventUser" method="post"
-                                                          data-confirm-title="Remove participant?"
-                                                          data-confirm-message="Remove participant @person.Name from this event?"
-                                                          data-confirm-button-text="Yes, remove">
-                                                        @Html.AntiForgeryToken()
-                                                        <input type="hidden" name="EventId" value="@ev.Id" />
-                                                        <input type="hidden" name="UserId" value="@person.UserId" />
-                                                        <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove participant" aria-label="Remove participant">
-                                                            <i data-lucide="trash-2"></i>
-                                                        </button>
-                                                    </form>
+                                                    @if (canSendEmail)
+                                                    {
+                                                        @if (person.EmailSent)
+                                                        {
+                                                            <button class="btn btn-sm btn-ghost" type="button" disabled
+                                                                    title="@(person.EmailSentAt.HasValue ? $"Email sent on {person.EmailSentAt.Value:dd MMM yyyy, hh:mm tt} UTC" : "Access email already sent")"
+                                                                    aria-label="Access email sent">
+                                                                <i data-lucide="check"></i>
+                                                                <span>Sent</span>
+                                                            </button>
+                                                        }
+                                                        else
+                                                        {
+                                                            <form asp-action="SendParticipantEmail" method="post"
+                                                                  data-confirm-title="Send access email?"
+                                                                  data-confirm-message="Generate an access credential and send it to @person.Name (@person.Email)?"
+                                                                  data-confirm-button-text="Yes, send email">
+                                                                @Html.AntiForgeryToken()
+                                                                <input type="hidden" name="EventId" value="@ev.Id" />
+                                                                <input type="hidden" name="UserId" value="@person.UserId" />
+                                                                <button class="btn btn-sm btn-primary" type="submit" title="Send access email" aria-label="Send access email">
+                                                                    <i data-lucide="send"></i>
+                                                                    <span>Send</span>
+                                                                </button>
+                                                            </form>
+                                                        }
+                                                    }
+                                                    @if (canAssignEvent)
+                                                    {
+                                                        <form asp-action="RemoveEventUser" method="post"
+                                                              data-confirm-title="Remove participant?"
+                                                              data-confirm-message="Remove participant @person.Name from this event?"
+                                                              data-confirm-button-text="Yes, remove">
+                                                            @Html.AntiForgeryToken()
+                                                            <input type="hidden" name="EventId" value="@ev.Id" />
+                                                            <input type="hidden" name="UserId" value="@person.UserId" />
+                                                            <button class="btn btn-sm btn-outline-danger" type="submit" title="Remove participant" aria-label="Remove participant">
+                                                                <i data-lucide="trash-2"></i>
+                                                            </button>
+                                                        </form>
+                                                    }
                                                 }
                                             </div>
                                         </td>
@@ -380,8 +403,17 @@
 
         <!-- Tab 3: Allocations -->
         <section class="portal-pane" id="pane-allocations" style="display:none">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h3 class="h5 text-indigo mb-0">Voting Allocations</h3>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+                <div>
+                    <h3 class="h5 text-indigo mb-1">Voting Allocations</h3>
+                    <p class="text-muted small mb-0">Uniform per-track vote limit applied equally across all active project types.</p>
+                </div>
+                @if (Model.VotingAllocations.Count > 0)
+                {
+                    <div class="event-filters">
+                        <input id="allocationSearch" type="search" class="input" placeholder="Search participant..." />
+                    </div>
+                }
             </div>
 
             @if (Model.VotingAllocations.Count == 0)
@@ -395,13 +427,12 @@
             {
                 <div class="table-shell material">
                     <div class="table-scroll">
-                        <table>
+                        <table id="allocationsTable">
                             <thead>
                                 <tr>
                                     <th>User</th>
-                                    <th>Track</th>
-                                    <th>Usage</th>
-                                    <th>Limit</th>
+                                    <th>Track Usage</th>
+                                    <th>Per-Track Limit</th>
                                     @if (canUpdateLimits)
                                     {
                                         <th class="text-end" style="min-width: 170px;">Update</th>
@@ -411,23 +442,63 @@
                             <tbody>
                                 @foreach (var allocation in Model.VotingAllocations)
                                 {
-                                    var limit = allocation.VoteLimit > 0 ? allocation.VoteLimit : 1;
-                                    var percentUsed = Math.Min(100, (int)Math.Round((double)allocation.VoteUsed / limit * 100));
-                                    var isFull = allocation.VoteRemaining <= 0;
+                                    var initial = !string.IsNullOrWhiteSpace(allocation.UserName) ? allocation.UserName.Substring(0, 1).ToUpperInvariant() : "U";
 
                                     <tr>
-                                        <td><strong class="text-ink">@allocation.UserName</strong></td>
-                                        <td><span class="tag software">@allocation.ProjectTypeName</span></td>
-                                        <td style="min-width:200px">
-                                            <div class="d-flex justify-content-between small mb-1">
-                                                <span class="text-muted">@allocation.VoteUsed / @allocation.VoteLimit</span>
-                                                <span class="badge @(isFull ? "ended-b" : "active-b")">@allocation.VoteRemaining left</span>
-                                            </div>
-                                            <div class="vote-alloc-bar">
-                                                <div class="vote-alloc-fill @(isFull ? "full" : "")" style="width:@percentUsed%"></div>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <span class="avatar" style="width:34px;height:34px;font-size:13px">@initial</span>
+                                                <strong class="text-ink">@allocation.UserName</strong>
                                             </div>
                                         </td>
-                                        <td><strong class="text-ink">@allocation.VoteLimit</strong></td>
+                                        <td>
+                                            @if (allocation.Tracks.Count == 0)
+                                            {
+                                                <span class="text-muted small">No active project types</span>
+                                            }
+                                            else
+                                            {
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    @foreach (var track in allocation.Tracks)
+                                                    {
+                                                        var trackLimit = track.VoteLimit > 0 ? track.VoteLimit : 1;
+                                                        var percentUsed = Math.Min(100, (int)Math.Round((double)track.VoteUsed / trackLimit * 100));
+                                                        var isFull = track.VoteRemaining <= 0;
+                                                        var typeLower = (track.ProjectTypeName ?? "").ToLowerInvariant();
+                                                        var tagCls = typeLower.Contains("ai") ? "ai"
+                                                            : (typeLower.Contains("hard") ? "hardware"
+                                                            : ((typeLower.Contains("cyber") || typeLower.Contains("sec")) ? "cyber" : "software"));
+
+                                                        <div class="border rounded-3 px-2 py-2 bg-white" style="min-width:155px;flex:1 1 155px;max-width:220px">
+                                                            <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                                                                <span class="tag @tagCls">@track.ProjectTypeName</span>
+                                                                <span class="badge @(isFull ? "ended-b" : "active-b")">@track.VoteRemaining left</span>
+                                                            </div>
+                                                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                                                <span>Used</span>
+                                                                <span>@track.VoteUsed / @track.VoteLimit</span>
+                                                            </div>
+                                                            <div class="vote-alloc-bar">
+                                                                <div class="vote-alloc-fill @(isFull ? "full" : "")" style="width:@percentUsed%"></div>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                </div>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <strong class="text-ink">@allocation.VoteLimit</strong>
+                                                @if (allocation.HasMixedLimits)
+                                                {
+                                                    <span class="badge upcoming-b" title="Tracks currently have different limits; click Save to sync">Mixed</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">each</span>
+                                                }
+                                            </div>
+                                        </td>
                                         @if (canUpdateLimits)
                                         {
                                             <td>
@@ -436,9 +507,8 @@
                                                     <input type="hidden" name="eventId" value="@ev.Id" />
                                                     <input type="hidden" name="EventId" value="@ev.Id" />
                                                     <input type="hidden" name="UserEventId" value="@allocation.UserEventId" />
-                                                    <input type="hidden" name="ProjectTypeId" value="@allocation.ProjectTypeId" />
-                                                    <input name="VoteLimit" type="number" min="@allocation.VoteUsed" value="@allocation.VoteLimit" class="input text-center" style="width:5.5rem;height:36px;min-height:36px;padding:0 6px;font-size:14px" />
-                                                    <button class="btn btn-sm btn-primary" type="submit" title="Update limit">Save</button>
+                                                    <input name="VoteLimit" type="number" min="@allocation.MaxVoteUsed" value="@allocation.VoteLimit" class="input text-center" style="width:5.5rem;height:36px;min-height:36px;padding:0 6px;font-size:14px" />
+                                                    <button class="btn btn-sm btn-primary" type="submit" title="Apply limit to all tracks">Save</button>
                                                 </form>
                                             </td>
                                         }
@@ -725,6 +795,8 @@
                 const role = document.getElementById('peopleRole').value;
                 return !role || row.dataset.role === role;
             });
+
+            filterRows('allocationSearch', 'allocationsTable');
 
             filterRows('projectSearch', 'projectsTable', 'projectStatus', row => {
                 const status = document.getElementById('projectStatus').value;
