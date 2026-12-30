@@ -1383,6 +1383,11 @@ select.form-select option {
   border-color: var(--border-cool) !important;
   color: var(--sub) !important;
 }
+.badge-soft-amber {
+  background-color: var(--amber-bg) !important;
+  border-color: #F2D399 !important;
+  color: var(--color-amber) !important;
+}
 
 .tag.software {
   color: #FFFFFF;

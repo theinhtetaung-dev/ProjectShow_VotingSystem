@@ -18,21 +18,26 @@
         <form asp-action="Edit" asp-route-id="@Model.Id" method="post" data-loading-submit="Saving changes...">
             @Html.AntiForgeryToken()
             <input asp-for="Id" type="hidden" />
+            <input asp-for="HasCredential" type="hidden" />
 
             <partial name="_Form" model="Model" />
 
             <div class="row g-3 mt-1">
                 <div class="col-md-7">
-                    <label asp-for="AppPassword" class="form-label">New App Password <span class="text-muted fw-normal">(optional)</span></label>
+                    <label asp-for="AppPassword" class="form-label">@(Model.HasCredential ? "New App Password" : "Gmail App Password") <span class="text-muted fw-normal">(optional)</span></label>
                     <div class="input-group">
                         <div class="input-wrap flex-grow-1">
                             <i data-lucide="key"></i>
-                            <input asp-for="AppPassword" type="password" class="input" maxlength="256" placeholder="Leave blank to keep existing" autocomplete="new-password" style="border-top-right-radius:0;border-bottom-right-radius:0" />
+                            <input asp-for="AppPassword" type="password" class="input" maxlength="256" placeholder="@(Model.HasCredential ? "Leave blank to keep existing" : "16-character App Password (not set yet)")" autocomplete="new-password" style="border-top-right-radius:0;border-bottom-right-radius:0" />
                         </div>
                         <button type="button" class="btn btn-outline-secondary toggle-secret-btn" data-target="AppPassword" aria-label="Show or hide App Password" style="border-top-left-radius:0;border-bottom-left-radius:0;min-height:42px">
                             <i data-lucide="eye"></i>
                         </button>
                     </div>
+                    @if (!Model.HasCredential)
+                    {
+                        <small class="text-warning d-block mt-1">Gmail App Password is not set yet. Add it to include this account in email rotation.</small>
+                    }
                     <span asp-validation-for="AppPassword" class="text-danger small d-block mt-1"></span>
                 </div>
             </div>

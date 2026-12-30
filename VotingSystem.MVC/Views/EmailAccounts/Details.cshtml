@@ -27,16 +27,6 @@
 
     <div class="portal-kpi-grid mb-4">
         <div class="portal-kpi-card material">
-            <div class="kpi-icon blue">
-                <i data-lucide="hash"></i>
-            </div>
-            <div class="kpi-content">
-                <span class="kpi-val">#@Model.PriorityOrder</span>
-                <span class="kpi-lbl">Priority Order</span>
-            </div>
-        </div>
-
-        <div class="portal-kpi-card material">
             <div class="kpi-icon green">
                 <i data-lucide="send"></i>
             </div>
@@ -51,7 +41,7 @@
                 <i data-lucide="shield-check"></i>
             </div>
             <div class="kpi-content">
-                <span class="kpi-val" style="font-size:20px">@(Model.HasCredential ? "Encrypted" : "Missing")</span>
+                <span class="kpi-val" style="font-size:20px">@(Model.HasCredential ? "Encrypted" : "Not set")</span>
                 <span class="kpi-lbl">App Password</span>
             </div>
         </div>
@@ -82,7 +72,7 @@
 
         <dl class="row detail-list mb-4">
             <dt class="col-sm-3">ID</dt>
-            <dd class="col-sm-9"><span class="badge badge-code">#@Model.Id</span></dd>
+            <dd class="col-sm-9"><span class="badge badge-code">ID @Model.Id</span></dd>
 
             <dt class="col-sm-3">Email Address</dt>
             <dd class="col-sm-9">
@@ -95,15 +85,22 @@
             <dt class="col-sm-3">Display Name</dt>
             <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.DisplayName) ? "Default" : Model.DisplayName)</dd>
 
-            <dt class="col-sm-3">Priority Order</dt>
-            <dd class="col-sm-9"><span class="badge upcoming-b">#@Model.PriorityOrder</span></dd>
-
             <dt class="col-sm-3">Credential</dt>
             <dd class="col-sm-9">
-                <span class="badge badge-soft-cobalt">
-                    <i data-lucide="lock"></i>
-                    <span>@(Model.HasCredential ? "Protected" : "Missing")</span>
-                </span>
+                @if (Model.HasCredential)
+                {
+                    <span class="badge badge-soft-cobalt">
+                        <i data-lucide="lock"></i>
+                        <span>Protected</span>
+                    </span>
+                }
+                else
+                {
+                    <span class="badge badge-soft-amber">
+                        <i data-lucide="alert-triangle"></i>
+                        <span>Gmail App Password not set</span>
+                    </span>
+                }
             </dd>
 
             <dt class="col-sm-3">Total Sent</dt>
@@ -126,7 +123,7 @@
                 {
                     <form asp-action="ToggleStatus" method="post" class="d-inline"
                           data-confirm-title="@(Model.IsActive ? "Disable email account?" : "Enable email account?")"
-                          data-confirm-message="@(Model.IsActive ? $"Disable {Model.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {Model.EmailAddress}? It will rejoin Round Robin rotation at order #{Model.PriorityOrder}.")"
+                          data-confirm-message="@(Model.IsActive ? $"Disable {Model.EmailAddress}? Round Robin will skip this account until re-enabled." : $"Enable {Model.EmailAddress}? It will rejoin Round Robin rotation.")"
                           data-confirm-button-text="@(Model.IsActive ? "Yes, disable" : "Yes, enable")"
                           data-confirm-color="@(Model.IsActive ? "#C48A32" : "#2196F3")"
                           data-loading-submit="@(Model.IsActive ? "Disabling..." : "Enabling...")">

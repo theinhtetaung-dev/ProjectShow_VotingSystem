@@ -738,7 +738,7 @@ CREATE TABLE dbo.Tbl_Email_Account
     id BIGINT IDENTITY(1,1) NOT NULL,
     email_address NVARCHAR(255) NOT NULL,
     display_name NVARCHAR(150) NULL,
-    encrypted_app_password NVARCHAR(2000) NOT NULL,
+    encrypted_app_password NVARCHAR(2000) NULL,
     priority_order INT NOT NULL,
 
     is_active BIT NOT NULL

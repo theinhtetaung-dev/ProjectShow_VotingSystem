@@ -24,7 +24,7 @@ public partial class TblEmailAccount
 
     [Column("encrypted_app_password")]
     [StringLength(2000)]
-    public string EncryptedAppPassword { get; set; } = null!;
+    public string? EncryptedAppPassword { get; set; }
 
     [Column("priority_order")]
     public int PriorityOrder { get; set; }

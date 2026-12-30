@@ -44,7 +44,10 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
 
             var activeQuery = _dbContext.TblEmailAccounts
                 .AsNoTracking()
-                .Where(x => x.IsActive && !x.DeleteFlag);
+                .Where(x =>
+                    x.IsActive &&
+                    !x.DeleteFlag &&
+                    !string.IsNullOrEmpty(x.EncryptedAppPassword));
 
             if (excludedAccountIds is { Count: > 0 })
             {
@@ -52,13 +55,12 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
             }
 
             var activeAccounts = await activeQuery
-                .OrderBy(x => x.PriorityOrder)
-                .ThenBy(x => x.Id)
+                .OrderBy(x => x.Id)
                 .Select(x => new SelectedEmailAccount(
                     x.Id,
                     x.EmailAddress,
                     x.DisplayName,
-                    x.EncryptedAppPassword,
+                    x.EncryptedAppPassword!,
                     x.PriorityOrder))
                 .ToListAsync(cancellationToken);
 
@@ -66,12 +68,11 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
             {
                 await transaction.CommitAsync(cancellationToken);
                 return Result<SelectedEmailAccount>.ValidationError(
-                    "No active email accounts are available for sending.");
+                    "No active configured email accounts are available for sending.");
             }
 
             var selectedAccount = DetermineNextAccount(
                 activeAccounts,
-                state?.LastSelectedOrder,
                 state?.LastSelectedAccountId);
 
             var now = DateTime.UtcNow;
@@ -123,25 +124,22 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
 
     private static SelectedEmailAccount DetermineNextAccount(
         IReadOnlyList<SelectedEmailAccount> activeAccounts,
-        int? lastSelectedOrder,
         long? lastSelectedAccountId)
     {
-        if (!lastSelectedOrder.HasValue || !lastSelectedAccountId.HasValue)
+        if (!lastSelectedAccountId.HasValue)
         {
             return activeAccounts[0];
         }
 
         foreach (var account in activeAccounts)
         {
-            if (account.PriorityOrder > lastSelectedOrder.Value ||
-                (account.PriorityOrder == lastSelectedOrder.Value &&
-                    account.Id > lastSelectedAccountId.Value))
+            if (account.Id > lastSelectedAccountId.Value)
             {
                 return account;
             }
         }
 
-        // Wrap back to the first active account after reaching the end of the priority order.
+        // Wrap back to the first active account after reaching the end of the insertion order.
         return activeAccounts[0];
     }
 }

@@ -42,8 +42,7 @@ public sealed class EmailAccountService : IEmailAccountService
             }
 
             var accounts = await query
-                .OrderBy(x => x.PriorityOrder)
-                .ThenBy(x => x.Id)
+                .OrderBy(x => x.Id)
                 .Select(ResponseProjection)
                 .ToListAsync(cancellationToken);
 
@@ -119,18 +118,16 @@ public sealed class EmailAccountService : IEmailAccountService
                     "Display name must not exceed 150 characters.");
             }
 
-            var appPassword = request.AppPassword?.Trim();
-            if (!appPassword.IsValidRequiredString(256))
+            var appPassword = string.IsNullOrWhiteSpace(request.AppPassword)
+                ? null
+                : request.AppPassword.Trim();
+            if (!appPassword.IsValidOptionalString(256))
             {
                 return Result<EmailAccountResponseModel>.ValidationError(
-                    "App password is required and must not exceed 256 characters.");
+                    "App password must not exceed 256 characters.");
             }
 
-            if (!request.PriorityOrder.IsPositive())
-            {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Priority order must be greater than zero.");
-            }
+            var priorityOrder = request.PriorityOrder > 0 ? request.PriorityOrder : 1;
 
             var duplicateExists = await _dbContext.TblEmailAccounts
                 .AnyAsync(
@@ -147,8 +144,10 @@ public sealed class EmailAccountService : IEmailAccountService
             {
                 EmailAddress = normalizedEmail!,
                 DisplayName = displayName,
-                EncryptedAppPassword = _credentialProtector.Protect(appPassword!),
-                PriorityOrder = request.PriorityOrder,
+                EncryptedAppPassword = appPassword == null
+                    ? null
+                    : _credentialProtector.Protect(appPassword),
+                PriorityOrder = priorityOrder,
                 IsActive = request.IsActive,
                 TotalEmailsSent = 0,
                 LastUsedAt = null,
