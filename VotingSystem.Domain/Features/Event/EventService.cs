@@ -566,7 +566,10 @@ public class EventService : IEventService
 
             var projects = await _dbContext.TblProjects
                 .AsNoTracking()
-                .Where(project => project.EventId == id && !project.DeleteFlag)
+                .Where(project =>
+                    project.EventId == id &&
+                    !project.DeleteFlag &&
+                    !project.ProjectType.DeleteFlag)
                 .OrderBy(project => project.Name)
                 .Select(project => new EventProjectResponseModel
                 {

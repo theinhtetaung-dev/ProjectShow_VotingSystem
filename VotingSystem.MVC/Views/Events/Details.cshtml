@@ -22,8 +22,8 @@
 
     var now = DateTime.Now;
     var isVotingLive = ev.VotingStartAt <= now && now <= ev.VotingEndAt;
-    var totalParticipants = Model.People.Count(p => p.Role == "User" || p.AssignmentType != "Admin");
-    var totalAdmins = Model.People.Count(p => p.Role == "Admin" || p.Role == "SuperAdmin" || p.AssignmentType == "Admin");
+    var totalParticipants = Model.People.Count(p => p.AssignmentType != "Admin");
+    var totalAdmins = Model.People.Count(p => p.AssignmentType == "Admin");
     var totalProjects = Model.Projects.Count;
     var totalVotesCast = Model.Projects.Sum(p => p.VoteCounts);
 }
@@ -196,7 +196,14 @@
                                 </strong>
                             </div>
                         </div>
-                        <span class="badge published-b">Results</span>
+                        @if (ev.ResultShowStartAt.HasValue && ev.ResultShowEndAt.HasValue)
+                        {
+                            <span class="badge published-b">Scheduled</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-soft-neutral">Not set</span>
+                        }
                     </div>
                 </div>
             </div>
@@ -622,7 +629,16 @@
                                             }
                                         </td>
                                         <td><span class="tag @tagCls">@typeName</span></td>
-                                        <td><span class="badge active-b">@project.Status</span></td>
+                                        @{
+                                            var pStatusLower = project.Status?.ToLowerInvariant() ?? "";
+                                            var pBadgeCls = pStatusLower switch {
+                                                "active" => "active-b",
+                                                "upcoming" => "upcoming-b",
+                                                "published" => "published-b",
+                                                _ => "ended-b"
+                                            };
+                                        }
+                                        <td><span class="badge @pBadgeCls">@project.Status</span></td>
                                         <td>
                                             <span class="badge badge-soft-cobalt">
                                                 <strong>@project.VoteCounts</strong>

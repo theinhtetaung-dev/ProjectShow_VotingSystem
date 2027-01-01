@@ -25,6 +25,11 @@ public class VotingService : IVotingService
         try
         {
             var resModel = await _dbContext.TblVotes
+                .AsNoTracking()
+                .Where(vote =>
+                    !vote.Project.DeleteFlag &&
+                    !vote.Project.Event.DeleteFlag &&
+                    !vote.UserEvent.DeleteFlag)
                 .OrderBy(x => x.Id)
                 .Select(vote => new VotingResponseModel
                 {

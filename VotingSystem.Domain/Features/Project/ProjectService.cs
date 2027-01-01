@@ -37,7 +37,10 @@ public class ProjectService : IProjectService
 
             var query = _dbContext.TblProjects
                 .AsNoTracking()
-                .Where(project => !project.DeleteFlag);
+                .Where(project =>
+                    !project.DeleteFlag &&
+                    !project.Event.DeleteFlag &&
+                    !project.ProjectType.DeleteFlag);
 
             if (eventStatus.HasValue)
             {
@@ -320,7 +323,11 @@ public class ProjectService : IProjectService
     {
         return _dbContext.TblProjects
             .AsNoTracking()
-            .Where(project => project.Id == id && !project.DeleteFlag)
+            .Where(project =>
+                project.Id == id &&
+                !project.DeleteFlag &&
+                !project.Event.DeleteFlag &&
+                !project.ProjectType.DeleteFlag)
             .Select(project => new ProjectResponseModel
             {
                 Id = project.Id,
