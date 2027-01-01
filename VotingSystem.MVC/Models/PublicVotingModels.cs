@@ -111,18 +111,8 @@ public class PublicBallotSubmitResponseModel
     public List<PublicProjectCategoryModel> Categories { get; set; } = [];
 }
 
-public class PublicBallotReviewGroup
-{
-    public PublicProjectCategoryModel Category { get; set; } = null!;
-    public List<PublicProjectItemModel> SelectedProjects { get; set; } = [];
-}
-
-public class PublicBallotWizardViewModel
+public class PublicBallotViewModel
 {
     public PublicVoterSessionResponseModel Session { get; set; } = null!;
-    public int StepIndex { get; set; }
-    public PublicProjectCategoryModel? CurrentCategory { get; set; }
-    public Dictionary<int, List<long>> SelectedByType { get; set; } = new();
-    public List<PublicBallotReviewGroup> ReviewGroups { get; set; } = [];
-    public int TotalSelectedCount { get; set; }
+    public PublicProjectCategoryModel ActiveCategory { get; set; } = null!;
 }

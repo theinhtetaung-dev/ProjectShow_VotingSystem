@@ -4,11 +4,12 @@
     ViewData["Title"] = $"Voter Profile — {Model.EventName}";
     ViewData["IsPublicPortal"] = true;
     var now = DateTime.Now;
-    var hasProjects = Model.Categories.Any(c => c.Projects.Count > 0);
+    var hasSelectableProjects = Model.Categories.Any(c =>
+        c.RemainingVotes > 0 &&
+        c.Projects.Any(p => !c.VotedProjectIds.Contains(p.Id)));
     var canStartVoting = Model.IsVotingOpen &&
         !Model.IsAccessExpired &&
-        Model.TotalRemainingVotes > 0 &&
-        hasProjects;
+        hasSelectableProjects;
     var statusLower = Model.EventStatus?.ToLowerInvariant() ?? string.Empty;
     var statusBadgeClass = statusLower switch
     {
@@ -72,7 +73,7 @@
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 @if (canStartVoting)
                 {
-                    <a asp-action="Ballot" asp-route-code="@Model.EventCode" asp-route-step="0" class="btn btn-primary">
+                    <a asp-action="Ballot" asp-route-code="@Model.EventCode" class="btn btn-primary">
                         <i data-lucide="vote"></i>
                         <span>@(Model.TotalVoteUsed > 0 ? "Continue Voting" : "Start Voting")</span>
                     </a>
@@ -186,7 +187,7 @@
                     var canVoteCategory = Model.IsVotingOpen &&
                         !Model.IsAccessExpired &&
                         cat.RemainingVotes > 0 &&
-                        cat.Projects.Count > 0;
+                        cat.Projects.Any(p => !cat.VotedProjectIds.Contains(p.Id));
                     <div class="rk-review-card d-flex justify-content-between align-items-center flex-wrap gap-3">
                         <div>
                             <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -206,7 +207,7 @@
                             {
                                 <a asp-action="Ballot"
                                    asp-route-code="@Model.EventCode"
-                                   asp-route-step="@i"
+                                   asp-route-projectTypeId="@cat.ProjectTypeId"
                                    class="btn btn-primary btn-sm">
                                     <i data-lucide="arrow-right"></i>
                                     <span>Vote</span>

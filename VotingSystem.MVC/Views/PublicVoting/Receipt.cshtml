@@ -3,7 +3,9 @@
 @{
     ViewData["Title"] = "Ballot Confirmed";
     ViewData["IsPublicPortal"] = true;
-    var hasRemaining = Model.Categories.Any(c => c.RemainingVotes > 0);
+    var hasRemaining = Model.Categories.Any(c =>
+        c.RemainingVotes > 0 &&
+        c.Projects.Any(p => !c.VotedProjectIds.Contains(p.Id)));
 }
 
 <section class="rk-public-center">
@@ -54,7 +56,7 @@
             </a>
             @if (hasRemaining)
             {
-                <a asp-action="Ballot" asp-route-code="@Model.EventCode" asp-route-step="0" class="btn btn-ghost flex-grow-1">
+                <a asp-action="Ballot" asp-route-code="@Model.EventCode" class="btn btn-ghost flex-grow-1">
                     <i data-lucide="vote"></i>
                     <span>Vote Remaining</span>
                 </a>

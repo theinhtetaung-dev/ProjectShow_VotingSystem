@@ -418,15 +418,32 @@ public class VotingService : IVotingService
                     "Ballot submission payload is required.");
             }
 
-            var selectedIds = (request.ProjectIds ?? [])
-                .Where(id => id > 0)
-                .Distinct()
-                .ToList();
-            if (selectedIds.Count == 0)
+            var rawIds = request.ProjectIds ?? [];
+            if (rawIds.Count == 0)
             {
                 return Result<PublicBallotSubmitResponseModel>.ValidationError(
                     "Please select at least one project before submitting.");
             }
+
+            if (rawIds.Any(id => id <= 0))
+            {
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    "One or more selected project IDs are invalid.");
+            }
+
+            if (rawIds.Count != rawIds.Distinct().Count())
+            {
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    "Duplicate project selection is not allowed.");
+            }
+
+            if (request.ProjectTypeId.HasValue && request.ProjectTypeId.Value <= 0)
+            {
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    "Invalid project category selected.");
+            }
+
+            var selectedIds = rawIds.ToList();
 
             await using var transaction = await _dbContext.Database
                 .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
@@ -460,6 +477,13 @@ public class VotingService : IVotingService
                     "One or more selected projects are invalid for this event.");
             }
 
+            if (request.ProjectTypeId.HasValue &&
+                projects.Any(x => x.ProjectTypeId != request.ProjectTypeId.Value))
+            {
+                return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                    "All selected projects must belong to the chosen category.");
+            }
+
             var existingVotes = await _dbContext.TblVotes
                 .Where(x => x.UserEventId == userEvent.Id && selectedIds.Contains(x.ProjectId))
                 .Select(x => x.ProjectId)
@@ -468,7 +492,7 @@ public class VotingService : IVotingService
             {
                 var duplicateProject = projects.First(x => existingVotes.Contains(x.Id));
                 return Result<PublicBallotSubmitResponseModel>.ValidationError(
-                    $"You have already voted for '{duplicateProject.Name}'.");
+                    $"You have already voted for '{duplicateProject.Name}'. Duplicate voting is not allowed.");
             }
 
             var limitsByType = await _dbContext.TblVotingLimits
@@ -537,6 +561,11 @@ public class VotingService : IVotingService
             return Result<PublicBallotSubmitResponseModel>.Success(
                 response,
                 $"Recorded {votedSummaries.Count} vote(s) successfully.");
+        }
+        catch (DbUpdateException)
+        {
+            return Result<PublicBallotSubmitResponseModel>.ValidationError(
+                "One or more selected projects have already been voted on or exceeded your voting limit. Please refresh and try again.");
         }
         catch (Exception ex)
         {

@@ -50,6 +50,7 @@ public class PublicBallotSubmitRequestModel
     public string EventCode { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string AccessCode { get; set; } = string.Empty;
+    public int? ProjectTypeId { get; set; }
     public List<long> ProjectIds { get; set; } = [];
 }
 
