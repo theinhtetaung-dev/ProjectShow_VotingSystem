@@ -19,6 +19,10 @@
             </div>
 
             <div class="d-flex align-items-center gap-2">
+                <a asp-action="Profile" asp-route-code="@Model.Session.EventCode" class="btn btn-ghost btn-sm">
+                    <i data-lucide="user-check"></i>
+                    <span>My Profile</span>
+                </a>
                 <a asp-action="Event" asp-route-code="@Model.Session.EventCode" class="btn btn-ghost btn-sm">
                     <i data-lucide="layers"></i>
                     <span>All Projects</span>
@@ -27,7 +31,7 @@
                     @Html.AntiForgeryToken()
                     <button type="submit" class="btn btn-outline-secondary btn-sm">
                         <i data-lucide="log-out"></i>
-                        <span>Exit</span>
+                        <span>Sign Out</span>
                     </button>
                 </form>
             </div>

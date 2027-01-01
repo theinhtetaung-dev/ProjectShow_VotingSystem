@@ -41,21 +41,32 @@ public class PublicVotingController : Controller
         CancellationToken cancellationToken)
     {
         model.EventCode = model.EventCode?.Trim() ?? string.Empty;
+        model.Email = model.Email?.Trim() ?? string.Empty;
+        model.AccessCode = model.AccessCode?.Trim() ?? string.Empty;
+
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        var eventResult = await FetchPublicEventAsync(model.EventCode, cancellationToken);
-        if (eventResult?.IsSuccess != true || eventResult.Data == null)
+        var verifyResult = await VerifyAccessAsync(
+            model.EventCode,
+            model.Email,
+            model.AccessCode,
+            cancellationToken);
+        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
         {
             ModelState.AddModelError(
-                nameof(model.EventCode),
-                eventResult?.Message ?? "Unable to find an active event with that code.");
+                string.Empty,
+                verifyResult?.Message ?? "Unable to verify your voting access.");
             return View(model);
         }
 
-        return RedirectToAction(nameof(Event), new { code = eventResult.Data.Code });
+        var session = verifyResult.Data;
+        SaveCredentials(session.EventCode, session.ParticipantEmail, model.AccessCode);
+        HttpContext.Session.Remove(GetDraftKey(session.EventCode));
+
+        return RedirectToAction(nameof(Profile), new { code = session.EventCode });
     }
 
     [HttpGet("vote/{code}")]
@@ -68,74 +79,29 @@ public class PublicVotingController : Controller
             return RedirectToAction(nameof(Index), new { code });
         }
 
-        ViewBag.HasVerifiedAccess = !string.IsNullOrWhiteSpace(
-            HttpContext.Session.GetString(GetAccessKey(eventResult.Data.Code)));
+        ViewBag.HasVerifiedAccess = LoadCredentials(eventResult.Data.Code) != null;
 
         return View(eventResult.Data);
     }
 
     [HttpGet("vote/{code}/access")]
-    public async Task<IActionResult> Access(string code, CancellationToken cancellationToken)
+    public IActionResult Access(string code)
     {
-        var eventResult = await FetchPublicEventAsync(code, cancellationToken);
-        if (eventResult?.IsSuccess != true || eventResult.Data == null)
-        {
-            TempData["ErrorMessage"] = eventResult?.Message ?? "Event not found.";
-            return RedirectToAction(nameof(Index));
-        }
-
-        if (!eventResult.Data.IsVotingOpen)
-        {
-            TempData["ErrorMessage"] = "Voting is not currently open for this event.";
-            return RedirectToAction(nameof(Event), new { code = eventResult.Data.Code });
-        }
-
-        return View(new PublicAccessFormModel
-        {
-            EventCode = eventResult.Data.Code,
-            EventName = eventResult.Data.Name
-        });
+        return RedirectToAction(nameof(Index), new { code });
     }
 
-    [HttpPost("vote/{code}/access")]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Access(
+    [HttpGet("vote/{code}/profile")]
+    public async Task<IActionResult> Profile(
         string code,
-        PublicAccessFormModel model,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
-        var eventResult = await FetchPublicEventAsync(code, cancellationToken);
-        if (eventResult?.IsSuccess != true || eventResult.Data == null)
+        var (session, _, redirect) = await LoadVerifiedSessionAsync(code, cancellationToken);
+        if (redirect != null || session == null)
         {
-            TempData["ErrorMessage"] = eventResult?.Message ?? "Event not found.";
-            return RedirectToAction(nameof(Index));
+            return redirect!;
         }
 
-        model.EventCode = eventResult.Data.Code;
-        model.EventName = eventResult.Data.Name;
-        model.AccessCode = model.AccessCode?.Trim() ?? string.Empty;
-
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        var verifyResult = await VerifyAccessAsync(
-            model.EventCode,
-            model.AccessCode,
-            cancellationToken);
-        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
-        {
-            ModelState.AddModelError(
-                nameof(model.AccessCode),
-                verifyResult?.Message ?? "Invalid access code.");
-            return View(model);
-        }
-
-        HttpContext.Session.SetString(GetAccessKey(model.EventCode), model.AccessCode);
-        HttpContext.Session.Remove(GetDraftKey(model.EventCode));
-
-        return RedirectToAction(nameof(Ballot), new { code = model.EventCode, step = 0 });
+        return View(session);
     }
 
     [HttpGet("vote/{code}/ballot")]
@@ -144,25 +110,16 @@ public class PublicVotingController : Controller
         int step = 0,
         CancellationToken cancellationToken = default)
     {
-        var accessCode = HttpContext.Session.GetString(GetAccessKey(code));
-        if (string.IsNullOrWhiteSpace(accessCode))
+        var (session, _, redirect) = await LoadVerifiedSessionAsync(code, cancellationToken);
+        if (redirect != null || session == null)
         {
-            return RedirectToAction(nameof(Access), new { code });
+            return redirect!;
         }
 
-        var verifyResult = await VerifyAccessAsync(code, accessCode, cancellationToken);
-        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
+        var eligibilityRedirect = EnsureVotingEligible(session);
+        if (eligibilityRedirect != null)
         {
-            ClearEventSession(code);
-            TempData["ErrorMessage"] = verifyResult?.Message ?? "Your voting access could not be verified.";
-            return RedirectToAction(nameof(Event), new { code });
-        }
-
-        var session = verifyResult.Data;
-        if (session.Categories.Count == 0)
-        {
-            TempData["ErrorMessage"] = "No projects are available for voting in this event yet.";
-            return RedirectToAction(nameof(Event), new { code = session.EventCode });
+            return eligibilityRedirect;
         }
 
         var draft = LoadSanitizedDraft(session);
@@ -181,21 +138,18 @@ public class PublicVotingController : Controller
         string direction = "next",
         CancellationToken cancellationToken = default)
     {
-        var accessCode = HttpContext.Session.GetString(GetAccessKey(code));
-        if (string.IsNullOrWhiteSpace(accessCode))
+        var (session, _, redirect) = await LoadVerifiedSessionAsync(code, cancellationToken);
+        if (redirect != null || session == null)
         {
-            return RedirectToAction(nameof(Access), new { code });
+            return redirect!;
         }
 
-        var verifyResult = await VerifyAccessAsync(code, accessCode, cancellationToken);
-        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
+        var eligibilityRedirect = EnsureVotingEligible(session);
+        if (eligibilityRedirect != null)
         {
-            ClearEventSession(code);
-            TempData["ErrorMessage"] = verifyResult?.Message ?? "Your voting access could not be verified.";
-            return RedirectToAction(nameof(Event), new { code });
+            return eligibilityRedirect;
         }
 
-        var session = verifyResult.Data;
         var draft = LoadSanitizedDraft(session);
         var category = session.Categories.FirstOrDefault(c => c.ProjectTypeId == projectTypeId);
 
@@ -238,21 +192,18 @@ public class PublicVotingController : Controller
         string code,
         CancellationToken cancellationToken)
     {
-        var accessCode = HttpContext.Session.GetString(GetAccessKey(code));
-        if (string.IsNullOrWhiteSpace(accessCode))
+        var (session, credentials, redirect) = await LoadVerifiedSessionAsync(code, cancellationToken);
+        if (redirect != null || session == null || credentials == null)
         {
-            return RedirectToAction(nameof(Access), new { code });
+            return redirect!;
         }
 
-        var verifyResult = await VerifyAccessAsync(code, accessCode, cancellationToken);
-        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
+        var eligibilityRedirect = EnsureVotingEligible(session);
+        if (eligibilityRedirect != null)
         {
-            ClearEventSession(code);
-            TempData["ErrorMessage"] = verifyResult?.Message ?? "Your voting access could not be verified.";
-            return RedirectToAction(nameof(Event), new { code });
+            return eligibilityRedirect;
         }
 
-        var session = verifyResult.Data;
         var draft = LoadSanitizedDraft(session);
         var projectIds = draft.Values
             .SelectMany(ids => ids)
@@ -267,7 +218,8 @@ public class PublicVotingController : Controller
 
         var submitResult = await SubmitBallotAsync(
             session.EventCode,
-            accessCode,
+            credentials.Email,
+            credentials.AccessCode,
             projectIds,
             cancellationToken);
         if (submitResult?.IsSuccess != true || submitResult.Data == null)
@@ -293,13 +245,13 @@ public class PublicVotingController : Controller
         var json = TempData[ReceiptTempKey] as string;
         if (string.IsNullOrWhiteSpace(json))
         {
-            return RedirectToAction(nameof(Event), new { code });
+            return RedirectToAction(nameof(Profile), new { code });
         }
 
         var receipt = JsonSerializer.Deserialize<PublicBallotSubmitResponseModel>(json);
         if (receipt == null)
         {
-            return RedirectToAction(nameof(Event), new { code });
+            return RedirectToAction(nameof(Profile), new { code });
         }
 
         return View(receipt);
@@ -310,7 +262,59 @@ public class PublicVotingController : Controller
     public IActionResult ExitVoting(string code)
     {
         ClearEventSession(code);
-        return RedirectToAction(nameof(Event), new { code });
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<(
+        PublicVoterSessionResponseModel? Session,
+        PublicVoterCredentials? Credentials,
+        IActionResult? Redirect)> LoadVerifiedSessionAsync(
+            string code,
+            CancellationToken cancellationToken)
+    {
+        var credentials = LoadCredentials(code);
+        if (credentials == null)
+        {
+            return (null, null, RedirectToAction(nameof(Index), new { code }));
+        }
+
+        var verifyResult = await VerifyAccessAsync(
+            code,
+            credentials.Email,
+            credentials.AccessCode,
+            cancellationToken);
+        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
+        {
+            ClearEventSession(code);
+            TempData["ErrorMessage"] =
+                verifyResult?.Message ?? "Your voting access could not be verified.";
+            return (null, null, RedirectToAction(nameof(Index), new { code }));
+        }
+
+        return (verifyResult.Data, credentials, null);
+    }
+
+    private IActionResult? EnsureVotingEligible(PublicVoterSessionResponseModel session)
+    {
+        if (!session.IsVotingOpen)
+        {
+            TempData["ErrorMessage"] = "Voting is not currently open for this event.";
+            return RedirectToAction(nameof(Profile), new { code = session.EventCode });
+        }
+
+        if (session.IsAccessExpired)
+        {
+            TempData["ErrorMessage"] = "Your voting access code has expired.";
+            return RedirectToAction(nameof(Profile), new { code = session.EventCode });
+        }
+
+        if (session.Categories.Count == 0)
+        {
+            TempData["ErrorMessage"] = "No projects are available for voting in this event yet.";
+            return RedirectToAction(nameof(Profile), new { code = session.EventCode });
+        }
+
+        return null;
     }
 
     private async Task<ApiResult<PublicEventShowcaseResponseModel>?> FetchPublicEventAsync(
@@ -337,6 +341,7 @@ public class PublicVotingController : Controller
 
     private async Task<ApiResult<PublicVoterSessionResponseModel>?> VerifyAccessAsync(
         string eventCode,
+        string email,
         string accessCode,
         CancellationToken cancellationToken)
     {
@@ -344,14 +349,23 @@ public class PublicVotingController : Controller
         {
             using var response = await _httpClient.PostAsJsonAsync(
                 $"{VotingApiUrl}/verify-access",
-                new { EventCode = eventCode.Trim(), AccessCode = accessCode.Trim() },
+                new
+                {
+                    EventCode = eventCode.Trim(),
+                    Email = email.Trim(),
+                    AccessCode = accessCode.Trim()
+                },
                 cancellationToken);
             return await response.Content.ReadFromJsonAsync<ApiResult<PublicVoterSessionResponseModel>>(
                 cancellationToken);
         }
         catch (Exception ex) when (IsApiException(ex))
         {
-            _logger.LogError(ex, "Failed to verify access code for event {EventCode}.", eventCode);
+            _logger.LogError(
+                ex,
+                "Failed to verify access code for event {EventCode} and email {Email}.",
+                eventCode,
+                email);
             return new ApiResult<PublicVoterSessionResponseModel>
             {
                 IsSuccess = false,
@@ -362,6 +376,7 @@ public class PublicVotingController : Controller
 
     private async Task<ApiResult<PublicBallotSubmitResponseModel>?> SubmitBallotAsync(
         string eventCode,
+        string email,
         string accessCode,
         List<long> projectIds,
         CancellationToken cancellationToken)
@@ -370,7 +385,13 @@ public class PublicVotingController : Controller
         {
             using var response = await _httpClient.PostAsJsonAsync(
                 $"{VotingApiUrl}/submit-ballot",
-                new { EventCode = eventCode, AccessCode = accessCode, ProjectIds = projectIds },
+                new
+                {
+                    EventCode = eventCode,
+                    Email = email,
+                    AccessCode = accessCode,
+                    ProjectIds = projectIds
+                },
                 cancellationToken);
             return await response.Content.ReadFromJsonAsync<ApiResult<PublicBallotSubmitResponseModel>>(
                 cancellationToken);
@@ -383,6 +404,43 @@ public class PublicVotingController : Controller
                 IsSuccess = false,
                 Message = "Unable to connect to the Voting API. Please try again."
             };
+        }
+    }
+
+    private void SaveCredentials(string eventCode, string email, string accessCode)
+    {
+        var payload = JsonSerializer.Serialize(new PublicVoterCredentials(email, accessCode));
+        HttpContext.Session.SetString(GetAccessKey(eventCode), payload);
+    }
+
+    private PublicVoterCredentials? LoadCredentials(string eventCode)
+    {
+        if (string.IsNullOrWhiteSpace(eventCode))
+        {
+            return null;
+        }
+
+        var raw = HttpContext.Session.GetString(GetAccessKey(eventCode));
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return null;
+        }
+
+        try
+        {
+            var creds = JsonSerializer.Deserialize<PublicVoterCredentials>(raw);
+            if (creds == null ||
+                string.IsNullOrWhiteSpace(creds.Email) ||
+                string.IsNullOrWhiteSpace(creds.AccessCode))
+            {
+                return null;
+            }
+
+            return creds;
+        }
+        catch (JsonException)
+        {
+            return null;
         }
     }
 
@@ -495,4 +553,6 @@ public class PublicVotingController : Controller
 
     private static bool IsApiException(Exception ex) =>
         ex is HttpRequestException or TaskCanceledException or JsonException;
+
+    private sealed record PublicVoterCredentials(string Email, string AccessCode);
 }

@@ -355,8 +355,10 @@ public class VotingService : IVotingService
             var now = DateTime.Now;
             var resolved = await ResolveEventAndParticipantAsync(
                 request.EventCode,
+                request.Email,
                 request.AccessCode,
                 now,
+                requireVotingOpen: false,
                 cancellationToken);
             if (!resolved.IsSuccess)
             {
@@ -367,17 +369,31 @@ public class VotingService : IVotingService
 
             var (ev, userEvent) = resolved.Data;
             var categories = await BuildCategoriesAsync(ev.Id, userEvent.Id, cancellationToken);
+            var voteRecords = await BuildVoteRecordsAsync(userEvent.Id, cancellationToken);
+            var isVotingOpen = now >= ev.VotingStartAt && now <= ev.VotingEndAt;
             var response = new PublicVoterSessionResponseModel
             {
+                UserId = userEvent.UserId,
                 UserEventId = userEvent.Id,
                 ParticipantName = userEvent.User.Name,
+                ParticipantEmail = userEvent.User.Email,
                 EventId = ev.Id,
                 EventName = ev.Name,
                 EventCode = ev.Code,
+                EventStatus = ev.Status,
+                IsVotingOpen = isVotingOpen,
+                IsAccessExpired = userEvent.PasswordExpiresAt < now,
+                EventStartAt = ev.EventStartAt,
+                EventEndAt = ev.EventEndAt,
                 VotingStartAt = ev.VotingStartAt,
                 VotingEndAt = ev.VotingEndAt,
+                AccessExpiresAt = userEvent.PasswordExpiresAt,
+                AccessStatus = userEvent.AccessStatus,
+                TotalVoteLimit = categories.Sum(x => x.VoteLimit),
+                TotalVoteUsed = categories.Sum(x => x.VoteUsed),
                 TotalRemainingVotes = categories.Sum(x => x.RemainingVotes),
-                Categories = categories
+                Categories = categories,
+                VoteRecords = voteRecords
             };
 
             return Result<PublicVoterSessionResponseModel>.Success(
@@ -418,8 +434,10 @@ public class VotingService : IVotingService
             var now = DateTime.Now;
             var resolved = await ResolveEventAndParticipantAsync(
                 request.EventCode,
+                request.Email,
                 request.AccessCode,
                 now,
+                requireVotingOpen: true,
                 cancellationToken);
             if (!resolved.IsSuccess)
             {
@@ -489,7 +507,7 @@ public class VotingService : IVotingService
                 {
                     UserEventId = userEvent.Id,
                     ProjectId = project.Id,
-                    VotedAt = auditUtc
+                    VotedAt = now
                 });
 
                 votedSummaries.Add(new PublicVotedProjectSummaryModel
@@ -507,9 +525,11 @@ public class VotingService : IVotingService
             var response = new PublicBallotSubmitResponseModel
             {
                 ParticipantName = userEvent.User.Name,
+                ParticipantEmail = userEvent.User.Email,
                 EventName = ev.Name,
                 EventCode = ev.Code,
                 VotesRecorded = votedSummaries.Count,
+                VotedAt = now,
                 VotedProjects = votedSummaries,
                 Categories = updatedCategories
             };
@@ -526,14 +546,22 @@ public class VotingService : IVotingService
 
     private async Task<Result<(TblEvent Event, TblUserEvent UserEvent)>> ResolveEventAndParticipantAsync(
         string? eventCode,
+        string? email,
         string? accessCode,
         DateTime localNow,
+        bool requireVotingOpen,
         CancellationToken cancellationToken)
     {
         var normalizedEventCode = eventCode?.Trim();
         if (!normalizedEventCode.IsValidRequiredString(100))
         {
             return Result<(TblEvent, TblUserEvent)>.ValidationError("Event code is required.");
+        }
+
+        var normalizedEmail = email?.Trim();
+        if (!normalizedEmail.IsValidEmail(255))
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError("Please enter a valid email address.");
         }
 
         var trimmedAccessCode = accessCode?.Trim();
@@ -545,7 +573,9 @@ public class VotingService : IVotingService
         var ev = await _dbContext.TblEvents
             .AsNoTracking()
             .FirstOrDefaultAsync(
-                x => x.Code == normalizedEventCode && x.IsActive && !x.DeleteFlag,
+                x => x.Code == normalizedEventCode &&
+                    x.IsActive &&
+                    !x.DeleteFlag,
                 cancellationToken);
         if (ev == null)
         {
@@ -553,66 +583,100 @@ public class VotingService : IVotingService
                 $"No active event found for code '{normalizedEventCode}'.");
         }
 
-        if (localNow < ev.VotingStartAt)
+        if (requireVotingOpen && localNow < ev.VotingStartAt)
         {
             return Result<(TblEvent, TblUserEvent)>.ValidationError(
                 $"Voting opens on {ev.VotingStartAt:dd MMM yyyy, hh:mm tt}.");
         }
 
-        if (localNow > ev.VotingEndAt)
+        if (requireVotingOpen && localNow > ev.VotingEndAt)
         {
             return Result<(TblEvent, TblUserEvent)>.ValidationError(
                 "Voting has ended for this event.");
         }
 
-        var candidates = await _dbContext.TblUserEvents
-            .Include(x => x.User)
-            .Where(x =>
-                x.EventId == ev.Id &&
-                x.IsActive &&
-                !x.DeleteFlag &&
-                x.AccessStatus == "valid" &&
-                x.EventPasswordHash != null &&
-                x.User.IsActive &&
-                !x.User.DeleteFlag)
-            .OrderByDescending(x => x.EmailSent)
-            .ThenBy(x => x.Id)
-            .ToListAsync(cancellationToken);
-
-        TblUserEvent? matched = null;
-        foreach (var candidate in candidates)
-        {
-            try
-            {
-                var verify = _passwordHasher.VerifyHashedPassword(
-                    candidate.User,
-                    candidate.EventPasswordHash!,
-                    trimmedAccessCode!);
-                if (verify != PasswordVerificationResult.Failed)
-                {
-                    matched = candidate;
-                    break;
-                }
-            }
-            catch (FormatException)
-            {
-                // Ignore malformed legacy hashes.
-            }
-        }
-
-        if (matched == null)
+        var user = await _dbContext.TblUsers
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                x => x.Email == normalizedEmail &&
+                    x.IsActive &&
+                    !x.DeleteFlag,
+                cancellationToken);
+        if (user == null)
         {
             return Result<(TblEvent, TblUserEvent)>.ValidationError(
-                "Invalid access code for this event.");
+                "This email is not registered in the system.");
         }
 
-        if (matched.PasswordExpiresAt < localNow)
+        var userEvent = await _dbContext.TblUserEvents
+            .AsNoTracking()
+            .Include(x => x.User)
+            .FirstOrDefaultAsync(
+                x => x.UserId == user.Id &&
+                    x.EventId == ev.Id &&
+                    x.IsActive &&
+                    !x.DeleteFlag,
+                cancellationToken);
+        if (userEvent == null)
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError(
+                "This email is not registered for this event.");
+        }
+
+        if (userEvent.AccessStatus != "valid" ||
+            string.IsNullOrWhiteSpace(userEvent.EventPasswordHash))
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError(
+                "Your voting access for this event is not active.");
+        }
+
+        if (requireVotingOpen && userEvent.PasswordExpiresAt < localNow)
         {
             return Result<(TblEvent, TblUserEvent)>.ValidationError(
                 "This access code has expired.");
         }
 
-        return Result<(TblEvent, TblUserEvent)>.Success((ev, matched));
+        PasswordVerificationResult verificationResult;
+        try
+        {
+            verificationResult = _passwordHasher.VerifyHashedPassword(
+                userEvent.User,
+                userEvent.EventPasswordHash,
+                trimmedAccessCode!);
+        }
+        catch (FormatException)
+        {
+            verificationResult = PasswordVerificationResult.Failed;
+        }
+
+        if (verificationResult == PasswordVerificationResult.Failed)
+        {
+            return Result<(TblEvent, TblUserEvent)>.ValidationError(
+                "Invalid access code for this email and event.");
+        }
+
+        return Result<(TblEvent, TblUserEvent)>.Success((ev, userEvent));
+    }
+
+    private async Task<List<PublicVoteRecordModel>> BuildVoteRecordsAsync(
+        long userEventId,
+        CancellationToken cancellationToken)
+    {
+        return await _dbContext.TblVotes
+            .AsNoTracking()
+            .Where(x => x.UserEventId == userEventId)
+            .OrderByDescending(x => x.VotedAt)
+            .ThenByDescending(x => x.Id)
+            .Select(x => new PublicVoteRecordModel
+            {
+                VoteId = x.Id,
+                ProjectId = x.ProjectId,
+                ProjectName = x.Project.Name,
+                ProjectTypeId = x.Project.ProjectTypeId,
+                ProjectTypeName = x.Project.ProjectType.Name,
+                VotedAt = x.VotedAt
+            })
+            .ToListAsync(cancellationToken);
     }
 
     private async Task<List<PublicProjectCategoryModel>> BuildCategoriesAsync(

@@ -57,26 +57,30 @@
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
-                @if (Model.IsVotingOpen && hasProjects)
+                @if (hasVerifiedAccess)
                 {
-                    if (hasVerifiedAccess)
+                    <a asp-action="Profile" asp-route-code="@Model.Code" class="btn btn-ghost">
+                        <i data-lucide="user-check"></i>
+                        <span>My Profile &amp; History</span>
+                    </a>
+                    if (Model.IsVotingOpen && hasProjects)
                     {
                         <a asp-action="Ballot" asp-route-code="@Model.Code" asp-route-step="0" class="btn btn-primary">
                             <i data-lucide="check-square"></i>
                             <span>Continue Voting</span>
                         </a>
                     }
-                    else
-                    {
-                        <a asp-action="Access" asp-route-code="@Model.Code" class="btn btn-primary">
-                            <i data-lucide="vote"></i>
-                            <span>Vote Now</span>
-                        </a>
-                    }
+                }
+                else
+                {
+                    <a asp-action="Index" asp-route-code="@Model.Code" class="btn btn-primary">
+                        <i data-lucide="vote"></i>
+                        <span>Sign In to Vote</span>
+                    </a>
                 }
                 <a asp-action="Index" class="btn btn-ghost">
                     <i data-lucide="arrow-left"></i>
-                    <span>Change Event</span>
+                    <span>Switch Event</span>
                 </a>
             </div>
         </div>
