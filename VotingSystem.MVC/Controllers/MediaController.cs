@@ -19,8 +19,9 @@ public class MediaController : Controller
         CancellationToken cancellationToken)
     {
         var safeFileName = Path.GetFileName(fileName);
+        var isMatchingFileName = string.Equals(safeFileName, fileName, StringComparison.Ordinal);
         if (string.IsNullOrWhiteSpace(safeFileName) ||
-            !string.Equals(safeFileName, fileName, StringComparison.Ordinal))
+            !isMatchingFileName)
         {
             return NotFound();
         }
@@ -39,14 +40,15 @@ public class MediaController : Controller
                 return NotFound();
             }
 
-            var contentType = response.Content.Headers.ContentType?.MediaType
-                ?? "application/octet-stream";
+            var contentType = response.Content.Headers.ContentType?.MediaType ??
+                "application/octet-stream";
             var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
             Response.RegisterForDispose(response);
             Response.Headers.CacheControl = "public, max-age=86400";
             return File(stream, contentType);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        catch (Exception ex) when (
+            ex is HttpRequestException or TaskCanceledException)
         {
             response?.Dispose();
             return NotFound();

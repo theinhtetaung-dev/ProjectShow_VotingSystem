@@ -12,7 +12,8 @@ public class PermissionCreateRequestModel
     public string? Description { get; set; }
 }
 
-public class PermissionUpdateRequestModel : PermissionCreateRequestModel
+public class PermissionUpdateRequestModel
+    : PermissionCreateRequestModel
 {
     public int Id { get; set; }
 }

@@ -25,7 +25,9 @@ public class RoleController : ControllerBase
         int pageSize = 10)
     {
         var response = await _roleService.GetRolelist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("{id:int}")]
@@ -38,8 +40,7 @@ public class RoleController : ControllerBase
 
     [HttpPost]
     [Permission(Permissions.RoleCreate, checkFromDb: true)]
-    public async Task<ActionResult<Result<RoleResponseModel>>> CreateRole(
-        [FromBody] RoleCreateRequestModel request)
+    public async Task<ActionResult<Result<RoleResponseModel>>> CreateRole([FromBody] RoleCreateRequestModel request)
     {
         var response = await _roleService.CreateRoleAsync(request);
         return response.ToActionResult();
@@ -47,8 +48,7 @@ public class RoleController : ControllerBase
 
     [HttpPatch]
     [Permission(Permissions.RoleUpdate, checkFromDb: true)]
-    public async Task<ActionResult<Result<RoleResponseModel>>> UpdateRole(
-        [FromBody] RoleUpdateRequestModel request)
+    public async Task<ActionResult<Result<RoleResponseModel>>> UpdateRole([FromBody] RoleUpdateRequestModel request)
     {
         var response = await _roleService.UpdateRole(request);
         return response.ToActionResult();

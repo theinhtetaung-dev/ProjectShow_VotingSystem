@@ -48,7 +48,8 @@ public abstract class EventRequestModel : IValidatableObject
 
         foreach (var (value, memberName, label) in halfHourFields)
         {
-            if (value.HasValue && !value.Value.IsHalfHourSlot())
+            if (value.HasValue &&
+                !value.Value.IsHalfHourSlot())
             {
                 yield return new ValidationResult(
                     $"{label} time must be on the hour or half-hour (:00 or :30).",
@@ -58,32 +59,25 @@ public abstract class EventRequestModel : IValidatableObject
 
         if (EndDate <= StartDate)
         {
-            yield return new ValidationResult(
-                "Event end must be later than event start.",
-                [nameof(EndDate)]);
+            yield return new ValidationResult("Event end must be later than event start.", [nameof(EndDate)]);
         }
 
         if (VotingEndAt <= VotingStartAt)
         {
-            yield return new ValidationResult(
-                "Voting end must be later than voting start.",
-                [nameof(VotingEndAt)]);
+            yield return new ValidationResult("Voting end must be later than voting start.", [nameof(VotingEndAt)]);
         }
 
-        if (VotingStartAt < StartDate || VotingEndAt > EndDate)
+        if (VotingStartAt < StartDate ||
+            VotingEndAt > EndDate)
         {
             if (VotingStartAt < StartDate)
             {
-                yield return new ValidationResult(
-                    "Voting start cannot be earlier than event start.",
-                    [nameof(VotingStartAt)]);
+                yield return new ValidationResult("Voting start cannot be earlier than event start.", [nameof(VotingStartAt)]);
             }
 
             if (VotingEndAt > EndDate)
             {
-                yield return new ValidationResult(
-                    "Voting end cannot be later than event end.",
-                    [nameof(VotingEndAt)]);
+                yield return new ValidationResult("Voting end cannot be later than event end.", [nameof(VotingEndAt)]);
             }
         }
 
@@ -97,11 +91,10 @@ public abstract class EventRequestModel : IValidatableObject
                 [missingMember]);
         }
 
-        if (ResultShowStartAt.HasValue && ResultShowEndAt <= ResultShowStartAt)
+        if (ResultShowStartAt.HasValue &&
+            ResultShowEndAt <= ResultShowStartAt)
         {
-            yield return new ValidationResult(
-                "Results show end must be later than results show start.",
-                [nameof(ResultShowEndAt)]);
+            yield return new ValidationResult("Results show end must be later than results show start.", [nameof(ResultShowEndAt)]);
         }
     }
 }

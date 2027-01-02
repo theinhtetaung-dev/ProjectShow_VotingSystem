@@ -23,13 +23,15 @@ public class ResultsController : Controller
     }
 
     [Permission(PermissionCodes.ResultView)]
-    public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> Index(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         try
         {
+            var url = $"{ResultApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}";
             var result = await _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<ResultResponseModel>>>(
-                    $"{ResultApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+                .GetFromJsonAsync<ApiResult<PageResult<ResultResponseModel>>>(url);
             if (result?.IsSuccess != true)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load results.";
@@ -46,7 +48,10 @@ public class ResultsController : Controller
     }
 
     [Permission(PermissionCodes.ResultCreate)]
-    public IActionResult Create() => View(new ResultCreateRequestModel { Version = 1 });
+    public IActionResult Create()
+    {
+        return View(new ResultCreateRequestModel { Version = 1 });
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -65,7 +70,8 @@ public class ResultsController : Controller
     public async Task<IActionResult> Edit(long id)
     {
         var result = await GetById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Result not found.");
         }
@@ -88,7 +94,9 @@ public class ResultsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.ResultUpdate)]
-    public async Task<IActionResult> Edit(long id, ResultUpdateRequestModel model)
+    public async Task<IActionResult> Edit(
+        long id,
+        ResultUpdateRequestModel model)
     {
         if (id != model.Id)
         {
@@ -120,9 +128,7 @@ public class ResultsController : Controller
                 .ReadFromJsonAsync<ApiResult<ResultResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? $"Unable to {operation} the result.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? $"Unable to {operation} the result.");
                 return errorView;
             }
 
@@ -132,9 +138,7 @@ public class ResultsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Result API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Result API. Please try again.");
             return errorView;
         }
     }
@@ -159,9 +163,15 @@ public class ResultsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            System.Text.Json.JsonException;
+    }
 
-    private void LogApiError(Exception ex) =>
+    private void LogApiError(Exception ex)
+    {
         _logger.LogError(ex, "A Result API request failed.");
+    }
 }

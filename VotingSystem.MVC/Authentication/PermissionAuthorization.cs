@@ -15,21 +15,33 @@ public static class ClaimsPrincipalExtensions
 {
     public static bool HasPermission(this ClaimsPrincipal? user, string permission)
     {
-        if (user?.Identity?.IsAuthenticated != true || string.IsNullOrWhiteSpace(permission))
+        if (user?.Identity?.IsAuthenticated != true ||
+            string.IsNullOrWhiteSpace(permission))
         {
             return false;
         }
 
-        return user.HasClaim(c =>
-            c.Type == AuthSession.PermissionClaimType &&
-            string.Equals(c.Value, permission, StringComparison.Ordinal));
+        foreach (var claim in user.Claims)
+        {
+            var isMatchingType = claim.Type == AuthSession.PermissionClaimType;
+            var isMatchingValue = string.Equals(claim.Value, permission, StringComparison.Ordinal);
+
+            if (isMatchingType &&
+                isMatchingValue)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static bool HasAnyPermission(
         this ClaimsPrincipal? user,
         params string[] permissions)
     {
-        if (permissions == null || permissions.Length == 0)
+        if (permissions == null ||
+            permissions.Length == 0)
         {
             return false;
         }
@@ -46,7 +58,9 @@ public static class ClaimsPrincipalExtensions
     }
 }
 
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
+[AttributeUsage(
+    AttributeTargets.Class | AttributeTargets.Method,
+    AllowMultiple = true)]
 public sealed class PermissionAttribute : TypeFilterAttribute
 {
     public PermissionAttribute(string permission)
@@ -129,9 +143,7 @@ public sealed class PermissionSyncMiddleware
         try
         {
             var client = httpClientFactory.CreateClient("VotingSystemApi");
-            using var response = await client.GetAsync(
-                "api/Auth/me/permissions",
-                context.RequestAborted);
+            using var response = await client.GetAsync("api/Auth/me/permissions", context.RequestAborted);
 
             if (response.StatusCode == HttpStatusCode.Unauthorized)
             {
@@ -145,9 +157,7 @@ public sealed class PermissionSyncMiddleware
                     return;
                 }
 
-                using var retryResponse = await client.GetAsync(
-                    "api/Auth/me/permissions",
-                    context.RequestAborted);
+                using var retryResponse = await client.GetAsync("api/Auth/me/permissions", context.RequestAborted);
                 await ApplyPermissionsResponseAsync(context, retryResponse);
                 return;
             }
@@ -155,7 +165,9 @@ public sealed class PermissionSyncMiddleware
             await ApplyPermissionsResponseAsync(context, response);
         }
         catch (Exception ex) when (
-            ex is HttpRequestException or TaskCanceledException or JsonException)
+            ex is HttpRequestException or
+            TaskCanceledException or
+            JsonException)
         {
             _logger.LogWarning(ex, "Live permission sync could not reach the API.");
         }
@@ -172,25 +184,38 @@ public sealed class PermissionSyncMiddleware
 
         var result = await response.Content
             .ReadFromJsonAsync<ApiResult<List<string>>>(context.RequestAborted);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return;
         }
 
-        var livePermissions = result.Data
-            .Where(p => !string.IsNullOrWhiteSpace(p))
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(p => p, StringComparer.Ordinal)
-            .ToList();
+        var livePermissionSet = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var permission in result.Data)
+        {
+            if (!string.IsNullOrWhiteSpace(permission))
+            {
+                livePermissionSet.Add(permission);
+            }
+        }
 
-        var existingPermissions = context.User.Claims
-            .Where(c => c.Type == AuthSession.PermissionClaimType)
-            .Select(c => c.Value)
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(p => p, StringComparer.Ordinal)
-            .ToList();
+        var livePermissions = new List<string>(livePermissionSet);
+        livePermissions.Sort(StringComparer.Ordinal);
 
-        if (livePermissions.SequenceEqual(existingPermissions, StringComparer.Ordinal))
+        var existingPermissionSet = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var claim in context.User.Claims)
+        {
+            if (claim.Type == AuthSession.PermissionClaimType)
+            {
+                existingPermissionSet.Add(claim.Value);
+            }
+        }
+
+        var existingPermissions = new List<string>(existingPermissionSet);
+        existingPermissions.Sort(StringComparer.Ordinal);
+
+        var permissionsMatch = livePermissions.SequenceEqual(existingPermissions, StringComparer.Ordinal);
+        if (permissionsMatch)
         {
             return;
         }
@@ -200,9 +225,18 @@ public sealed class PermissionSyncMiddleware
             return;
         }
 
-        var updatedIdentity = new ClaimsIdentity(
-            currentIdentity.Claims.Where(c => c.Type != AuthSession.PermissionClaimType),
-            currentIdentity.AuthenticationType ?? CookieAuthenticationDefaults.AuthenticationScheme);
+        var retainedClaims = new List<Claim>();
+        foreach (var claim in currentIdentity.Claims)
+        {
+            if (claim.Type != AuthSession.PermissionClaimType)
+            {
+                retainedClaims.Add(claim);
+            }
+        }
+
+        var authType = currentIdentity.AuthenticationType ??
+            CookieAuthenticationDefaults.AuthenticationScheme;
+        var updatedIdentity = new ClaimsIdentity(retainedClaims, authType);
         foreach (var permission in livePermissions)
         {
             updatedIdentity.AddClaim(new Claim(AuthSession.PermissionClaimType, permission));
@@ -211,21 +245,21 @@ public sealed class PermissionSyncMiddleware
         var updatedPrincipal = new ClaimsPrincipal(updatedIdentity);
         context.User = updatedPrincipal;
 
-        await context.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            updatedPrincipal);
+        await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, updatedPrincipal);
     }
 
     private static bool IsAnonymousEndpoint(HttpContext context)
     {
-        return context.GetEndpoint()?.Metadata.GetMetadata<IAllowAnonymous>() != null;
+        return context.GetEndpoint()?
+            .Metadata
+            .GetMetadata<IAllowAnonymous>() != null;
     }
 
     private static async Task SignOutAndRedirectAsync(HttpContext context)
     {
         await SignOutAsync(context);
-        context.Response.Redirect(
-            $"/Account?returnUrl={Uri.EscapeDataString(context.Request.Path)}");
+        var returnUrl = Uri.EscapeDataString(context.Request.Path);
+        context.Response.Redirect($"/Account?returnUrl={returnUrl}");
     }
 
     private static async Task SignOutAsync(HttpContext context)

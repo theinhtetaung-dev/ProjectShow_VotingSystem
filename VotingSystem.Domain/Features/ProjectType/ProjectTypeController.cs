@@ -25,7 +25,9 @@ public class ProjectTypeController : ControllerBase
         int pageSize = 10)
     {
         var response = await _projectTypeService.GetProjectTypelist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("{id:int}")]
@@ -38,8 +40,7 @@ public class ProjectTypeController : ControllerBase
 
     [HttpPost]
     [Permission(Permissions.ProjectTypeCreate)]
-    public async Task<ActionResult<Result<ProjectTypeResponseModel>>> CreateProjectType(
-        [FromBody] ProjectTypeCreateRequestModel request)
+    public async Task<ActionResult<Result<ProjectTypeResponseModel>>> CreateProjectType([FromBody] ProjectTypeCreateRequestModel request)
     {
         var response = await _projectTypeService.CreateProjectTypeAsync(request);
         return response.ToActionResult();
@@ -47,8 +48,7 @@ public class ProjectTypeController : ControllerBase
 
     [HttpPatch]
     [Permission(Permissions.ProjectTypeUpdate)]
-    public async Task<ActionResult<Result<ProjectTypeResponseModel>>> UpdateProjectType(
-        [FromBody] ProjectTypeUpdateRequestModel request)
+    public async Task<ActionResult<Result<ProjectTypeResponseModel>>> UpdateProjectType([FromBody] ProjectTypeUpdateRequestModel request)
     {
         var response = await _projectTypeService.UpdateProjectType(request);
         return response.ToActionResult();

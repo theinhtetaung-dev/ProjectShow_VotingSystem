@@ -25,7 +25,9 @@ public class EventController : ControllerBase
         int pageSize = 10)
     {
         var response = await _eventService.GetEventlist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("{id:long}")]
@@ -38,8 +40,7 @@ public class EventController : ControllerBase
 
     [HttpGet("{id:long}/dashboard")]
     [Permission(Permissions.EventView)]
-    public async Task<ActionResult<Result<EventDashboardResponseModel>>> GetEventDashboard(
-        long id)
+    public async Task<ActionResult<Result<EventDashboardResponseModel>>> GetEventDashboard(long id)
     {
         var response = await _eventService.GetEventDashboard(id);
         return response.ToActionResult();
@@ -47,8 +48,7 @@ public class EventController : ControllerBase
 
     [HttpPost]
     [Permission(Permissions.EventCreate)]
-    public async Task<ActionResult<Result<EventResponseModel>>> CreateEvent(
-        [FromBody] EventCreateRequestModel request)
+    public async Task<ActionResult<Result<EventResponseModel>>> CreateEvent([FromBody] EventCreateRequestModel request)
     {
         var response = await _eventService.CreateEventAsync(request);
         return response.ToActionResult();
@@ -56,8 +56,7 @@ public class EventController : ControllerBase
 
     [HttpPatch]
     [Permission(Permissions.EventUpdate)]
-    public async Task<ActionResult<Result<EventResponseModel>>> UpdateEvent(
-        [FromBody] EventUpdateRequestModel request)
+    public async Task<ActionResult<Result<EventResponseModel>>> UpdateEvent([FromBody] EventUpdateRequestModel request)
     {
         var response = await _eventService.UpdateEvent(request);
         return response.ToActionResult();

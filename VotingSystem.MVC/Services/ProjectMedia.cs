@@ -15,13 +15,15 @@ public static class ProjectMedia
             return null;
         }
 
-        if (photoUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
-            photoUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        var isExternalUrl = photoUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            photoUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+        if (isExternalUrl)
         {
             return photoUrl;
         }
 
-        if (photoUrl.StartsWith(LocalUploadPrefix, StringComparison.OrdinalIgnoreCase))
+        var isLocalUpload = photoUrl.StartsWith(LocalUploadPrefix, StringComparison.OrdinalIgnoreCase);
+        if (isLocalUpload)
         {
             var fileName = Path.GetFileName(photoUrl);
             if (!string.IsNullOrWhiteSpace(fileName))
@@ -61,14 +63,18 @@ public static class ProjectMedia
         formData.Add(new StringContent(teamName ?? string.Empty), "TeamName");
         formData.Add(new StringContent(description ?? string.Empty), "Description");
 
-        if (photoFile != null && photoFile.Length > 0)
+        if (photoFile != null &&
+            photoFile.Length > 0)
         {
             var fileContent = new StreamContent(photoFile.OpenReadStream());
             var mediaType = string.IsNullOrWhiteSpace(photoFile.ContentType)
                 ? "application/octet-stream"
                 : photoFile.ContentType;
             fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse(mediaType);
-            formData.Add(fileContent, "PhotoFile", Path.GetFileName(photoFile.FileName));
+            formData.Add(
+                fileContent,
+                "PhotoFile",
+                Path.GetFileName(photoFile.FileName));
         }
 
         return formData;

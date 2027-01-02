@@ -33,7 +33,9 @@ public class ProjectTypeService : IProjectTypeService
                 });
             }
 
-            string message = projectTypes.Count == 0 ? "No project types found." : "Success";
+            string message = projectTypes.Count == 0
+                ? "No project types found."
+                : "Success";
             return Result<List<ProjectTypeResponseModel>>.Success(resModel, message);
         }
         catch (Exception ex)
@@ -71,37 +73,36 @@ public class ProjectTypeService : IProjectTypeService
     #endregion
 
     #region Create Project Type
-    public async Task<Result<ProjectTypeResponseModel>> CreateProjectTypeAsync(
-        ProjectTypeCreateRequestModel request)
+    public async Task<Result<ProjectTypeResponseModel>> CreateProjectTypeAsync(ProjectTypeCreateRequestModel request)
     {
         try
         {
             if (!request.Name.IsValidRequiredString(50))
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Name is required and must not exceed 50 characters.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Name is required and must not exceed 50 characters.");
             }
 
             if (!request.Code.IsValidRequiredString(50))
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Code is required and must not exceed 50 characters.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Code is required and must not exceed 50 characters.");
             }
 
             var nameExists = await _dbContext.TblProjectTypes
                 .AnyAsync(x => x.Name == request.Name);
             if (nameExists)
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Project type name already exists.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Project type name already exists.");
             }
 
             var codeExists = await _dbContext.TblProjectTypes
                 .AnyAsync(x => x.Code == request.Code);
             if (codeExists)
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Project type code already exists.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Project type code already exists.");
             }
 
             var newProjectType = new TblProjectType
@@ -120,9 +121,8 @@ public class ProjectTypeService : IProjectTypeService
                 Name = newProjectType.Name,
                 Code = newProjectType.Code
             };
-            return Result<ProjectTypeResponseModel>.Success(
-                resModel,
-                "Project type created successfully.");
+            return Result<ProjectTypeResponseModel>
+                .Success(resModel, "Project type created successfully.");
         }
         catch (Exception ex)
         {
@@ -132,8 +132,7 @@ public class ProjectTypeService : IProjectTypeService
     #endregion
 
     #region Update Project Type
-    public async Task<Result<ProjectTypeResponseModel>> UpdateProjectType(
-        ProjectTypeUpdateRequestModel request)
+    public async Task<Result<ProjectTypeResponseModel>> UpdateProjectType(ProjectTypeUpdateRequestModel request)
     {
         try
         {
@@ -144,32 +143,36 @@ public class ProjectTypeService : IProjectTypeService
                 return Result<ProjectTypeResponseModel>.NotFound("Item Not Found!");
             }
 
-            if (request.Name != null && !request.Name.IsValidRequiredString(50))
+            if (request.Name != null &&
+                !request.Name.IsValidRequiredString(50))
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Name is required and must not exceed 50 characters.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Name is required and must not exceed 50 characters.");
             }
 
-            if (request.Code != null && !request.Code.IsValidRequiredString(50))
+            if (request.Code != null &&
+                !request.Code.IsValidRequiredString(50))
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Code is required and must not exceed 50 characters.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Code is required and must not exceed 50 characters.");
             }
 
             var nameExists = await _dbContext.TblProjectTypes
                 .AnyAsync(x => x.Name == request.Name && x.Id != request.Id);
-            if (request.Name != null && nameExists)
+            if (request.Name != null &&
+                nameExists)
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Project type name already exists.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Project type name already exists.");
             }
 
             var codeExists = await _dbContext.TblProjectTypes
                 .AnyAsync(x => x.Code == request.Code && x.Id != request.Id);
-            if (request.Code != null && codeExists)
+            if (request.Code != null &&
+                codeExists)
             {
-                return Result<ProjectTypeResponseModel>.ValidationError(
-                    "Project type code already exists.");
+                return Result<ProjectTypeResponseModel>
+                    .ValidationError("Project type code already exists.");
             }
 
             if (request.Name != null)
@@ -182,7 +185,8 @@ public class ProjectTypeService : IProjectTypeService
                 projectType.Code = request.Code;
             }
 
-            var hasUpdates = request.Name != null || request.Code != null;
+            var hasUpdates = request.Name != null ||
+                request.Code != null;
             if (hasUpdates)
             {
                 await _dbContext.SaveChangesAsync();
@@ -194,9 +198,8 @@ public class ProjectTypeService : IProjectTypeService
                 Name = projectType.Name,
                 Code = projectType.Code
             };
-            return Result<ProjectTypeResponseModel>.Success(
-                resModel,
-                "Project type updated successfully.");
+            return Result<ProjectTypeResponseModel>
+                .Success(resModel, "Project type updated successfully.");
         }
         catch (Exception ex)
         {
@@ -221,8 +224,8 @@ public class ProjectTypeService : IProjectTypeService
             projectType.IsActive = false;
             await _dbContext.SaveChangesAsync();
 
-            return Result<ProjectTypeResponseModel>.DeleteSuccess(
-                "Project type deleted successfully.");
+            return Result<ProjectTypeResponseModel>
+                .DeleteSuccess("Project type deleted successfully.");
         }
         catch (Exception ex)
         {

@@ -2,26 +2,57 @@
 @{
     var notifications = new List<object>();
 
-    if (TempData["SuccessMessage"] is string success && !string.IsNullOrWhiteSpace(success))
+    if (TempData["SuccessMessage"] is string success &&
+        !string.IsNullOrWhiteSpace(success))
     {
-        notifications.Add(new { icon = "success", title = "Success", message = success, toast = true });
+        notifications.Add(new
+        {
+            icon = "success",
+            title = "Success",
+            message = success,
+            toast = true
+        });
     }
 
-    if (TempData["ErrorMessage"] is string error && !string.IsNullOrWhiteSpace(error))
+    if (TempData["ErrorMessage"] is string error &&
+        !string.IsNullOrWhiteSpace(error))
     {
-        notifications.Add(new { icon = "error", title = "Something went wrong", message = error, toast = false });
+        notifications.Add(new
+        {
+            icon = "error",
+            title = "Something went wrong",
+            message = error,
+            toast = false
+        });
     }
 
-    var validationErrors = ViewData.ModelState.Values
-        .SelectMany(entry => entry.Errors)
-        .Select(entry => entry.ErrorMessage)
-        .Where(message => !string.IsNullOrWhiteSpace(message))
-        .Distinct()
-        .ToArray();
-
-    if (validationErrors.Length > 0)
+    var seenErrors = new HashSet<string>();
+    var validationErrors = new List<string>();
+    foreach (var entry in ViewData.ModelState.Values)
     {
-        notifications.Add(new { icon = "warning", title = "Please check your input", message = string.Join("\n", validationErrors), toast = false });
+        foreach (var modelError in entry.Errors)
+        {
+            if (string.IsNullOrWhiteSpace(modelError.ErrorMessage))
+            {
+                continue;
+            }
+
+            if (seenErrors.Add(modelError.ErrorMessage))
+            {
+                validationErrors.Add(modelError.ErrorMessage);
+            }
+        }
+    }
+
+    if (validationErrors.Count > 0)
+    {
+        notifications.Add(new
+        {
+            icon = "warning",
+            title = "Please check your input",
+            message = string.Join("\n", validationErrors),
+            toast = false
+        });
     }
 }
 <script id="page-notifications" type="application/json">@Html.Raw(JsonSerializer.Serialize(notifications))</script>

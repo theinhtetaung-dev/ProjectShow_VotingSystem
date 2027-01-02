@@ -22,8 +22,8 @@ public class DashboardService : IDashboardService
         {
             if (!userId.IsPositive())
             {
-                return Result<DashboardSummaryResponseModel>.ValidationError(
-                    "Invalid authenticated user.");
+                return Result<DashboardSummaryResponseModel>
+                    .ValidationError("Invalid authenticated user.");
             }
 
             var roleName = await _dbContext.TblUsers
@@ -39,8 +39,8 @@ public class DashboardService : IDashboardService
 
             if (roleName == null)
             {
-                return Result<DashboardSummaryResponseModel>.ValidationError(
-                    "Authenticated user is not active.");
+                return Result<DashboardSummaryResponseModel>
+                    .ValidationError("Authenticated user is not active.");
             }
 
             var isSuperAdmin = string.Equals(roleName, "SuperAdmin", StringComparison.OrdinalIgnoreCase);
@@ -52,15 +52,24 @@ public class DashboardService : IDashboardService
 
             var projectsQuery = _dbContext.TblProjects
                 .AsNoTracking()
-                .Where(p => !p.DeleteFlag && !p.Event.DeleteFlag && !p.ProjectType.DeleteFlag);
+                .Where(p =>
+                    !p.DeleteFlag &&
+                    !p.Event.DeleteFlag &&
+                    !p.ProjectType.DeleteFlag);
 
             var votesQuery = _dbContext.TblVotes
                 .AsNoTracking()
-                .Where(v => !v.Project.DeleteFlag && !v.Project.Event.DeleteFlag && !v.UserEvent.DeleteFlag);
+                .Where(v =>
+                    !v.Project.DeleteFlag &&
+                    !v.Project.Event.DeleteFlag &&
+                    !v.UserEvent.DeleteFlag);
 
             var resultsQuery = _dbContext.TblResults
                 .AsNoTracking()
-                .Where(r => !r.DeleteFlag && !r.Event.DeleteFlag && !r.Project.DeleteFlag);
+                .Where(r =>
+                    !r.DeleteFlag &&
+                    !r.Event.DeleteFlag &&
+                    !r.Project.DeleteFlag);
 
             var participantsQuery = _dbContext.TblUserEvents
                 .AsNoTracking()
@@ -70,7 +79,10 @@ public class DashboardService : IDashboardService
             {
                 var assignedEventIds = _dbContext.TblAdminEvents
                     .AsNoTracking()
-                    .Where(ae => ae.AdminUserId == userId && ae.IsActive && !ae.DeleteFlag)
+                    .Where(ae =>
+                        ae.AdminUserId == userId &&
+                        ae.IsActive &&
+                        !ae.DeleteFlag)
                     .Select(ae => ae.EventId);
 
                 eventsQuery = eventsQuery.Where(e => assignedEventIds.Contains(e.Id));
@@ -83,7 +95,10 @@ public class DashboardService : IDashboardService
             {
                 var participantEventIds = _dbContext.TblUserEvents
                     .AsNoTracking()
-                    .Where(ue => ue.UserId == userId && ue.IsActive && !ue.DeleteFlag)
+                    .Where(ue =>
+                        ue.UserId == userId &&
+                        ue.IsActive &&
+                        !ue.DeleteFlag)
                     .Select(ue => ue.EventId);
 
                 eventsQuery = eventsQuery.Where(e => participantEventIds.Contains(e.Id));
@@ -144,17 +159,51 @@ public class DashboardService : IDashboardService
 
             var now = DateTime.Now;
             var hasEvents = await eventsQuery.AnyAsync(cancellationToken);
-            var hasRegistrations = hasEvents &&
-                (await projectsQuery.AnyAsync(cancellationToken) ||
-                 await participantsQuery.AnyAsync(cancellationToken));
-            var hasVotingActivity = hasEvents &&
-                (await votesQuery.AnyAsync(cancellationToken) ||
-                 await eventsQuery.AnyAsync(
-                     e => e.IsActive && (e.Status == "Active" || (e.VotingStartAt <= now && now <= e.VotingEndAt)),
-                     cancellationToken));
-            var hasPublishedResults = hasEvents &&
-                (await resultsQuery.AnyAsync(r => r.PublishedAt != null, cancellationToken) ||
-                 await eventsQuery.AnyAsync(e => e.Status == "Published", cancellationToken));
+
+            var hasRegistrations = false;
+            var hasVotingActivity = false;
+            var hasPublishedResults = false;
+            if (hasEvents)
+            {
+                var hasProjects = await projectsQuery.AnyAsync(cancellationToken);
+                if (hasProjects)
+                {
+                    hasRegistrations = true;
+                }
+                else
+                {
+                    hasRegistrations = await participantsQuery.AnyAsync(cancellationToken);
+                }
+
+                var hasVotes = await votesQuery.AnyAsync(cancellationToken);
+                if (hasVotes)
+                {
+                    hasVotingActivity = true;
+                }
+                else
+                {
+                    hasVotingActivity = await eventsQuery.AnyAsync(
+                        e => e.IsActive &&
+                            (e.Status == "Active" ||
+                                (e.VotingStartAt <= now &&
+                                    now <= e.VotingEndAt)),
+                        cancellationToken);
+                }
+
+                var hasPublishedResultRows = await resultsQuery.AnyAsync(
+                    r => r.PublishedAt != null,
+                    cancellationToken);
+                if (hasPublishedResultRows)
+                {
+                    hasPublishedResults = true;
+                }
+                else
+                {
+                    hasPublishedResults = await eventsQuery.AnyAsync(
+                        e => e.Status == "Published",
+                        cancellationToken);
+                }
+            }
 
             var summary = new DashboardSummaryResponseModel
             {

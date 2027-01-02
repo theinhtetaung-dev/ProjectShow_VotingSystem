@@ -3,7 +3,11 @@
     ViewData["Title"] = "Voting";
     var canCastVote = User.HasPermission(PermissionCodes.VotingCast);
     var projects = ViewBag.Projects as List<ProjectResponseModel> ?? [];
-    var projectLookup = projects.ToDictionary(p => p.Id, p => p);
+    var projectLookup = new Dictionary<long, ProjectResponseModel>();
+    foreach (var project in projects)
+    {
+        projectLookup[project.Id] = project;
+    }
 }
 
 <div class="view is-active">

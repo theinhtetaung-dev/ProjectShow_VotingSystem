@@ -58,11 +58,11 @@ public sealed class AuthController : ControllerBase
 
     [Authorize]
     [HttpPost("logout-all")]
-    public async Task<ActionResult<Result<LogoutResponseModel>>> LogoutAll(
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<Result<LogoutResponseModel>>> LogoutAll(CancellationToken cancellationToken)
     {
         var subject = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        if (!long.TryParse(subject, out var userId))
+        var isValidUserId = long.TryParse(subject, out var userId);
+        if (!isValidUserId)
         {
             return Unauthorized();
         }
@@ -76,16 +76,18 @@ public sealed class AuthController : ControllerBase
 
     [Authorize]
     [HttpGet("me/permissions")]
-    public async Task<ActionResult<Result<List<string>>>> GetCurrentPermissions(
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<Result<List<string>>>> GetCurrentPermissions(CancellationToken cancellationToken)
     {
         var subject = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        if (!long.TryParse(subject, out var userId))
+        var isValidUserId = long.TryParse(subject, out var userId);
+        if (!isValidUserId)
         {
             return Unauthorized();
         }
 
-        var response = await _authService.GetCurrentPermissionsAsync(userId, cancellationToken);
+        var response = await _authService.GetCurrentPermissionsAsync(
+            userId,
+            cancellationToken);
         return response.ToActionResult();
     }
 
@@ -94,12 +96,14 @@ public sealed class AuthController : ControllerBase
         return HttpContext.Connection.RemoteIpAddress?.ToString();
     }
 
-    private ActionResult<Result<AuthResponseModel>> ToAuthActionResult(
-        Result<AuthResponseModel> response)
+    private ActionResult<Result<AuthResponseModel>> ToAuthActionResult(Result<AuthResponseModel> response)
     {
+        var isInvalidCredentialsMessage =
+            response.Message == "Invalid email or password." ||
+            response.Message == "Invalid or expired refresh token.";
+
         if (response.IsValidationError() &&
-            (response.Message == "Invalid email or password." ||
-                response.Message == "Invalid or expired refresh token."))
+            isInvalidCredentialsMessage)
         {
             return Unauthorized(response);
         }

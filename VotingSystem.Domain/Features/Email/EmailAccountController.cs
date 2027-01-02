@@ -26,10 +26,10 @@ public class EmailAccountController : ControllerBase
         bool? isActive = null,
         CancellationToken cancellationToken = default)
     {
-        var response = await _emailAccountService.GetEmailAccountsAsync(
-            isActive,
-            cancellationToken);
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        var response = await _emailAccountService.GetEmailAccountsAsync(isActive, cancellationToken);
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("{id:long}")]
@@ -48,9 +48,7 @@ public class EmailAccountController : ControllerBase
         [FromBody] EmailAccountCreateRequestModel request,
         CancellationToken cancellationToken = default)
     {
-        var response = await _emailAccountService.CreateEmailAccountAsync(
-            request,
-            cancellationToken);
+        var response = await _emailAccountService.CreateEmailAccountAsync(request, cancellationToken);
         return response.ToActionResult();
     }
 
@@ -60,9 +58,7 @@ public class EmailAccountController : ControllerBase
         [FromBody] EmailAccountUpdateRequestModel request,
         CancellationToken cancellationToken = default)
     {
-        var response = await _emailAccountService.UpdateEmailAccountAsync(
-            request,
-            cancellationToken);
+        var response = await _emailAccountService.UpdateEmailAccountAsync(request, cancellationToken);
         return response.ToActionResult();
     }
 

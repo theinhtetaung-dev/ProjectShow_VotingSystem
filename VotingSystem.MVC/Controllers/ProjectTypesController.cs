@@ -23,13 +23,15 @@ public class ProjectTypesController : Controller
     }
 
     [Permission(PermissionCodes.ProjectTypeView)]
-    public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> Index(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         try
         {
+            var url = $"{ProjectTypeApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}";
             var result = await _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<ProjectTypeResponseModel>>>(
-                    $"{ProjectTypeApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+                .GetFromJsonAsync<ApiResult<PageResult<ProjectTypeResponseModel>>>(url);
             if (result?.IsSuccess != true)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load projecttypes.";
@@ -41,14 +43,16 @@ public class ProjectTypesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the ProjectType API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the ProjectType API. Please try again.";
             return View(new PageResult<ProjectTypeResponseModel>());
         }
     }
 
     [Permission(PermissionCodes.ProjectTypeCreate)]
-    public IActionResult Create() => View(new ProjectTypeCreateRequestModel());
+    public IActionResult Create()
+    {
+        return View(new ProjectTypeCreateRequestModel());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -67,9 +71,7 @@ public class ProjectTypesController : Controller
                 .ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to create the projecttype.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the projecttype.");
                 return View(model);
             }
 
@@ -79,9 +81,7 @@ public class ProjectTypesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the ProjectType API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the ProjectType API. Please try again.");
             return View(model);
         }
     }
@@ -90,7 +90,8 @@ public class ProjectTypesController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var result = await GetById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "ProjectType not found.");
         }
@@ -107,7 +108,9 @@ public class ProjectTypesController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.ProjectTypeUpdate)]
-    public async Task<IActionResult> Edit(int id, ProjectTypeUpdateRequestModel model)
+    public async Task<IActionResult> Edit(
+        int id,
+        ProjectTypeUpdateRequestModel model)
     {
         if (id != model.Id)
         {
@@ -126,9 +129,7 @@ public class ProjectTypesController : Controller
                 .ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to update the projecttype.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the projecttype.");
                 return View(model);
             }
 
@@ -138,9 +139,7 @@ public class ProjectTypesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the ProjectType API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the ProjectType API. Please try again.");
             return View(model);
         }
     }
@@ -149,7 +148,8 @@ public class ProjectTypesController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var result = await GetById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "ProjectType not found.");
         }
@@ -168,14 +168,15 @@ public class ProjectTypesController : Controller
             var response = await _httpClient.DeleteAsync($"{ProjectTypeApiUrl}/{id}");
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<ProjectTypeResponseModel>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Unable to delete the projecttype.";
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the ProjectType API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the ProjectType API. Please try again.";
         }
 
         return RedirectToAction(nameof(Index));
@@ -201,8 +202,12 @@ public class ProjectTypesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            System.Text.Json.JsonException;
+    }
 
     private void LogApiError(Exception ex)
     {

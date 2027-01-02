@@ -23,9 +23,15 @@ public class HttpContextAuditActorProvider : IAuditActorProvider
                 return null;
             }
 
-            var value = user.FindFirstValue(ClaimTypes.NameIdentifier)
-                ?? user.FindFirstValue("sub");
-            return long.TryParse(value, out var userId) ? userId : null;
+            var value = user.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                user.FindFirstValue("sub");
+            var isValidUserId = long.TryParse(value, out var userId);
+            if (isValidUserId)
+            {
+                return userId;
+            }
+
+            return null;
         }
     }
 }

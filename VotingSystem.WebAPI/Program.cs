@@ -20,19 +20,23 @@ try
     Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "projects"));
     builder.Environment.WebRootPath = webRootPath;
 
-    builder.Host.UseSerilog((context, services, configuration) => configuration
-        .ReadFrom.Configuration(context.Configuration)
-        .ReadFrom.Services(services)
-        .Enrich.FromLogContext());
+    builder.Host.UseSerilog((context, services, configuration) =>
+    {
+        configuration
+            .ReadFrom.Configuration(context.Configuration)
+            .ReadFrom.Services(services)
+            .Enrich.FromLogContext();
+    });
 
     // Add services to the container.
-    builder.Services.AddControllers()
+    builder.Services
+        .AddControllers()
         .AddApplicationPart(typeof(EventController).Assembly);
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen();
-    builder.Services.AddDataProtection()
-        .PersistKeysToFileSystem(new DirectoryInfo(
-            Path.Combine(builder.Environment.ContentRootPath, ".keys")));
+    builder.Services
+        .AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath, ".keys")));
     builder.AddDomain();
 
     var app = builder.Build();
@@ -51,12 +55,14 @@ try
         app.MapSwagger("/openapi/{documentName}.json")
             .AllowAnonymous();
         app.MapScalarApiReference(options =>
-            options.WithTitle("Voting System API"))
+        {
+            options.WithTitle("Voting System API");
+        })
             .AllowAnonymous();
     }
 
-    // MVC uses the local HTTP endpoint during development. Redirecting that request
-    // to another scheme/port can remove its Bearer Authorization header.
+    // MVC uses the local HTTP endpoint during development. Redirecting
+    // that request to another scheme/port can drop its Bearer header.
     if (!app.Environment.IsDevelopment())
     {
         app.UseHttpsRedirection();
@@ -67,12 +73,16 @@ try
     app.UseAuthentication();
     app.UseAuthorization();
 
-    app.MapGet("/health", () => Results.Ok(new
+    app.MapGet("/health", () =>
     {
-        status = "Healthy",
-        service = "Voting System API",
-        utcTime = DateTime.UtcNow
-    })).AllowAnonymous();
+        return Results.Ok(new
+        {
+            status = "Healthy",
+            service = "Voting System API",
+            utcTime = DateTime.UtcNow
+        });
+    })
+        .AllowAnonymous();
 
     app.MapControllers();
 

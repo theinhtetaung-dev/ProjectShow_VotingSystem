@@ -25,7 +25,9 @@ public class PermissionController : ControllerBase
         int pageSize = 10)
     {
         var response = await _permissionService.GetPermissionlist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("{id:int}")]
@@ -38,8 +40,7 @@ public class PermissionController : ControllerBase
 
     [HttpPost]
     [Permission(Permissions.PermissionCreate, checkFromDb: true)]
-    public async Task<ActionResult<Result<PermissionResponseModel>>> CreatePermission(
-        [FromBody] PermissionCreateRequestModel request)
+    public async Task<ActionResult<Result<PermissionResponseModel>>> CreatePermission([FromBody] PermissionCreateRequestModel request)
     {
         var response = await _permissionService.CreatePermissionAsync(request);
         return response.ToActionResult();
@@ -47,8 +48,7 @@ public class PermissionController : ControllerBase
 
     [HttpPatch]
     [Permission(Permissions.PermissionUpdate, checkFromDb: true)]
-    public async Task<ActionResult<Result<PermissionResponseModel>>> UpdatePermission(
-        [FromBody] PermissionUpdateRequestModel request)
+    public async Task<ActionResult<Result<PermissionResponseModel>>> UpdatePermission([FromBody] PermissionUpdateRequestModel request)
     {
         var response = await _permissionService.UpdatePermission(request);
         return response.ToActionResult();

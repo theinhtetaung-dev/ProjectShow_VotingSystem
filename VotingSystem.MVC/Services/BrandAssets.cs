@@ -59,10 +59,8 @@ public static class BrandAssets
         bool HasCustomBackground) Resolve(IWebHostEnvironment env)
     {
         var webRoot = env.WebRootPath ?? string.Empty;
-        var customLogo = LogoCandidates.FirstOrDefault(path =>
-            File.Exists(Path.Combine(webRoot, path.Replace('/', Path.DirectorySeparatorChar))));
-        var customBg = BackgroundCandidates.FirstOrDefault(path =>
-            File.Exists(Path.Combine(webRoot, path.Replace('/', Path.DirectorySeparatorChar))));
+        var customLogo = FindFirstExistingAsset(webRoot, LogoCandidates);
+        var customBg = FindFirstExistingAsset(webRoot, BackgroundCandidates);
 
         var logoRel = customLogo ?? "images/rway-hkyaal-logo.svg";
         var bgRel = customBg ?? "images/building-bg.svg";
@@ -75,13 +73,40 @@ public static class BrandAssets
             customBg is not null);
     }
 
-    private static string GetMimeType(string path) =>
-        Path.GetExtension(path).ToLowerInvariant() switch
+    private static string? FindFirstExistingAsset(
+        string webRoot,
+        string[] candidates)
+    {
+        foreach (var path in candidates)
         {
-            ".jpg" or ".jpeg" => "image/jpeg",
-            ".png" => "image/png",
-            ".webp" => "image/webp",
-            ".ico" => "image/x-icon",
-            _ => "image/svg+xml"
-        };
+            var normalizedPath = path.Replace('/', Path.DirectorySeparatorChar);
+            var fullPath = Path.Combine(webRoot, normalizedPath);
+            if (File.Exists(fullPath))
+            {
+                return path;
+            }
+        }
+
+        return null;
+    }
+
+    private static string GetMimeType(string path)
+    {
+        var extension = Path.GetExtension(path)
+            .ToLowerInvariant();
+        switch (extension)
+        {
+            case ".jpg":
+            case ".jpeg":
+                return "image/jpeg";
+            case ".png":
+                return "image/png";
+            case ".webp":
+                return "image/webp";
+            case ".ico":
+                return "image/x-icon";
+            default:
+                return "image/svg+xml";
+        }
+    }
 }

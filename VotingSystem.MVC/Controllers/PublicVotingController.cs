@@ -53,7 +53,8 @@ public class PublicVotingController : Controller
             model.Email,
             model.AccessCode,
             cancellationToken);
-        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
+        if (verifyResult?.IsSuccess != true ||
+            verifyResult.Data == null)
         {
             ModelState.AddModelError(
                 string.Empty,
@@ -68,16 +69,20 @@ public class PublicVotingController : Controller
     }
 
     [HttpGet("vote/{code}")]
-    public async Task<IActionResult> Event(string code, CancellationToken cancellationToken)
+    public async Task<IActionResult> Event(
+        string code,
+        CancellationToken cancellationToken)
     {
         var eventResult = await FetchPublicEventAsync(code, cancellationToken);
-        if (eventResult?.IsSuccess != true || eventResult.Data == null)
+        if (eventResult?.IsSuccess != true ||
+            eventResult.Data == null)
         {
             TempData["ErrorMessage"] = eventResult?.Message ?? "Event not found.";
             return RedirectToAction(nameof(Index), new { code });
         }
 
-        ViewBag.HasVerifiedAccess = LoadCredentials(eventResult.Data.Code) != null;
+        var existingCredentials = LoadCredentials(eventResult.Data.Code);
+        ViewBag.HasVerifiedAccess = existingCredentials != null;
 
         return View(eventResult.Data);
     }
@@ -94,7 +99,8 @@ public class PublicVotingController : Controller
         CancellationToken cancellationToken = default)
     {
         var (session, _, redirect) = await LoadVerifiedSessionAsync(code, cancellationToken);
-        if (redirect != null || session == null)
+        if (redirect != null ||
+            session == null)
         {
             return redirect!;
         }
@@ -110,7 +116,8 @@ public class PublicVotingController : Controller
         CancellationToken cancellationToken = default)
     {
         var (session, _, redirect) = await LoadVerifiedSessionAsync(code, cancellationToken);
-        if (redirect != null || session == null)
+        if (redirect != null ||
+            session == null)
         {
             return redirect!;
         }
@@ -138,7 +145,9 @@ public class PublicVotingController : Controller
         CancellationToken cancellationToken = default)
     {
         var (session, credentials, redirect) = await LoadVerifiedSessionAsync(code, cancellationToken);
-        if (redirect != null || session == null || credentials == null)
+        if (redirect != null ||
+            session == null ||
+            credentials == null)
         {
             return redirect!;
         }
@@ -149,7 +158,16 @@ public class PublicVotingController : Controller
             return eligibilityRedirect;
         }
 
-        var category = session.Categories.FirstOrDefault(c => c.ProjectTypeId == projectTypeId);
+        PublicProjectCategoryModel? category = null;
+        foreach (var item in session.Categories)
+        {
+            if (item.ProjectTypeId == projectTypeId)
+            {
+                category = item;
+                break;
+            }
+        }
+
         if (category == null)
         {
             TempData["ErrorMessage"] = "Selected category was not found for this event.";
@@ -160,47 +178,112 @@ public class PublicVotingController : Controller
         if (rawIds.Count == 0)
         {
             TempData["ErrorMessage"] = $"Please select at least one project in {category.ProjectTypeName}.";
-            return RedirectToAction(nameof(Ballot), new { code = session.EventCode, projectTypeId = category.ProjectTypeId });
+            return RedirectToAction(
+                nameof(Ballot),
+                new
+                {
+                    code = session.EventCode,
+                    projectTypeId = category.ProjectTypeId
+                });
         }
 
-        if (rawIds.Any(id => id <= 0))
+        var uniqueSelectedIds = new HashSet<long>();
+        foreach (var id in rawIds)
         {
-            TempData["ErrorMessage"] = "One or more selected projects are invalid.";
-            return RedirectToAction(nameof(Ballot), new { code = session.EventCode, projectTypeId = category.ProjectTypeId });
-        }
+            if (id <= 0)
+            {
+                TempData["ErrorMessage"] = "One or more selected projects are invalid.";
+                return RedirectToAction(
+                    nameof(Ballot),
+                    new
+                    {
+                        code = session.EventCode,
+                        projectTypeId = category.ProjectTypeId
+                    });
+            }
 
-        if (rawIds.Count != rawIds.Distinct().Count())
-        {
-            TempData["ErrorMessage"] = "Duplicate project selection is not allowed.";
-            return RedirectToAction(nameof(Ballot), new { code = session.EventCode, projectTypeId = category.ProjectTypeId });
+            if (!uniqueSelectedIds.Add(id))
+            {
+                TempData["ErrorMessage"] = "Duplicate project selection is not allowed.";
+                return RedirectToAction(
+                    nameof(Ballot),
+                    new
+                    {
+                        code = session.EventCode,
+                        projectTypeId = category.ProjectTypeId
+                    });
+            }
         }
 
         if (category.RemainingVotes <= 0)
         {
             TempData["ErrorMessage"] = $"You have already used all {category.VoteLimit} vote(s) in {category.ProjectTypeName}.";
-            return RedirectToAction(nameof(Ballot), new { code = session.EventCode, projectTypeId = category.ProjectTypeId });
+            return RedirectToAction(
+                nameof(Ballot),
+                new
+                {
+                    code = session.EventCode,
+                    projectTypeId = category.ProjectTypeId
+                });
         }
 
-        var categoryProjectIds = category.Projects.Select(p => p.Id).ToHashSet();
-        if (rawIds.Any(id => !categoryProjectIds.Contains(id)))
+        var categoryProjectIds = new HashSet<long>();
+        var projectLookup = new Dictionary<long, PublicProjectItemModel>();
+        foreach (var project in category.Projects)
         {
-            TempData["ErrorMessage"] = $"All selected projects must belong to {category.ProjectTypeName}.";
-            return RedirectToAction(nameof(Ballot), new { code = session.EventCode, projectTypeId = category.ProjectTypeId });
+            categoryProjectIds.Add(project.Id);
+            projectLookup[project.Id] = project;
         }
 
-        var alreadyVotedSet = category.VotedProjectIds.ToHashSet();
-        var duplicateProject = category.Projects.FirstOrDefault(p => rawIds.Contains(p.Id) && alreadyVotedSet.Contains(p.Id));
+        foreach (var id in rawIds)
+        {
+            if (!categoryProjectIds.Contains(id))
+            {
+                TempData["ErrorMessage"] = $"All selected projects must belong to {category.ProjectTypeName}.";
+                return RedirectToAction(
+                    nameof(Ballot),
+                    new
+                    {
+                        code = session.EventCode,
+                        projectTypeId = category.ProjectTypeId
+                    });
+            }
+        }
+
+        var alreadyVotedSet = new HashSet<long>(category.VotedProjectIds);
+        PublicProjectItemModel? duplicateProject = null;
+        foreach (var project in category.Projects)
+        {
+            if (uniqueSelectedIds.Contains(project.Id) &&
+                alreadyVotedSet.Contains(project.Id))
+            {
+                duplicateProject = project;
+                break;
+            }
+        }
+
         if (duplicateProject != null)
         {
             TempData["ErrorMessage"] = $"You have already voted for '{duplicateProject.Name}'. Duplicate voting is not allowed.";
-            return RedirectToAction(nameof(Ballot), new { code = session.EventCode, projectTypeId = category.ProjectTypeId });
+            return RedirectToAction(
+                nameof(Ballot),
+                new
+                {
+                    code = session.EventCode,
+                    projectTypeId = category.ProjectTypeId
+                });
         }
 
         if (rawIds.Count > category.RemainingVotes)
         {
-            TempData["ErrorMessage"] =
-                $"You can select at most {category.RemainingVotes} project(s) for {category.ProjectTypeName}.";
-            return RedirectToAction(nameof(Ballot), new { code = session.EventCode, projectTypeId = category.ProjectTypeId });
+            TempData["ErrorMessage"] = $"You can select at most {category.RemainingVotes} project(s) for {category.ProjectTypeName}.";
+            return RedirectToAction(
+                nameof(Ballot),
+                new
+                {
+                    code = session.EventCode,
+                    projectTypeId = category.ProjectTypeId
+                });
         }
 
         var submitResult = await SubmitBallotAsync(
@@ -210,14 +293,17 @@ public class PublicVotingController : Controller
             category.ProjectTypeId,
             rawIds,
             cancellationToken);
-        if (submitResult?.IsSuccess != true || submitResult.Data == null)
+        if (submitResult?.IsSuccess != true ||
+            submitResult.Data == null)
         {
             TempData["ErrorMessage"] = submitResult?.Message ?? "Unable to submit your ballot.";
-            return RedirectToAction(nameof(Ballot), new
-            {
-                code = session.EventCode,
-                projectTypeId = category.ProjectTypeId
-            });
+            return RedirectToAction(
+                nameof(Ballot),
+                new
+                {
+                    code = session.EventCode,
+                    projectTypeId = category.ProjectTypeId
+                });
         }
 
         TempData[ReceiptTempKey] = JsonSerializer.Serialize(submitResult.Data);
@@ -270,11 +356,11 @@ public class PublicVotingController : Controller
             credentials.Email,
             credentials.AccessCode,
             cancellationToken);
-        if (verifyResult?.IsSuccess != true || verifyResult.Data == null)
+        if (verifyResult?.IsSuccess != true ||
+            verifyResult.Data == null)
         {
             ClearEventSession(code);
-            TempData["ErrorMessage"] =
-                verifyResult?.Message ?? "Your voting access could not be verified.";
+            TempData["ErrorMessage"] = verifyResult?.Message ?? "Your voting access could not be verified.";
             return (null, null, RedirectToAction(nameof(Index), new { code }));
         }
 
@@ -311,9 +397,8 @@ public class PublicVotingController : Controller
         try
         {
             var encoded = Uri.EscapeDataString(eventCode.Trim());
-            return await _httpClient.GetFromJsonAsync<ApiResult<PublicEventShowcaseResponseModel>>(
-                $"{VotingApiUrl}/event/{encoded}",
-                cancellationToken);
+            return await _httpClient
+                .GetFromJsonAsync<ApiResult<PublicEventShowcaseResponseModel>>($"{VotingApiUrl}/event/{encoded}", cancellationToken);
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -343,8 +428,8 @@ public class PublicVotingController : Controller
                     AccessCode = accessCode.Trim()
                 },
                 cancellationToken);
-            return await response.Content.ReadFromJsonAsync<ApiResult<PublicVoterSessionResponseModel>>(
-                cancellationToken);
+            return await response.Content
+                .ReadFromJsonAsync<ApiResult<PublicVoterSessionResponseModel>>(cancellationToken);
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -382,8 +467,8 @@ public class PublicVotingController : Controller
                     ProjectIds = projectIds
                 },
                 cancellationToken);
-            return await response.Content.ReadFromJsonAsync<ApiResult<PublicBallotSubmitResponseModel>>(
-                cancellationToken);
+            return await response.Content
+                .ReadFromJsonAsync<ApiResult<PublicBallotSubmitResponseModel>>(cancellationToken);
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -396,9 +481,16 @@ public class PublicVotingController : Controller
         }
     }
 
-    private void SaveCredentials(string eventCode, string email, string accessCode)
+    private void SaveCredentials(
+        string eventCode,
+        string email,
+        string accessCode)
     {
-        var payload = JsonSerializer.Serialize(new PublicVoterCredentials(email, accessCode));
+        var payload = JsonSerializer.Serialize(new PublicVoterCredentials
+        {
+            Email = email,
+            AccessCode = accessCode
+        });
         HttpContext.Session.SetString(GetAccessKey(eventCode), payload);
     }
 
@@ -445,10 +537,12 @@ public class PublicVotingController : Controller
     {
         if (projectTypeId.HasValue)
         {
-            var matched = categories.FirstOrDefault(c => c.ProjectTypeId == projectTypeId.Value);
-            if (matched != null)
+            foreach (var category in categories)
             {
-                return matched;
+                if (category.ProjectTypeId == projectTypeId.Value)
+                {
+                    return category;
+                }
             }
         }
 
@@ -458,18 +552,58 @@ public class PublicVotingController : Controller
             return categories[clamped];
         }
 
-        return categories.FirstOrDefault(c =>
-                   c.RemainingVotes > 0 &&
-                   c.Projects.Any(p => !c.VotedProjectIds.Contains(p.Id)))
-               ?? categories.FirstOrDefault(c => c.RemainingVotes > 0)
-               ?? categories[0];
+        foreach (var category in categories)
+        {
+            if (category.RemainingVotes <= 0)
+            {
+                continue;
+            }
+
+            var hasUnvotedProject = false;
+            foreach (var project in category.Projects)
+            {
+                if (!category.VotedProjectIds.Contains(project.Id))
+                {
+                    hasUnvotedProject = true;
+                    break;
+                }
+            }
+
+            if (hasUnvotedProject)
+            {
+                return category;
+            }
+        }
+
+        foreach (var category in categories)
+        {
+            if (category.RemainingVotes > 0)
+            {
+                return category;
+            }
+        }
+
+        return categories[0];
     }
 
-    private static string GetAccessKey(string eventCode) =>
-        AccessSessionPrefix + eventCode.Trim().ToUpperInvariant();
+    private static string GetAccessKey(string eventCode)
+    {
+        var normalizedCode = eventCode
+            .Trim()
+            .ToUpperInvariant();
+        return AccessSessionPrefix + normalizedCode;
+    }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            JsonException;
+    }
 
-    private sealed record PublicVoterCredentials(string Email, string AccessCode);
+    private sealed class PublicVoterCredentials
+    {
+        public string Email { get; set; } = string.Empty;
+        public string AccessCode { get; set; } = string.Empty;
+    }
 }

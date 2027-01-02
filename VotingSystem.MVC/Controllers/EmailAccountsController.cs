@@ -45,9 +45,7 @@ public class EmailAccountsController : Controller
             }
 
             var result = await _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<EmailAccountResponseModel>>>(
-                    query,
-                    cancellationToken);
+                .GetFromJsonAsync<ApiResult<PageResult<EmailAccountResponseModel>>>(query, cancellationToken);
 
             if (result?.IsSuccess != true)
             {
@@ -60,8 +58,7 @@ public class EmailAccountsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the Email Account API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the Email Account API. Please try again.";
             return View(new PageResult<EmailAccountResponseModel>());
         }
     }
@@ -72,7 +69,8 @@ public class EmailAccountsController : Controller
         CancellationToken cancellationToken = default)
     {
         var result = await GetByIdAsync(id, cancellationToken);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Email account not found.");
         }
@@ -111,19 +109,13 @@ public class EmailAccountsController : Controller
                 IsActive = true
             };
 
-            var response = await _httpClient.PostAsJsonAsync(
-                EmailAccountApiUrl,
-                payload,
-                cancellationToken);
-            var result = await ReadApiResultAsync<EmailAccountResponseModel>(
-                response,
-                cancellationToken);
+            var response = await _httpClient.PostAsJsonAsync(EmailAccountApiUrl, payload, cancellationToken);
+            var result = await ReadApiResultAsync<EmailAccountResponseModel>(response, cancellationToken);
 
-            if (!response.IsSuccessStatusCode || result?.IsSuccess != true)
+            if (!response.IsSuccessStatusCode ||
+                result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to create the email account.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the email account.");
                 return View(model);
             }
 
@@ -133,18 +125,19 @@ public class EmailAccountsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Email Account API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Email Account API. Please try again.");
             return View(model);
         }
     }
 
     [Permission(PermissionCodes.EmailAccountUpdate)]
-    public async Task<IActionResult> Edit(long id, CancellationToken cancellationToken = default)
+    public async Task<IActionResult> Edit(
+        long id,
+        CancellationToken cancellationToken = default)
     {
         var result = await GetByIdAsync(id, cancellationToken);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Email account not found.");
         }
@@ -190,19 +183,13 @@ public class EmailAccountsController : Controller
                     : model.AppPassword.Trim()
             };
 
-            var response = await _httpClient.PatchAsJsonAsync(
-                EmailAccountApiUrl,
-                payload,
-                cancellationToken);
-            var result = await ReadApiResultAsync<EmailAccountResponseModel>(
-                response,
-                cancellationToken);
+            var response = await _httpClient.PatchAsJsonAsync(EmailAccountApiUrl, payload, cancellationToken);
+            var result = await ReadApiResultAsync<EmailAccountResponseModel>(response, cancellationToken);
 
-            if (!response.IsSuccessStatusCode || result?.IsSuccess != true)
+            if (!response.IsSuccessStatusCode ||
+                result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to update the email account.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the email account.");
                 return View(model);
             }
 
@@ -212,9 +199,7 @@ public class EmailAccountsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Email Account API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Email Account API. Please try again.");
             return View(model);
         }
     }
@@ -232,13 +217,16 @@ public class EmailAccountsController : Controller
         {
             var response = await _httpClient.PatchAsJsonAsync(
                 $"{EmailAccountApiUrl}/{id}/status",
-                new EmailAccountStatusUpdateRequestModel { IsActive = isActive },
+                new EmailAccountStatusUpdateRequestModel
+                {
+                    IsActive = isActive
+                },
                 cancellationToken);
-            var result = await ReadApiResultAsync<EmailAccountResponseModel>(
-                response,
-                cancellationToken);
+            var result = await ReadApiResultAsync<EmailAccountResponseModel>(response, cancellationToken);
 
-            var messageKey = response.IsSuccessStatusCode && result?.IsSuccess == true
+            var isUpdated = response.IsSuccessStatusCode &&
+                result?.IsSuccess == true;
+            var messageKey = isUpdated
                 ? "SuccessMessage"
                 : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Unable to update email account status.";
@@ -246,8 +234,7 @@ public class EmailAccountsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the Email Account API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the Email Account API. Please try again.";
         }
 
         if (string.Equals(returnTo, nameof(Details), StringComparison.OrdinalIgnoreCase))
@@ -267,14 +254,12 @@ public class EmailAccountsController : Controller
     {
         try
         {
-            var response = await _httpClient.DeleteAsync(
-                $"{EmailAccountApiUrl}/{id}",
-                cancellationToken);
-            var result = await ReadApiResultAsync<EmailAccountResponseModel>(
-                response,
-                cancellationToken);
+            var response = await _httpClient.DeleteAsync($"{EmailAccountApiUrl}/{id}", cancellationToken);
+            var result = await ReadApiResultAsync<EmailAccountResponseModel>(response, cancellationToken);
 
-            var messageKey = response.IsSuccessStatusCode && result?.IsSuccess == true
+            var isDeleted = response.IsSuccessStatusCode &&
+                result?.IsSuccess == true;
+            var messageKey = isDeleted
                 ? "SuccessMessage"
                 : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Unable to delete the email account.";
@@ -282,8 +267,7 @@ public class EmailAccountsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the Email Account API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the Email Account API. Please try again.";
         }
 
         return RedirectToAction(nameof(Index));
@@ -295,12 +279,8 @@ public class EmailAccountsController : Controller
     {
         try
         {
-            using var response = await _httpClient.GetAsync(
-                $"{EmailAccountApiUrl}/{id}",
-                cancellationToken);
-            return await ReadApiResultAsync<EmailAccountResponseModel>(
-                response,
-                cancellationToken);
+            using var response = await _httpClient.GetAsync($"{EmailAccountApiUrl}/{id}", cancellationToken);
+            return await ReadApiResultAsync<EmailAccountResponseModel>(response, cancellationToken);
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -320,7 +300,8 @@ public class EmailAccountsController : Controller
 
         try
         {
-            return await response.Content.ReadFromJsonAsync<ApiResult<T>>(cancellationToken);
+            return await response.Content
+                .ReadFromJsonAsync<ApiResult<T>>(cancellationToken);
         }
         catch (JsonException)
         {
@@ -334,8 +315,12 @@ public class EmailAccountsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            JsonException;
+    }
 
     private void LogApiError(Exception ex)
     {

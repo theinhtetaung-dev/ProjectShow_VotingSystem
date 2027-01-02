@@ -1,9 +1,21 @@
 namespace VotingSystem.Shared;
 
-public sealed record PermissionDefinition(
-    string Name,
-    string Description,
-    params string[] DefaultRoles);
+public sealed class PermissionDefinition
+{
+    public string Name { get; }
+    public string Description { get; }
+    public string[] DefaultRoles { get; }
+
+    public PermissionDefinition(
+        string name,
+        string description,
+        params string[] defaultRoles)
+    {
+        Name = name;
+        Description = description;
+        DefaultRoles = defaultRoles;
+    }
+}
 
 public static class Permissions
 {

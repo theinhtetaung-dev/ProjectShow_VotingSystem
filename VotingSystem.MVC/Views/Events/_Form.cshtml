@@ -5,18 +5,38 @@
     var hasModelOnlyErrors = !ViewData.ModelState.IsValid &&
         (ViewData.ModelState[string.Empty]?.Errors.Count ?? 0) > 0;
 
-    string FormatIso(DateTime? dt) => dt.HasValue
-        ? dt.Value.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture)
-        : string.Empty;
+    string FormatIso(DateTime? dt)
+    {
+        if (dt.HasValue)
+        {
+            return dt.Value.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
+        }
 
-    string FormatDisplay(DateTime? dt) => dt.HasValue
-        ? dt.Value.ToString("dd MMM yyyy · hh:mm tt", CultureInfo.InvariantCulture)
-        : string.Empty;
+        return string.Empty;
+    }
 
-    string? GetFieldError(string fieldName) =>
-        ViewData.ModelState.TryGetValue(fieldName, out var entry) && entry.Errors.Count > 0
-            ? entry.Errors[0].ErrorMessage
-            : null;
+    string FormatDisplay(DateTime? dt)
+    {
+        if (dt.HasValue)
+        {
+            return dt.Value.ToString("dd MMM yyyy · hh:mm tt", CultureInfo.InvariantCulture);
+        }
+
+        return string.Empty;
+    }
+
+    string? GetFieldError(string fieldName)
+    {
+        var hasEntry = ViewData.ModelState.TryGetValue(fieldName, out var entry);
+        if (hasEntry &&
+            entry != null &&
+            entry.Errors.Count > 0)
+        {
+            return entry.Errors[0].ErrorMessage;
+        }
+
+        return null;
+    }
 
     var dateFields = new (string Name, string Label, DateTime? Value, bool Required, string Placeholder)[]
     {

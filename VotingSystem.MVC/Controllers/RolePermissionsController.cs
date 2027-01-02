@@ -32,57 +32,74 @@ public class RolePermissionsController : Controller
 
         try
         {
-            var rolesTask = User.HasPermission(PermissionCodes.RoleView)
-                ? _httpClient.GetFromJsonAsync<ApiResult<PageResult<RoleResponseModel>>>(
-                    "api/Role?pageNumber=1&pageSize=100")
-                : Task.FromResult<ApiResult<PageResult<RoleResponseModel>>?>(null);
+            Task<ApiResult<PageResult<RoleResponseModel>>?> rolesTask;
+            if (User.HasPermission(PermissionCodes.RoleView))
+            {
+                rolesTask = _httpClient
+                    .GetFromJsonAsync<ApiResult<PageResult<RoleResponseModel>>>("api/Role?pageNumber=1&pageSize=100");
+            }
+            else
+            {
+                rolesTask = Task.FromResult<ApiResult<PageResult<RoleResponseModel>>?>(null);
+            }
 
-            var permissionsTask = User.HasPermission(PermissionCodes.PermissionView)
-                ? _httpClient.GetFromJsonAsync<ApiResult<PageResult<PermissionResponseModel>>>(
-                    "api/Permission?pageNumber=1&pageSize=200")
-                : Task.FromResult<ApiResult<PageResult<PermissionResponseModel>>?>(null);
+            Task<ApiResult<PageResult<PermissionResponseModel>>?> permissionsTask;
+            if (User.HasPermission(PermissionCodes.PermissionView))
+            {
+                permissionsTask = _httpClient
+                    .GetFromJsonAsync<ApiResult<PageResult<PermissionResponseModel>>>("api/Permission?pageNumber=1&pageSize=200");
+            }
+            else
+            {
+                permissionsTask = Task.FromResult<ApiResult<PageResult<PermissionResponseModel>>?>(null);
+            }
 
+            var mappingsUrl = $"{RolePermissionApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}";
             var mappingsTask = _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<RolePermissionResponseModel>>>(
-                    $"{RolePermissionApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+                .GetFromJsonAsync<ApiResult<PageResult<RolePermissionResponseModel>>>(mappingsUrl);
 
             await Task.WhenAll(rolesTask, permissionsTask, mappingsTask);
 
             viewModel.Roles = rolesTask.Result?.Data?.Items ?? [];
-            viewModel.Permissions = (permissionsTask.Result?.Data?.Items ?? [])
-                .OrderBy(p => p.Name, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            var loadedPermissions = new List<PermissionResponseModel>(permissionsTask.Result?.Data?.Items ?? []);
+            loadedPermissions.Sort(ComparePermissionsByName);
+            viewModel.Permissions = loadedPermissions;
 
             var mappingsResult = mappingsTask.Result;
             if (mappingsResult?.IsSuccess != true)
             {
-                TempData["ErrorMessage"] =
-                    mappingsResult?.Message ?? "Unable to load role permissions.";
+                TempData["ErrorMessage"] = mappingsResult?.Message ?? "Unable to load role permissions.";
             }
 
             viewModel.Mappings = mappingsResult?.Data ?? new PageResult<RolePermissionResponseModel>();
 
-            var selectedRoleId = roleId ?? viewModel.Roles.FirstOrDefault()?.Id ?? 0;
+            var defaultRoleId = viewModel.Roles.Count > 0
+                ? viewModel.Roles[0].Id
+                : 0;
+            var selectedRoleId = roleId ?? defaultRoleId;
             viewModel.SelectedRoleId = selectedRoleId;
 
             if (selectedRoleId > 0)
             {
                 var roleMappings = await _httpClient
-                    .GetFromJsonAsync<ApiResult<List<RolePermissionResponseModel>>>(
-                        $"{RolePermissionApiUrl}/role/{selectedRoleId}");
-                if (roleMappings?.IsSuccess == true && roleMappings.Data is not null)
+                    .GetFromJsonAsync<ApiResult<List<RolePermissionResponseModel>>>($"{RolePermissionApiUrl}/role/{selectedRoleId}");
+                if (roleMappings?.IsSuccess == true &&
+                    roleMappings.Data is not null)
                 {
-                    viewModel.AssignedPermissionIds = roleMappings.Data
-                        .Select(x => x.PermissionId)
-                        .ToHashSet();
+                    var assignedIds = new HashSet<int>();
+                    foreach (var mapping in roleMappings.Data)
+                    {
+                        assignedIds.Add(mapping.PermissionId);
+                    }
+
+                    viewModel.AssignedPermissionIds = assignedIds;
                 }
             }
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the Role Permission API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the Role Permission API. Please try again.";
         }
 
         return View(viewModel);
@@ -95,12 +112,12 @@ public class RolePermissionsController : Controller
     {
         try
         {
-            var response = await _httpClient.PostAsJsonAsync(
-                $"{RolePermissionApiUrl}/sync",
-                model);
+            var response = await _httpClient.PostAsJsonAsync($"{RolePermissionApiUrl}/sync", model);
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<List<RolePermissionResponseModel>>>();
-            var messageKey = response.IsSuccessStatusCode && result?.IsSuccess == true
+            var isUpdated = response.IsSuccessStatusCode &&
+                result?.IsSuccess == true;
+            var messageKey = isUpdated
                 ? "SuccessMessage"
                 : "ErrorMessage";
             TempData[messageKey] = result?.IsSuccess == true
@@ -110,8 +127,7 @@ public class RolePermissionsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the Role Permission API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the Role Permission API. Please try again.";
         }
 
         return RedirectToAction(nameof(Index), new { roleId = model.RoleId });
@@ -142,20 +158,37 @@ public class RolePermissionsController : Controller
             var response = await _httpClient.PostAsJsonAsync(url, model);
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<RolePermissionResponseModel>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? $"Unable to {operation}.";
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] =
-                "Unable to connect to the Role Permission API. Please try again.";
+            TempData["ErrorMessage"] = "Unable to connect to the Role Permission API. Please try again.";
         }
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException;
+    private static int ComparePermissionsByName(
+        PermissionResponseModel left,
+        PermissionResponseModel right)
+    {
+        return string.Compare(
+            left.Name,
+            right.Name,
+            StringComparison.OrdinalIgnoreCase);
+    }
 
-    private void LogApiError(Exception ex) =>
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            System.Text.Json.JsonException;
+    }
+
+    private void LogApiError(Exception ex)
+    {
         _logger.LogError(ex, "A Role Permission API request failed.");
+    }
 }

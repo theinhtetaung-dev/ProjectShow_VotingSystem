@@ -7,8 +7,22 @@ public sealed class PageResult<T>
     public int PageSize { get; set; }
     public int TotalCount { get; set; }
     public int TotalPages { get; set; }
-    public bool HasPreviousPage => PageNumber > 1;
-    public bool HasNextPage => PageNumber < TotalPages;
+
+    public bool HasPreviousPage
+    {
+        get
+        {
+            return PageNumber > 1;
+        }
+    }
+
+    public bool HasNextPage
+    {
+        get
+        {
+            return PageNumber < TotalPages;
+        }
+    }
 }
 
 public static class PagingExtensions
@@ -20,14 +34,17 @@ public static class PagingExtensions
     {
         if (!source.IsSuccess)
         {
-            return source.GetEnumRespType() switch
+            if (source.IsValidationError())
             {
-                Result<List<T>>.EnumRespType.ValidationError =>
-                    Result<PageResult<T>>.ValidationError(source.Message),
-                Result<List<T>>.EnumRespType.NotFound =>
-                    Result<PageResult<T>>.NotFound(source.Message),
-                _ => Result<PageResult<T>>.SystemError(source.Message)
-            };
+                return Result<PageResult<T>>.ValidationError(source.Message);
+            }
+
+            if (source.IsNotFound())
+            {
+                return Result<PageResult<T>>.NotFound(source.Message);
+            }
+
+            return Result<PageResult<T>>.SystemError(source.Message);
         }
 
         pageNumber = Math.Max(1, pageNumber);
@@ -42,15 +59,14 @@ public static class PagingExtensions
             .Take(pageSize)
             .ToList();
 
-        return Result<PageResult<T>>.Success(
-            new PageResult<T>
-            {
-                Items = pagedItems,
-                PageNumber = pageNumber,
-                PageSize = pageSize,
-                TotalCount = totalCount,
-                TotalPages = totalPages
-            },
-            source.Message);
+        var pageResult = new PageResult<T>
+        {
+            Items = pagedItems,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages
+        };
+        return Result<PageResult<T>>.Success(pageResult, source.Message);
     }
 }

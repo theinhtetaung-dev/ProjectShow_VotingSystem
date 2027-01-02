@@ -1,28 +1,44 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace VotingSystem.Shared;
+﻿namespace VotingSystem.Shared;
 
 public class Result<T>
 {
     public bool IsSuccess { get; set; }
-    public bool IsError => !IsSuccess;
+
+    public bool IsError
+    {
+        get
+        {
+            return !IsSuccess;
+        }
+    }
+
     public string Message { get; set; } = null!;
     public T? Data { get; set; }
-
-    public bool IsValidationError() => Type == EnumRespType.ValidationError;
-    public bool IsSystemError() => Type == EnumRespType.SystemError;
-    public bool IsNotFound() => Type == EnumRespType.NotFound;
     private EnumRespType Type { get; set; }
 
-    public EnumRespType GetEnumRespType() => Type;
+    public bool IsValidationError()
+    {
+        return Type == EnumRespType.ValidationError;
+    }
+
+    public bool IsSystemError()
+    {
+        return Type == EnumRespType.SystemError;
+    }
+
+    public bool IsNotFound()
+    {
+        return Type == EnumRespType.NotFound;
+    }
+
+    public EnumRespType GetEnumRespType()
+    {
+        return Type;
+    }
 
     public static Result<T> Success(T data, string message = "Success")
     {
-        return new Result<T>()
+        return new Result<T>
         {
             IsSuccess = true,
             Type = EnumRespType.Success,
@@ -33,7 +49,7 @@ public class Result<T>
 
     public static Result<T> DeleteSuccess(string message = "Deleting Successful.")
     {
-        return new Result<T>()
+        return new Result<T>
         {
             IsSuccess = true,
             Type = EnumRespType.Success,
@@ -43,7 +59,7 @@ public class Result<T>
 
     public static Result<T> ValidationError(string message, T? data = default)
     {
-        return new Result<T>()
+        return new Result<T>
         {
             IsSuccess = false,
             Type = EnumRespType.ValidationError,
@@ -54,7 +70,7 @@ public class Result<T>
 
     public static Result<T> SystemError(string message, T? data = default)
     {
-        return new Result<T>()
+        return new Result<T>
         {
             IsSuccess = false,
             Type = EnumRespType.SystemError,
@@ -65,7 +81,7 @@ public class Result<T>
 
     public static Result<T> NotFound(string message, T? data = default)
     {
-        return new Result<T>()
+        return new Result<T>
         {
             IsSuccess = false,
             Type = EnumRespType.NotFound,
@@ -82,5 +98,4 @@ public class Result<T>
         SystemError,
         NotFound
     }
-
 }

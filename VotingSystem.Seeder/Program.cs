@@ -5,18 +5,15 @@ using VotingSystem.DataAccess.AppDbContextModels;
 using VotingSystem.Domain.Features.Auth;
 
 const string password = "Thanks!12@";
-const string defaultConnection =
-    "Server=.;Database=VotingSystemDb;User Id=sa;Password=sasa@123;TrustServerCertificate=True;";
-var connectionString =
-    Environment.GetEnvironmentVariable("VOTING_SYSTEM_DB") ?? defaultConnection;
-var outputPath = Path.GetFullPath(
-    Path.Combine(
-        AppContext.BaseDirectory,
-        "..",
-        "..",
-        "..",
-        "..",
-        "VotingSystem_User_Credentials.txt"));
+const string defaultConnection = "Server=.;Database=VotingSystemDb;User Id=sa;Password=sasa@123;TrustServerCertificate=True;";
+var connectionString = Environment.GetEnvironmentVariable("VOTING_SYSTEM_DB") ?? defaultConnection;
+var outputPath = Path.GetFullPath(Path.Combine(
+    AppContext.BaseDirectory,
+    "..",
+    "..",
+    "..",
+    "..",
+    "VotingSystem_User_Credentials.txt"));
 
 var options = new DbContextOptionsBuilder<AppDbContext>()
     .UseSqlServer(connectionString)
@@ -24,15 +21,13 @@ var options = new DbContextOptionsBuilder<AppDbContext>()
 await using var db = new AppDbContext(options);
 await db.Database.OpenConnectionAsync();
 
-var roles = await db.TblRoles.ToDictionaryAsync(
-    x => x.Name,
-    StringComparer.OrdinalIgnoreCase);
-foreach (var requiredRole in new[] { "SuperAdmin", "Admin", "User" })
+var roles = await db.TblRoles.ToDictionaryAsync(x => x.Name, StringComparer.OrdinalIgnoreCase);
+var requiredRoles = new[] { "SuperAdmin", "Admin", "User" };
+foreach (var requiredRole in requiredRoles)
 {
     if (!roles.ContainsKey(requiredRole))
     {
-        throw new InvalidOperationException(
-            $"Required role '{requiredRole}' does not exist. Run Db_V2.sql first.");
+        throw new InvalidOperationException($"Required role '{requiredRole}' does not exist. Run Db_V2.sql first.");
     }
 }
 
@@ -62,14 +57,17 @@ foreach (var start in nameStarts)
                 : "User";
         var name = $"{start} {end}";
         var email = $"{Normalize(name)}@gmail.com";
-        accounts.Add(new AccountSeed(name, email, role));
+        accounts.Add(new AccountSeed
+        {
+            Name = name,
+            Email = email,
+            Role = role
+        });
     }
 }
 
 var hasher = new PasswordHasher<TblUser>();
-var existingUsers = await db.TblUsers.ToDictionaryAsync(
-    x => x.Email,
-    StringComparer.OrdinalIgnoreCase);
+var existingUsers = await db.TblUsers.ToDictionaryAsync(x => x.Email, StringComparer.OrdinalIgnoreCase);
 foreach (var account in accounts)
 {
     if (!existingUsers.TryGetValue(account.Email, out var user))
@@ -101,21 +99,30 @@ foreach (var account in accounts)
 await db.SaveChangesAsync();
 await RbacPermissionSeeder.EnsureSeededAsync(db);
 
-var accountEmails = accounts
-    .Select(a => a.Email)
-    .ToList();
+var accountEmails = new List<string>();
+foreach (var account in accounts)
+{
+    accountEmails.Add(account.Email);
+}
+
 var seededUsers = await db.TblUsers
     .Where(x => accountEmails.Contains(x.Email))
     .ToDictionaryAsync(x => x.Email, StringComparer.OrdinalIgnoreCase);
 var superAdmin = seededUsers[accounts[0].Email];
-var admins = accounts
-    .Where(x => x.Role == "Admin")
-    .Select(x => seededUsers[x.Email])
-    .ToList();
-var voters = accounts
-    .Where(x => x.Role == "User")
-    .Select(x => seededUsers[x.Email])
-    .ToList();
+var admins = new List<TblUser>();
+var voters = new List<TblUser>();
+foreach (var account in accounts)
+{
+    if (account.Role == "Admin")
+    {
+        admins.Add(seededUsers[account.Email]);
+    }
+    else if (account.Role == "User")
+    {
+        voters.Add(seededUsers[account.Email]);
+    }
+}
+
 var projectTypes = await db.TblProjectTypes
     .Where(x => x.IsActive && !x.DeleteFlag)
     .OrderBy(x => x.Id)
@@ -126,13 +133,18 @@ if (projectTypes.Count < 3)
     throw new InvalidOperationException("At least three active project types are required.");
 }
 
-var firstMonth = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1).AddMonths(-12);
+var firstMonth = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1)
+    .AddMonths(-12);
 for (var month = 0; month < 12; month++)
 {
     var monthStart = firstMonth.AddMonths(month);
     var code = $"YEAR-SEED-{monthStart:yyyyMM}";
-    var votingStart = monthStart.AddDays(14).AddHours(9);
-    var votingEnd = monthStart.AddDays(18).AddHours(17);
+    var votingStart = monthStart
+        .AddDays(14)
+        .AddHours(9);
+    var votingEnd = monthStart
+        .AddDays(18)
+        .AddHours(17);
 
     var eventEntity = await db.TblEvents.FirstOrDefaultAsync(x => x.Code == code);
     if (eventEntity == null)
@@ -141,10 +153,11 @@ for (var month = 0; month < 12; month++)
         {
             Name = $"Myanmar Community Innovation Vote - {monthStart:MMMM yyyy}",
             Code = code,
-            Description =
-                "Monthly community project voting event generated for the one-year reporting dataset.",
+            Description = "Monthly community project voting event generated for the one-year reporting dataset.",
             EventStartAt = monthStart.AddDays(7),
-            EventEndAt = monthStart.AddDays(21).AddHours(18),
+            EventEndAt = monthStart
+                .AddDays(21)
+                .AddHours(18),
             VotingStartAt = votingStart,
             VotingEndAt = votingEnd,
             ResultShowStartAt = votingEnd.AddDays(1),
@@ -185,12 +198,20 @@ for (var month = 0; month < 12; month++)
     var projects = new List<TblProject>();
     for (var typeIndex = 0; typeIndex < projectTypes.Count; typeIndex++)
     {
-        var projectName = typeIndex switch
+        string projectName;
+        if (typeIndex == 0)
         {
-            0 => $"Smart Farming Network {monthStart:MMM yyyy}",
-            1 => $"Community Learning Platform {monthStart:MMM yyyy}",
-            _ => $"Clean Township Initiative {monthStart:MMM yyyy}"
-        };
+            projectName = $"Smart Farming Network {monthStart:MMM yyyy}";
+        }
+        else if (typeIndex == 1)
+        {
+            projectName = $"Community Learning Platform {monthStart:MMM yyyy}";
+        }
+        else
+        {
+            projectName = $"Clean Township Initiative {monthStart:MMM yyyy}";
+        }
+
         var project = await db.TblProjects
             .FirstOrDefaultAsync(x => x.EventId == eventEntity.Id && x.Name == projectName);
         if (project == null)
@@ -215,10 +236,12 @@ for (var month = 0; month < 12; month++)
 
     await db.SaveChangesAsync();
 
-    var assignedVoters = Enumerable
-        .Range(0, 40)
-        .Select(i => voters[(month * 17 + i) % voters.Count])
-        .ToList();
+    var assignedVoters = new List<TblUser>();
+    for (var i = 0; i < 40; i++)
+    {
+        assignedVoters.Add(voters[(month * 17 + i) % voters.Count]);
+    }
+
     foreach (var voter in assignedVoters)
     {
         var userEvent = await db.TblUserEvents
@@ -245,9 +268,8 @@ for (var month = 0; month < 12; month++)
         for (var typeIndex = 0; typeIndex < 2; typeIndex++)
         {
             var projectType = projectTypes[typeIndex];
-            var limit = await db.TblVotingLimits
-                .FirstOrDefaultAsync(x =>
-                    x.UserEventId == userEvent.Id &&
+            var limit = await db.TblVotingLimits.FirstOrDefaultAsync(
+                x => x.UserEventId == userEvent.Id &&
                     x.ProjectTypeId == projectType.Id);
             if (limit == null)
             {
@@ -266,8 +288,9 @@ for (var month = 0; month < 12; month++)
             }
 
             var project = projects[typeIndex];
-            var alreadyVoted = await db.TblVotes
-                .AnyAsync(x => x.UserEventId == userEvent.Id && x.ProjectId == project.Id);
+            var alreadyVoted = await db.TblVotes.AnyAsync(
+                x => x.UserEventId == userEvent.Id &&
+                    x.ProjectId == project.Id);
             if (!alreadyVoted)
             {
                 db.TblVotes.Add(new TblVote
@@ -284,14 +307,19 @@ for (var month = 0; month < 12; month++)
 
     await db.SaveChangesAsync();
 
-    var winner = projects
-        .OrderByDescending(x => x.VoteCounts)
-        .First();
-    var resultExists = await db.TblResults
-        .AnyAsync(x =>
-            x.EventId == eventEntity.Id &&
-            x.ProjectId == winner.Id &&
-            x.Version == 1);
+    var winner = projects[0];
+    foreach (var candidate in projects)
+    {
+        if (candidate.VoteCounts > winner.VoteCounts)
+        {
+            winner = candidate;
+        }
+    }
+
+    var resultExists = await db.TblResults.AnyAsync(x =>
+        x.EventId == eventEntity.Id &&
+        x.ProjectId == winner.Id &&
+        x.Version == 1);
     if (!resultExists)
     {
         db.TblResults.Add(new TblResult
@@ -324,8 +352,7 @@ report.AppendLine(new string('-', 92));
 for (var index = 0; index < accounts.Count; index++)
 {
     var account = accounts[index];
-    report.AppendLine(
-        $"{index + 1,3} | {account.Role,-10} | {account.Name,-28} | {account.Email}");
+    report.AppendLine($"{index + 1,3} | {account.Role,-10} | {account.Name,-28} | {account.Email}");
 }
 
 await File.WriteAllTextAsync(outputPath, report.ToString(), new UTF8Encoding(false));
@@ -335,11 +362,21 @@ Console.WriteLine($"Credentials: {outputPath}");
 
 static string Normalize(string value)
 {
-    var normalizedChars = value
-        .Where(char.IsLetterOrDigit)
-        .Select(char.ToLowerInvariant)
-        .ToArray();
-    return new string(normalizedChars);
+    var builder = new StringBuilder();
+    foreach (var ch in value)
+    {
+        if (char.IsLetterOrDigit(ch))
+        {
+            builder.Append(char.ToLowerInvariant(ch));
+        }
+    }
+
+    return builder.ToString();
 }
 
-internal sealed record AccountSeed(string Name, string Email, string Role);
+internal sealed class AccountSeed
+{
+    public string Name { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Role { get; set; } = string.Empty;
+}

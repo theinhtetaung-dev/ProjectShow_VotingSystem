@@ -24,20 +24,21 @@ public class VotingsController : Controller
     }
 
     [Permission(PermissionCodes.VotingView)]
-    public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> Index(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         ViewBag.Projects = new List<ProjectResponseModel>();
         try
         {
+            var votingUrl = $"{VotingApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}";
             var votingTask = _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<VotingResponseModel>>>(
-                    $"{VotingApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+                .GetFromJsonAsync<ApiResult<PageResult<VotingResponseModel>>>(votingUrl);
             Task<ApiResult<PageResult<ProjectResponseModel>>?>? projectsTask = null;
             if (User.HasPermission(PermissionCodes.ProjectView))
             {
                 projectsTask = _httpClient
-                    .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(
-                        "api/Project?pageNumber=1&pageSize=100");
+                    .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>("api/Project?pageNumber=1&pageSize=100");
             }
 
             await votingTask;
@@ -46,7 +47,8 @@ public class VotingsController : Controller
                 try
                 {
                     var projectsResult = await projectsTask;
-                    if (projectsResult?.IsSuccess == true && projectsResult.Data?.Items != null)
+                    if (projectsResult?.IsSuccess == true &&
+                        projectsResult.Data?.Items != null)
                     {
                         ViewBag.Projects = projectsResult.Data.Items;
                     }
@@ -89,7 +91,8 @@ public class VotingsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.VotingUpdateLimit)]
-    public async Task<IActionResult> UpdateLimit(VotingLimitUpdateRequestModel model)
+    public async Task<IActionResult> UpdateLimit(
+        VotingLimitUpdateRequestModel model)
     {
         await SendOperation(
             HttpMethod.Patch,
@@ -112,19 +115,30 @@ public class VotingsController : Controller
                 Content = JsonContent.Create(model)
             };
             using var response = await _httpClient.SendAsync(request);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<JsonElement>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<JsonElement>>();
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? defaultError;
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] = "Unable to connect to the Voting API. Please try again.";
+            TempData["ErrorMessage"] =
+                "Unable to connect to the Voting API. Please try again.";
         }
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            JsonException;
+    }
 
-    private void LogApiError(Exception ex) => _logger.LogError(ex, "A Voting API request failed.");
+    private void LogApiError(Exception ex)
+    {
+        _logger.LogError(ex, "A Voting API request failed.");
+    }
 }

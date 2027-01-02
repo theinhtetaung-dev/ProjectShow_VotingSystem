@@ -18,9 +18,7 @@ public sealed class JwtOptions
         if (string.IsNullOrWhiteSpace(SigningKey) ||
             Encoding.UTF8.GetByteCount(SigningKey) < 32)
         {
-            throw new InvalidOperationException(
-                "Jwt:SigningKey must be configured with at least 32 bytes. " +
-                "Use the Jwt__SigningKey environment variable or a secret store.");
+            throw new InvalidOperationException("Jwt:SigningKey must be configured with at least 32 bytes. Use the Jwt__SigningKey environment variable or a secret store.");
         }
 
         return new SymmetricSecurityKey(Encoding.UTF8.GetBytes(SigningKey));
@@ -38,7 +36,8 @@ public sealed class JwtOptions
             throw new InvalidOperationException("Jwt:Audience is required.");
         }
 
-        if (AccessTokenMinutes <= 0 || RefreshTokenDays <= 0)
+        if (AccessTokenMinutes <= 0 ||
+            RefreshTokenDays <= 0)
         {
             throw new InvalidOperationException("JWT token lifetimes must be greater than zero.");
         }

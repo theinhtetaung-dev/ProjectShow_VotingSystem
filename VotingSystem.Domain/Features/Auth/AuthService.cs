@@ -44,15 +44,17 @@ public sealed class AuthService : IAuthService
 
             if (!request.DeviceName.IsValidOptionalString(200))
             {
-                return Result<AuthResponseModel>.ValidationError(
-                    "Device name must not exceed 200 characters.");
+                return Result<AuthResponseModel>
+                    .ValidationError("Device name must not exceed 200 characters.");
             }
 
             var normalizedEmail = request.Email.Trim();
             var user = await _dbContext.TblUsers
                 .Include(x => x.Role)
                 .FirstOrDefaultAsync(
-                    x => x.Email == normalizedEmail && x.IsActive && !x.DeleteFlag,
+                    x => x.Email == normalizedEmail &&
+                        x.IsActive &&
+                        !x.DeleteFlag,
                     cancellationToken);
 
             if (user?.PasswordHash == null)
@@ -78,7 +80,8 @@ public sealed class AuthService : IAuthService
                 return InvalidCredentials();
             }
 
-            if (!user.Role.IsActive || user.Role.DeleteFlag)
+            if (!user.Role.IsActive ||
+                user.Role.DeleteFlag)
             {
                 return InvalidCredentials();
             }
@@ -122,14 +125,13 @@ public sealed class AuthService : IAuthService
                 return InvalidRefreshToken();
             }
 
-            await using var transaction = await _dbContext.Database.BeginTransactionAsync(
-                IsolationLevel.Serializable,
-                cancellationToken);
+            await using var transaction = await _dbContext.Database
+                .BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
 
             var tokenHash = HashToken(request.RefreshToken);
             var currentToken = await _dbContext.TblRefreshTokens
                 .Include(x => x.User)
-                    .ThenInclude(x => x.Role)
+                .ThenInclude(x => x.Role)
                 .FirstOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken);
 
             if (currentToken == null)
@@ -141,14 +143,19 @@ public sealed class AuthService : IAuthService
             if (currentToken.RevokedAt.HasValue)
             {
                 var activeFamilyTokens = await _dbContext.TblRefreshTokens
-                    .Where(x => x.TokenFamilyId == currentToken.TokenFamilyId
-                        && x.RevokedAt == null
-                        && x.ExpiresAt > now)
+                    .Where(x =>
+                        x.TokenFamilyId == currentToken.TokenFamilyId &&
+                        x.RevokedAt == null &&
+                        x.ExpiresAt > now)
                     .ToListAsync(cancellationToken);
 
                 foreach (var familyToken in activeFamilyTokens)
                 {
-                    RevokeToken(familyToken, now, ipAddress, "Refresh token reuse detected.");
+                    RevokeToken(
+                        familyToken,
+                        now,
+                        ipAddress,
+                        "Refresh token reuse detected.");
                 }
 
                 if (activeFamilyTokens.Count > 0)
@@ -160,18 +167,17 @@ public sealed class AuthService : IAuthService
                 return InvalidRefreshToken();
             }
 
-            if (currentToken.ExpiresAt <= now
-                || !currentToken.User.IsActive
-                || currentToken.User.DeleteFlag
-                || !currentToken.User.Role.IsActive
-                || currentToken.User.Role.DeleteFlag)
+            var isInvalidTokenState = currentToken.ExpiresAt <= now ||
+                !currentToken.User.IsActive ||
+                currentToken.User.DeleteFlag ||
+                !currentToken.User.Role.IsActive ||
+                currentToken.User.Role.DeleteFlag;
+            if (isInvalidTokenState)
             {
                 return InvalidRefreshToken();
             }
 
-            var permissions = await GetPermissionNamesAsync(
-                currentToken.User.RoleId,
-                cancellationToken);
+            var permissions = await GetPermissionNamesAsync(currentToken.User.RoleId, cancellationToken);
             var response = CreateTokenPair(
                 currentToken.User,
                 permissions,
@@ -216,14 +222,22 @@ public sealed class AuthService : IAuthService
                 .FirstOrDefaultAsync(x => x.TokenHash == tokenHash, cancellationToken);
 
             var revokedCount = 0;
-            if (refreshToken is { RevokedAt: null })
+            if (refreshToken != null &&
+                refreshToken.RevokedAt == null)
             {
-                RevokeToken(refreshToken, DateTime.UtcNow, ipAddress, "Logged out.");
+                RevokeToken(
+                    refreshToken,
+                    DateTime.UtcNow,
+                    ipAddress,
+                    "Logged out.");
                 revokedCount = await _dbContext.SaveChangesAsync(cancellationToken);
             }
 
             return Result<LogoutResponseModel>.Success(
-                new LogoutResponseModel { RevokedTokenCount = revokedCount > 0 ? 1 : 0 },
+                new LogoutResponseModel
+                {
+                    RevokedTokenCount = revokedCount > 0 ? 1 : 0
+                },
                 "Logout successful.");
         }
         catch (Exception ex)
@@ -241,12 +255,19 @@ public sealed class AuthService : IAuthService
         {
             var now = DateTime.UtcNow;
             var activeTokens = await _dbContext.TblRefreshTokens
-                .Where(x => x.UserId == userId && x.RevokedAt == null && x.ExpiresAt > now)
+                .Where(x =>
+                    x.UserId == userId &&
+                    x.RevokedAt == null &&
+                    x.ExpiresAt > now)
                 .ToListAsync(cancellationToken);
 
             foreach (var token in activeTokens)
             {
-                RevokeToken(token, now, ipAddress, "Logged out from all devices.");
+                RevokeToken(
+                    token,
+                    now,
+                    ipAddress,
+                    "Logged out from all devices.");
             }
 
             if (activeTokens.Count > 0)
@@ -255,7 +276,10 @@ public sealed class AuthService : IAuthService
             }
 
             return Result<LogoutResponseModel>.Success(
-                new LogoutResponseModel { RevokedTokenCount = activeTokens.Count },
+                new LogoutResponseModel
+                {
+                    RevokedTokenCount = activeTokens.Count
+                },
                 "Logged out from all devices successfully.");
         }
         catch (Exception ex)
@@ -327,8 +351,8 @@ public sealed class AuthService : IAuthService
 
         var now = DateTime.UtcNow;
         var accessTokenExpiresAt = now.AddMinutes(_jwtOptions.AccessTokenMinutes);
-        var refreshExpiresAt = refreshTokenExpiresAt
-            ?? now.AddDays(_jwtOptions.RefreshTokenDays);
+        var refreshExpiresAt = refreshTokenExpiresAt ??
+            now.AddDays(_jwtOptions.RefreshTokenDays);
         var refreshToken = Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(64));
 
         var permissionList = permissions.ToList();
@@ -340,7 +364,10 @@ public sealed class AuthService : IAuthService
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new("role", user.Role.Name)
         };
-        claims.AddRange(permissionList.Select(name => new Claim(PermissionClaimType, name)));
+        foreach (var permissionName in permissionList)
+        {
+            claims.Add(new Claim(PermissionClaimType, permissionName));
+        }
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -356,7 +383,8 @@ public sealed class AuthService : IAuthService
         };
 
         var tokenHandler = new JwtSecurityTokenHandler();
-        var accessToken = tokenHandler.WriteToken(tokenHandler.CreateToken(tokenDescriptor));
+        var createdToken = tokenHandler.CreateToken(tokenDescriptor);
+        var accessToken = tokenHandler.WriteToken(createdToken);
 
         refreshTokenEntity = new TblRefreshToken
         {
@@ -385,8 +413,7 @@ public sealed class AuthService : IAuthService
 
     private static string HashToken(string token)
     {
-        return Convert.ToHexString(
-            SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
+        return Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
     }
 
     private static void RevokeToken(

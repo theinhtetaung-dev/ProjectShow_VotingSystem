@@ -25,7 +25,9 @@ public class ResultController : ControllerBase
         int pageSize = 10)
     {
         var response = await _resultService.GetResultlist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("{id:long}")]

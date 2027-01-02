@@ -8,23 +8,40 @@
     var now = DateTime.Now;
     var rowOffset = Math.Max(0, Model.PageNumber - 1) * Model.PageSize;
 
-    string GetStatusBadgeClass(string? status) => (status?.ToLowerInvariant() ?? string.Empty) switch
+    string GetStatusBadgeClass(string? status)
     {
-        "active" => "active-b",
-        "upcoming" => "upcoming-b",
-        "published" => "published-b",
-        _ => "ended-b"
-    };
+        var normalizedStatus = status?.ToLowerInvariant() ?? string.Empty;
+        switch (normalizedStatus)
+        {
+            case "active":
+                return "active-b";
+            case "upcoming":
+                return "upcoming-b";
+            case "published":
+                return "published-b";
+            default:
+                return "ended-b";
+        }
+    }
 
-    string FormatDt(DateTime dt) =>
-        dt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+    string FormatDt(DateTime dt)
+    {
+        return dt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+    }
 
     (string Label, string CssClass) GetVotingState(EventResponseModel ev)
     {
-        if (ev.VotingStartAt <= now && now <= ev.VotingEndAt)
+        if (ev.VotingStartAt <= now &&
+            now <= ev.VotingEndAt)
+        {
             return ("Voting Open", "active-b");
+        }
+
         if (now < ev.VotingStartAt)
+        {
             return ("Voting Scheduled", "badge-soft-neutral");
+        }
+
         return ("Voting Closed", "ended-b");
     }
 }

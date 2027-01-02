@@ -25,14 +25,15 @@ public class HomeController : Controller
 
         try
         {
-            var result = await api.GetFromJsonAsync<ApiResult<DashboardSummaryViewModel>>(
-                "api/Dashboard",
-                cancellationToken);
-            if (result?.IsSuccess == true && result.Data != null)
+            var result = await api
+                .GetFromJsonAsync<ApiResult<DashboardSummaryViewModel>>("api/Dashboard", cancellationToken);
+            if (result?.IsSuccess == true &&
+                result.Data != null)
             {
                 model = result.Data;
             }
-            else if (result != null && !string.IsNullOrWhiteSpace(result.Message))
+            else if (result != null &&
+                !string.IsNullOrWhiteSpace(result.Message))
             {
                 TempData["ErrorMessage"] = result.Message;
             }
@@ -54,7 +55,10 @@ public class HomeController : Controller
         return View();
     }
 
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    [ResponseCache(
+        Duration = 0,
+        Location = ResponseCacheLocation.None,
+        NoStore = true)]
     [AllowAnonymous]
     public IActionResult Error()
     {

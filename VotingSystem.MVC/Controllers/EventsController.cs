@@ -25,15 +25,18 @@ public class EventsController : Controller
 
     [ActionName("Index")]
     [Permission(PermissionCodes.EventView)]
-    public async Task<IActionResult> EventIndex(int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> EventIndex(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         try
         {
+            var url = $"{EventApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}";
             var result = await _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<EventResponseModel>>>(
-                    $"{EventApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+                .GetFromJsonAsync<ApiResult<PageResult<EventResponseModel>>>(url);
 
-            if (result is null || !result.IsSuccess)
+            if (result is null ||
+                !result.IsSuccess)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load events.";
                 return View("EventIndex", new PageResult<EventResponseModel>());
@@ -55,8 +58,8 @@ public class EventsController : Controller
         ApiResult<EventDashboardViewModel>? result;
         try
         {
-            result = await _httpClient.GetFromJsonAsync<ApiResult<EventDashboardViewModel>>(
-                $"{EventApiUrl}/{id}/dashboard");
+            result = await _httpClient
+                .GetFromJsonAsync<ApiResult<EventDashboardViewModel>>($"{EventApiUrl}/{id}/dashboard");
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -64,7 +67,8 @@ public class EventsController : Controller
             return RedirectToIndexWithError("Unable to load the event dashboard.");
         }
 
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Event not found.");
         }
@@ -75,70 +79,87 @@ public class EventsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.UserAssignEvent)]
-    public Task<IActionResult> AssignEventUser(AssignUserToEventRequestModel model) =>
-        RunDashboardOperation(
+    public async Task<IActionResult> AssignEventUser(
+        AssignUserToEventRequestModel model)
+    {
+        return await RunDashboardOperation(
             HttpMethod.Post,
             "api/User/assign-user-to-event",
             model,
             model.EventId,
             "people");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.EmailSend)]
-    public Task<IActionResult> SendParticipantEmail(SendEventAccessEmailRequestModel model) =>
-        RunDashboardOperation(
+    public async Task<IActionResult> SendParticipantEmail(
+        SendEventAccessEmailRequestModel model)
+    {
+        return await RunDashboardOperation(
             HttpMethod.Post,
             "api/User/send-event-access-email",
             model,
             model.EventId,
             "people");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.UserAssignEvent)]
-    public Task<IActionResult> RemoveEventUser(RemoveUserFromEventRequestModel model) =>
-        RunDashboardOperation(
+    public async Task<IActionResult> RemoveEventUser(
+        RemoveUserFromEventRequestModel model)
+    {
+        return await RunDashboardOperation(
             HttpMethod.Post,
             "api/User/remove-user-from-event",
             model,
             model.EventId,
             "people");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.UserAssignAdmin)]
-    public Task<IActionResult> AssignEventAdmin(AssignAdminToEventRequestModel model) =>
-        RunDashboardOperation(
+    public async Task<IActionResult> AssignEventAdmin(
+        AssignAdminToEventRequestModel model)
+    {
+        return await RunDashboardOperation(
             HttpMethod.Post,
             "api/User/assign-admin-to-event",
             model,
             model.EventId,
             "people");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.UserAssignAdmin)]
-    public Task<IActionResult> RemoveEventAdmin(RemoveAdminFromEventRequestModel model) =>
-        RunDashboardOperation(
+    public async Task<IActionResult> RemoveEventAdmin(
+        RemoveAdminFromEventRequestModel model)
+    {
+        return await RunDashboardOperation(
             HttpMethod.Post,
             "api/User/remove-admin-from-event",
             model,
             model.EventId,
             "people");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.VotingUpdateLimit)]
-    public Task<IActionResult> UpdateVotingAllocation(
+    public async Task<IActionResult> UpdateVotingAllocation(
         long eventId,
-        VotingLimitUpdateRequestModel model) =>
-        RunDashboardOperation(
+        VotingLimitUpdateRequestModel model)
+    {
+        return await RunDashboardOperation(
             HttpMethod.Patch,
             "api/Voting/limit",
             model,
             eventId,
             "allocations");
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -202,13 +223,15 @@ public class EventsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.ProjectDelete)]
-    public Task<IActionResult> DeleteEventProject(long eventId, long id) =>
-        RunDashboardOperation(
+    public async Task<IActionResult> DeleteEventProject(long eventId, long id)
+    {
+        return await RunDashboardOperation(
             HttpMethod.Delete,
             $"api/Project/{id}?eventId={eventId}",
             null,
             eventId,
             "projects");
+    }
 
     [Permission(PermissionCodes.EventCreate)]
     public IActionResult Create()
@@ -247,9 +270,7 @@ public class EventsController : Controller
 
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to create the event.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the event.");
                 return View(model);
             }
 
@@ -259,9 +280,7 @@ public class EventsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Event API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Event API. Please try again.");
             return View(model);
         }
     }
@@ -270,7 +289,8 @@ public class EventsController : Controller
     public async Task<IActionResult> Edit(long id)
     {
         var result = await GetEventById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Event not found.");
         }
@@ -296,7 +316,9 @@ public class EventsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.EventUpdate)]
-    public async Task<IActionResult> Edit(long id, EventUpdateRequestModel model)
+    public async Task<IActionResult> Edit(
+        long id,
+        EventUpdateRequestModel model)
     {
         if (id != model.Id)
         {
@@ -316,9 +338,7 @@ public class EventsController : Controller
 
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to update the event.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the event.");
                 return View(model);
             }
 
@@ -328,9 +348,7 @@ public class EventsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Event API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Event API. Please try again.");
             return View(model);
         }
     }
@@ -339,7 +357,8 @@ public class EventsController : Controller
     public async Task<IActionResult> Delete(long id)
     {
         var result = await GetEventById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Event not found.");
         }
@@ -359,7 +378,9 @@ public class EventsController : Controller
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<EventResponseModel>>();
 
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Unable to delete the event.";
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -407,16 +428,26 @@ public class EventsController : Controller
             using var response = await _httpClient.SendAsync(request);
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<System.Text.Json.JsonElement>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
-            TempData[messageKey] = result?.Message ?? "The event operation failed.";
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
+            TempData[messageKey] = result?.Message ??
+                "The event operation failed.";
         }
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            TempData["ErrorMessage"] = "Unable to connect to the API. Please try again.";
+            TempData["ErrorMessage"] =
+                "Unable to connect to the API. Please try again.";
         }
 
-        return RedirectToAction(nameof(Details), new { id = eventId, tab });
+        return RedirectToAction(
+            nameof(Details),
+            new
+            {
+                id = eventId,
+                tab
+            });
     }
 
     private IActionResult RedirectToIndexWithError(string message)
@@ -425,8 +456,12 @@ public class EventsController : Controller
         return RedirectToAction("Index");
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            System.Text.Json.JsonException;
+    }
 
     private void LogApiError(Exception ex)
     {
@@ -435,8 +470,17 @@ public class EventsController : Controller
 
     private static DateTime RoundUpToNextHalfHour(DateTime value)
     {
-        var baseHour = new DateTime(value.Year, value.Month, value.Day, value.Hour, 0, 0, value.Kind);
-        if (value.Minute == 0 && value.Second == 0 && value.Millisecond == 0)
+        var baseHour = new DateTime(
+            value.Year,
+            value.Month,
+            value.Day,
+            value.Hour,
+            0,
+            0,
+            value.Kind);
+        if (value.Minute == 0 &&
+            value.Second == 0 &&
+            value.Millisecond == 0)
         {
             return baseHour;
         }

@@ -3,11 +3,35 @@
     ViewData["Title"] = "Role Permissions";
     var canAssign = User.HasPermission(PermissionCodes.RolePermissionAssign);
     var canRemove = User.HasPermission(PermissionCodes.RolePermissionRemove);
-    var selectedRole = Model.Roles.FirstOrDefault(r => r.Id == Model.SelectedRoleId);
-    var groupedPermissions = Model.Permissions
-        .GroupBy(p => p.Name.Contains('.') ? p.Name.Split('.')[0] : "Other")
-        .OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase)
-        .ToList();
+    RoleResponseModel? selectedRole = null;
+    foreach (var role in Model.Roles)
+    {
+        if (role.Id == Model.SelectedRoleId)
+        {
+            selectedRole = role;
+            break;
+        }
+    }
+
+    var groupedPermissions = new SortedDictionary<string, List<PermissionResponseModel>>(
+        StringComparer.OrdinalIgnoreCase);
+    foreach (var permission in Model.Permissions)
+    {
+        var groupKey = "Other";
+        var dotIndex = permission.Name.IndexOf('.');
+        if (dotIndex >= 0)
+        {
+            groupKey = permission.Name.Substring(0, dotIndex);
+        }
+
+        if (!groupedPermissions.TryGetValue(groupKey, out var groupItems))
+        {
+            groupItems = new List<PermissionResponseModel>();
+            groupedPermissions[groupKey] = groupItems;
+        }
+
+        groupItems.Add(permission);
+    }
 }
 
 <div class="view is-active">
@@ -50,10 +74,10 @@
                                 <div class="p-3 rounded-3 border border-secondary-subtle h-100">
                                     <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom border-secondary-subtle">
                                         <strong class="text-indigo">@group.Key</strong>
-                                        <span class="badge badge-soft-cobalt">@group.Count()</span>
+                                        <span class="badge badge-soft-cobalt">@group.Value.Count</span>
                                     </div>
                                     <div class="d-flex flex-column gap-2">
-                                        @foreach (var perm in group)
+                                        @foreach (var perm in group.Value)
                                         {
                                             var isChecked = Model.AssignedPermissionIds.Contains(perm.Id);
                                             var inputId = $"perm_{perm.Id}";

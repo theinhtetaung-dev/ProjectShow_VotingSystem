@@ -77,14 +77,14 @@ public class RoleService : IRoleService
         {
             if (!request.Name.IsValidRequiredString(50))
             {
-                return Result<RoleResponseModel>.ValidationError(
-                    "Name is required and must not exceed 50 characters.");
+                return Result<RoleResponseModel>
+                    .ValidationError("Name is required and must not exceed 50 characters.");
             }
 
             if (!request.Description.IsValidOptionalString(255))
             {
-                return Result<RoleResponseModel>.ValidationError(
-                    "Description must not exceed 255 characters.");
+                return Result<RoleResponseModel>
+                    .ValidationError("Description must not exceed 255 characters.");
             }
 
             var nameExists = await _dbContext.TblRoles
@@ -132,21 +132,24 @@ public class RoleService : IRoleService
                 return Result<RoleResponseModel>.NotFound("Item Not Found!");
             }
 
-            if (request.Name != null && !request.Name.IsValidRequiredString(50))
+            if (request.Name != null &&
+                !request.Name.IsValidRequiredString(50))
             {
-                return Result<RoleResponseModel>.ValidationError(
-                    "Name is required and must not exceed 50 characters.");
+                return Result<RoleResponseModel>
+                    .ValidationError("Name is required and must not exceed 50 characters.");
             }
 
-            if (request.Description != null && !request.Description.IsValidOptionalString(255))
+            if (request.Description != null &&
+                !request.Description.IsValidOptionalString(255))
             {
-                return Result<RoleResponseModel>.ValidationError(
-                    "Description must not exceed 255 characters.");
+                return Result<RoleResponseModel>
+                    .ValidationError("Description must not exceed 255 characters.");
             }
 
             var nameExists = await _dbContext.TblRoles
                 .AnyAsync(x => x.Name == request.Name && x.Id != request.Id);
-            if (request.Name != null && nameExists)
+            if (request.Name != null &&
+                nameExists)
             {
                 return Result<RoleResponseModel>.ValidationError("Role name already exists.");
             }
@@ -161,7 +164,8 @@ public class RoleService : IRoleService
                 role.Description = request.Description;
             }
 
-            var hasUpdates = request.Name != null || request.Description != null;
+            var hasUpdates = request.Name != null ||
+                request.Description != null;
             if (hasUpdates)
             {
                 role.ModifiedAt = DateTime.UtcNow;

@@ -5,7 +5,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews(options =>
-    options.Filters.Add<SessionAuthenticationFilter>());
+{
+    options.Filters.Add<SessionAuthenticationFilter>();
+});
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -17,7 +19,8 @@ builder.Services.AddSession(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<SessionAuthenticationFilter>();
 builder.Services.AddTransient<ApiAuthorizationHandler>();
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+builder.Services
+    .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/Account";
@@ -29,38 +32,44 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 builder.Services.AddAuthorization(options =>
 {
-    // New MVC actions are protected unless they explicitly use [AllowAnonymous].
+    // New MVC actions are protected unless they use [AllowAnonymous].
     options.FallbackPolicy = options.DefaultPolicy;
 });
 var apiClient = builder.Services
     .AddHttpClient("VotingSystemApi", client =>
     {
-        client.BaseAddress = new Uri(
-            builder.Configuration["ApiSettings:BaseUrl"]
-            ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured."));
+        var baseUrl = builder.Configuration["ApiSettings:BaseUrl"] ??
+            throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
+        client.BaseAddress = new Uri(baseUrl);
     })
     .AddHttpMessageHandler<ApiAuthorizationHandler>();
 
 var authApiClient = builder.Services
     .AddHttpClient("VotingSystemAuthApi", client =>
     {
-        client.BaseAddress = new Uri(
-            builder.Configuration["ApiSettings:BaseUrl"]
-            ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured."));
+        var baseUrl = builder.Configuration["ApiSettings:BaseUrl"] ??
+            throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
+        client.BaseAddress = new Uri(baseUrl);
     });
 
 if (builder.Environment.IsDevelopment())
 {
     // The local API uses the ASP.NET Core development certificate.
-    apiClient.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    apiClient.ConfigurePrimaryHttpMessageHandler(() =>
     {
-        ServerCertificateCustomValidationCallback =
-            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        return new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback =
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
     });
-    authApiClient.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    authApiClient.ConfigurePrimaryHttpMessageHandler(() =>
     {
-        ServerCertificateCustomValidationCallback =
-            HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        return new HttpClientHandler
+        {
+            ServerCertificateCustomValidationCallback =
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+        };
     });
 }
 
@@ -71,7 +80,7 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days.
-    // You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    // Adjust this for production scenarios if needed.
     app.UseHsts();
 }
 

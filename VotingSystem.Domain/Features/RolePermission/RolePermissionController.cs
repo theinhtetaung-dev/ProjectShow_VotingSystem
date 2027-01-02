@@ -20,17 +20,19 @@ public class RolePermissionController : ControllerBase
 
     [HttpGet]
     [Permission(Permissions.RolePermissionView)]
-    public async Task<ActionResult<Result<PageResult<RolePermissionResponseModel>>>>
-        GetRolePermissions(int pageNumber = 1, int pageSize = 10)
+    public async Task<ActionResult<Result<PageResult<RolePermissionResponseModel>>>> GetRolePermissions(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         var response = await _rolePermissionService.GetRolePermissionlist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("{id:long}")]
     [Permission(Permissions.RolePermissionView)]
-    public async Task<ActionResult<Result<RolePermissionResponseModel>>> GetRolePermissionById(
-        long id)
+    public async Task<ActionResult<Result<RolePermissionResponseModel>>> GetRolePermissionById(long id)
     {
         var response = await _rolePermissionService.GetRolePermissionByID(id);
         return response.ToActionResult();
@@ -38,8 +40,7 @@ public class RolePermissionController : ControllerBase
 
     [HttpGet("role/{roleId:int}")]
     [Permission(Permissions.RolePermissionView)]
-    public async Task<ActionResult<Result<List<RolePermissionResponseModel>>>>
-        GetPermissionsByRoleId(int roleId)
+    public async Task<ActionResult<Result<List<RolePermissionResponseModel>>>> GetPermissionsByRoleId(int roleId)
     {
         var response = await _rolePermissionService.GetRolePermissions(roleId);
         return response.ToActionResult();
@@ -47,8 +48,7 @@ public class RolePermissionController : ControllerBase
 
     [HttpPost("assign")]
     [Permission(Permissions.RolePermissionAssign, checkFromDb: true)]
-    public async Task<ActionResult<Result<RolePermissionResponseModel>>> AssignPermissionToRole(
-        [FromBody] AssignPermissionToRoleRequestModel request)
+    public async Task<ActionResult<Result<RolePermissionResponseModel>>> AssignPermissionToRole([FromBody] AssignPermissionToRoleRequestModel request)
     {
         var response = await _rolePermissionService.AssignPermissionToRoleAsync(request);
         return response.ToActionResult();
@@ -56,8 +56,7 @@ public class RolePermissionController : ControllerBase
 
     [HttpPost("remove")]
     [Permission(Permissions.RolePermissionRemove, checkFromDb: true)]
-    public async Task<ActionResult<Result<RolePermissionResponseModel>>> RemovePermissionFromRole(
-        [FromBody] RemovePermissionFromRoleRequestModel request)
+    public async Task<ActionResult<Result<RolePermissionResponseModel>>> RemovePermissionFromRole([FromBody] RemovePermissionFromRoleRequestModel request)
     {
         var response = await _rolePermissionService.RemovePermissionFromRoleAsync(request);
         return response.ToActionResult();
@@ -69,9 +68,7 @@ public class RolePermissionController : ControllerBase
         [FromBody] SyncRolePermissionsRequestModel request,
         CancellationToken cancellationToken = default)
     {
-        var response = await _rolePermissionService.SyncRolePermissionsAsync(
-            request,
-            cancellationToken);
+        var response = await _rolePermissionService.SyncRolePermissionsAsync(request, cancellationToken);
         return response.ToActionResult();
     }
 }

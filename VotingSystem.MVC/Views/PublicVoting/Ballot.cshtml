@@ -4,8 +4,18 @@
     ViewData["IsPublicPortal"] = true;
     var categories = Model.Session.Categories;
     var category = Model.ActiveCategory;
-    var hasSelectableProjects = category.Projects.Any(p => !category.VotedProjectIds.Contains(p.Id));
-    var canSelect = category.RemainingVotes > 0 && hasSelectableProjects;
+    var hasSelectableProjects = false;
+    foreach (var project in category.Projects)
+    {
+        if (!category.VotedProjectIds.Contains(project.Id))
+        {
+            hasSelectableProjects = true;
+            break;
+        }
+    }
+
+    var canSelect = category.RemainingVotes > 0 &&
+        hasSelectableProjects;
 }
 
 <div class="view is-active rk-public-container">
@@ -44,8 +54,18 @@
             {
                 var cat = categories[i];
                 var isCurrent = cat.ProjectTypeId == category.ProjectTypeId;
-                var catHasSelectable = cat.Projects.Any(p => !cat.VotedProjectIds.Contains(p.Id));
-                var isComplete = cat.RemainingVotes == 0 || !catHasSelectable;
+                var catHasSelectable = false;
+                foreach (var project in cat.Projects)
+                {
+                    if (!cat.VotedProjectIds.Contains(project.Id))
+                    {
+                        catHasSelectable = true;
+                        break;
+                    }
+                }
+
+                var isComplete = cat.RemainingVotes == 0 ||
+                    !catHasSelectable;
                 <a asp-action="Ballot"
                    asp-route-code="@Model.Session.EventCode"
                    asp-route-projectTypeId="@cat.ProjectTypeId"
@@ -196,29 +216,58 @@
 
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            window.addEventListener("pageshow", (event) => {
-                if (event.persisted) window.location.reload();
+        document.addEventListener("DOMContentLoaded", function () {
+            window.addEventListener("pageshow", function (event) {
+                if (event.persisted) {
+                    window.location.reload();
+                }
             });
 
             const form = document.getElementById("ballotCategoryForm");
-            if (!form) return;
+            if (!form) {
+                return;
+            }
 
             const maxVotes = Number(form.dataset.remaining || "0");
             const categoryName = form.dataset.categoryName || "this category";
             const counter = form.querySelector("[data-selection-counter]");
             const limitNotice = form.querySelector("[data-limit-notice]");
             const submitBtn = document.getElementById("submitBallotBtn");
-            const submitLabel = submitBtn?.querySelector("[data-submit-label]");
+            const submitLabel = submitBtn ? submitBtn.querySelector("[data-submit-label]") : null;
             const inputs = Array.from(form.querySelectorAll(".rk-ballot-input"));
 
-            const syncCards = () => {
-                const checkedCount = inputs.filter((i) => i.checked).length;
-                const limitReached = maxVotes > 0 && checkedCount >= maxVotes;
+            function countCheckedInputs() {
+                let count = 0;
+                for (const input of inputs) {
+                    if (input.checked) {
+                        count++;
+                    }
+                }
 
-                inputs.forEach((input) => {
+                return count;
+            }
+
+            function syncCards() {
+                const checkedCount = countCheckedInputs();
+                const limitReached = maxVotes > 0 &&
+                    checkedCount >= maxVotes;
+                let hasSelectableInput = false;
+                let hasUncheckedSelectableInput = false;
+                let allAlreadyVoted = true;
+
+                for (const input of inputs) {
                     const isAlreadyVoted = input.dataset.alreadyVoted === "true";
-                    const shouldDisable = isAlreadyVoted || maxVotes <= 0 || (!input.checked && limitReached);
+                    if (!isAlreadyVoted) {
+                        hasSelectableInput = true;
+                        allAlreadyVoted = false;
+                        if (!input.checked) {
+                            hasUncheckedSelectableInput = true;
+                        }
+                    }
+
+                    const shouldDisable = isAlreadyVoted ||
+                        maxVotes <= 0 ||
+                        (!input.checked && limitReached);
                     input.disabled = shouldDisable;
 
                     const card = input.closest(".rk-ballot-card");
@@ -226,21 +275,26 @@
                         card.classList.toggle("is-selected", input.checked);
                         card.classList.toggle("is-disabled", shouldDisable);
                     }
-                });
+                }
 
-                if (counter && maxVotes > 0 && inputs.some((i) => i.dataset.alreadyVoted !== "true")) {
+                if (counter &&
+                    maxVotes > 0 &&
+                    hasSelectableInput) {
                     counter.textContent = `Selected: ${checkedCount} / ${maxVotes}`;
                 }
 
                 if (limitNotice) {
-                    limitNotice.hidden = !(limitReached && inputs.some((i) => !i.checked && i.dataset.alreadyVoted !== "true"));
+                    limitNotice.hidden = !(limitReached && hasUncheckedSelectableInput);
                 }
 
                 if (submitBtn) {
-                    const canSubmit = maxVotes > 0 && checkedCount >= 1 && checkedCount <= maxVotes;
+                    const canSubmit = maxVotes > 0 &&
+                        checkedCount >= 1 &&
+                        checkedCount <= maxVotes;
                     submitBtn.disabled = !canSubmit;
                     if (submitLabel) {
-                        if (maxVotes <= 0 || inputs.every((i) => i.dataset.alreadyVoted === "true")) {
+                        if (maxVotes <= 0 ||
+                            allAlreadyVoted) {
                             submitLabel.textContent = "No Votes Available";
                         } else if (checkedCount === 0) {
                             submitLabel.textContent = "Select a Project to Vote";
@@ -256,27 +310,31 @@
                     const noun = checkedCount === 1 ? "vote" : "votes";
                     form.dataset.confirmMessage = `You are about to submit ${checkedCount} ${noun} for ${categoryName}. Submitted votes cannot be undone.`;
                 }
-            };
+            }
 
-            inputs.forEach((input) => {
-                input.addEventListener("change", () => {
-                    if (input.dataset.alreadyVoted === "true" || maxVotes <= 0) {
+            for (const input of inputs) {
+                input.addEventListener("change", function () {
+                    if (input.dataset.alreadyVoted === "true" ||
+                        maxVotes <= 0) {
                         input.checked = false;
                         syncCards();
                         return;
                     }
 
-                    const checked = inputs.filter((i) => i.checked);
-                    if (checked.length > maxVotes) {
+                    const checkedCount = countCheckedInputs();
+                    if (checkedCount > maxVotes) {
                         input.checked = false;
                     }
+
                     syncCards();
                 });
-            });
+            }
 
-            form.addEventListener("submit", (event) => {
-                const checkedCount = inputs.filter((i) => i.checked).length;
-                if (maxVotes <= 0 || checkedCount < 1 || checkedCount > maxVotes) {
+            form.addEventListener("submit", function (event) {
+                const checkedCount = countCheckedInputs();
+                if (maxVotes <= 0 ||
+                    checkedCount < 1 ||
+                    checkedCount > maxVotes) {
                     event.preventDefault();
                     event.stopImmediatePropagation();
                 }

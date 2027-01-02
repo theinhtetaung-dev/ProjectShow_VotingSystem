@@ -9,7 +9,24 @@ public sealed class PageResult<T>
     public int TotalPages { get; set; } = 1;
     public bool HasPreviousPage { get; set; }
     public bool HasNextPage { get; set; }
-    public int Count => Items.Count;
-    public T this[int index] => Items[index];
-    public IEnumerator<T> GetEnumerator() => Items.GetEnumerator();
+    public int Count
+    {
+        get
+        {
+            return Items.Count;
+        }
+    }
+
+    public T this[int index]
+    {
+        get
+        {
+            return Items[index];
+        }
+    }
+
+    public IEnumerator<T> GetEnumerator()
+    {
+        return Items.GetEnumerator();
+    }
 }

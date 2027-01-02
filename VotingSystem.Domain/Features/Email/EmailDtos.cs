@@ -38,12 +38,14 @@ public class EmailAccountResponseModel
     public bool HasCredential { get; set; }
 }
 
-public sealed record SelectedEmailAccount(
-    long Id,
-    string EmailAddress,
-    string? DisplayName,
-    string EncryptedAppPassword,
-    int PriorityOrder);
+public class SelectedEmailAccount
+{
+    public long Id { get; set; }
+    public string EmailAddress { get; set; } = null!;
+    public string? DisplayName { get; set; }
+    public string EncryptedAppPassword { get; set; } = null!;
+    public int PriorityOrder { get; set; }
+}
 
 public class EmailSendRequestModel
 {

@@ -15,8 +15,7 @@ public sealed class ApiAuthorizationHandler : DelegatingHandler
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
-        var token = _httpContextAccessor.HttpContext?.Session
-            .GetString(AuthSession.AccessToken);
+        var token = _httpContextAccessor.HttpContext?.Session.GetString(AuthSession.AccessToken);
 
         if (!string.IsNullOrWhiteSpace(token))
         {

@@ -40,7 +40,9 @@ public class AccountController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [AllowAnonymous]
-    public async Task<IActionResult> Login(LoginRequestModel model, string? returnUrl = null)
+    public async Task<IActionResult> Login(
+        LoginRequestModel model,
+        string? returnUrl = null)
     {
         if (!ModelState.IsValid)
         {
@@ -54,16 +56,24 @@ public class AccountController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [AllowAnonymous]
-    public async Task<IActionResult> DemoLogin(string role, string? returnUrl = null)
+    public async Task<IActionResult> DemoLogin(
+        string role,
+        string? returnUrl = null)
     {
-        // shortcut: uses seeded example accounts during testing; remove or replace before production.
-        var email = role switch
+        // shortcut: uses seeded demo accounts; replace before production.
+        string? email = null;
+        if (role == "SuperAdmin")
         {
-            "SuperAdmin" => "theinhtetaung.superadmin@gmail.com",
-            "Admin" => "theinhtetaung.admin@gmail.com",
-            "User" => "theinhtetaung.user@gmail.com",
-            _ => null
-        };
+            email = "theinhtetaung.superadmin@gmail.com";
+        }
+        else if (role == "Admin")
+        {
+            email = "theinhtetaung.admin@gmail.com";
+        }
+        else if (role == "User")
+        {
+            email = "theinhtetaung.user@gmail.com";
+        }
 
         if (email is null)
         {
@@ -127,7 +137,10 @@ public class AccountController : Controller
     }
 
     [AllowAnonymous]
-    public IActionResult AccessDenied() => View();
+    public IActionResult AccessDenied()
+    {
+        return View();
+    }
 
     private async Task<IActionResult> Authenticate(
         string url,
@@ -139,11 +152,10 @@ public class AccountController : Controller
             var response = await _httpClient.PostAsJsonAsync(url, model);
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<AuthResponseModel>>();
-            if (result?.IsSuccess != true || result.Data is null)
+            if (result?.IsSuccess != true ||
+                result.Data is null)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Authentication failed.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Authentication failed.");
                 ViewData["ReturnUrl"] = returnUrl;
                 var fallbackModel = model is LoginRequestModel login
                     ? new LoginRequestModel { Email = login.Email }
@@ -155,7 +167,8 @@ public class AccountController : Controller
             await SignIn(result.Data);
             TempData["SuccessMessage"] = result.Message ?? "Authentication successful.";
 
-            if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
+            if (!string.IsNullOrWhiteSpace(returnUrl) &&
+                Url.IsLocalUrl(returnUrl))
             {
                 return Redirect(returnUrl);
             }
@@ -181,21 +194,29 @@ public class AccountController : Controller
             new(ClaimTypes.Email, authentication.Email),
             new(ClaimTypes.Role, authentication.Role)
         };
-        if (authentication.Permissions is { Count: > 0 })
+        if (authentication.Permissions != null &&
+            authentication.Permissions.Count > 0)
         {
-            claims.AddRange(authentication.Permissions
-                .Where(p => !string.IsNullOrWhiteSpace(p))
-                .Distinct(StringComparer.Ordinal)
-                .Select(p => new Claim(AuthSession.PermissionClaimType, p)));
+            var seenPermissions = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var permission in authentication.Permissions)
+            {
+                if (string.IsNullOrWhiteSpace(permission))
+                {
+                    continue;
+                }
+
+                if (seenPermissions.Add(permission))
+                {
+                    claims.Add(new Claim(AuthSession.PermissionClaimType, permission));
+                }
+            }
         }
-        var identity = new ClaimsIdentity(
-            claims,
-            CookieAuthenticationDefaults.AuthenticationScheme);
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         var properties = new AuthenticationProperties
         {
             IsPersistent = false,
-            ExpiresUtc = new DateTimeOffset(
-                authentication.RefreshTokenExpiresAt.ToUniversalTime())
+            ExpiresUtc = new DateTimeOffset(authentication.RefreshTokenExpiresAt.ToUniversalTime())
         };
 
         await HttpContext.SignInAsync(
@@ -211,8 +232,11 @@ public class AccountController : Controller
             var response = model is null
                 ? await _httpClient.PostAsync(url, null)
                 : await _httpClient.PostAsJsonAsync(url, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<JsonElement>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<JsonElement>>();
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Logout failed.";
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -222,9 +246,15 @@ public class AccountController : Controller
         }
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            JsonException;
+    }
 
-    private void LogApiError(Exception ex) =>
+    private void LogApiError(Exception ex)
+    {
         _logger.LogError(ex, "An Auth API request failed.");
+    }
 }

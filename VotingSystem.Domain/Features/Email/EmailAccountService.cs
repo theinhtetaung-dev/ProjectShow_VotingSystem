@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using VotingSystem.DataAccess.AppDbContextModels;
@@ -43,17 +42,31 @@ public sealed class EmailAccountService : IEmailAccountService
 
             var accounts = await query
                 .OrderBy(x => x.Id)
-                .Select(ResponseProjection)
+                .Select(account => new EmailAccountResponseModel
+                {
+                    Id = account.Id,
+                    EmailAddress = account.EmailAddress,
+                    DisplayName = account.DisplayName,
+                    PriorityOrder = account.PriorityOrder,
+                    IsActive = account.IsActive,
+                    TotalEmailsSent = account.TotalEmailsSent,
+                    LastUsedAt = account.LastUsedAt,
+                    CreatedAt = account.CreatedAt,
+                    UpdatedAt = account.ModifiedAt,
+                    HasCredential = !string.IsNullOrEmpty(account.EncryptedAppPassword)
+                })
                 .ToListAsync(cancellationToken);
 
-            var message = accounts.Count == 0 ? "No email accounts found." : "Success";
+            var message = accounts.Count == 0
+                ? "No email accounts found."
+                : "Success";
             return Result<List<EmailAccountResponseModel>>.Success(accounts, message);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve email accounts.");
-            return Result<List<EmailAccountResponseModel>>.SystemError(
-                "Unable to load email accounts.");
+            return Result<List<EmailAccountResponseModel>>
+                .SystemError("Unable to load email accounts.");
         }
     }
 
@@ -65,19 +78,32 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (!id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
                 .AsNoTracking()
                 .Where(x => x.Id == id && !x.DeleteFlag)
-                .Select(ResponseProjection)
+                .Select(account => new EmailAccountResponseModel
+                {
+                    Id = account.Id,
+                    EmailAddress = account.EmailAddress,
+                    DisplayName = account.DisplayName,
+                    PriorityOrder = account.PriorityOrder,
+                    IsActive = account.IsActive,
+                    TotalEmailsSent = account.TotalEmailsSent,
+                    LastUsedAt = account.LastUsedAt,
+                    CreatedAt = account.CreatedAt,
+                    UpdatedAt = account.ModifiedAt,
+                    HasCredential = !string.IsNullOrEmpty(account.EncryptedAppPassword)
+                })
                 .FirstOrDefaultAsync(cancellationToken);
 
             if (account == null)
             {
-                return Result<EmailAccountResponseModel>.NotFound("Email account not found.");
+                return Result<EmailAccountResponseModel>
+                    .NotFound("Email account not found.");
             }
 
             return Result<EmailAccountResponseModel>.Success(account, "Success");
@@ -85,8 +111,8 @@ public sealed class EmailAccountService : IEmailAccountService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to retrieve email account {AccountId}.", id);
-            return Result<EmailAccountResponseModel>.SystemError(
-                "Unable to load email account details.");
+            return Result<EmailAccountResponseModel>
+                .SystemError("Unable to load email account details.");
         }
     }
 
@@ -98,15 +124,17 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (request == null)
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Request payload is required.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("Request payload is required.");
             }
 
-            var normalizedEmail = request.EmailAddress?.Trim().ToLowerInvariant();
+            var normalizedEmail = request.EmailAddress?
+                .Trim()
+                .ToLowerInvariant();
             if (!normalizedEmail.IsValidEmail(255))
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Email address is required, must be valid, and must not exceed 255 characters.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("Email address is required, must be valid, and must not exceed 255 characters.");
             }
 
             var displayName = string.IsNullOrWhiteSpace(request.DisplayName)
@@ -114,8 +142,8 @@ public sealed class EmailAccountService : IEmailAccountService
                 : request.DisplayName.Trim();
             if (!displayName.IsValidOptionalString(150))
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Display name must not exceed 150 characters.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("Display name must not exceed 150 characters.");
             }
 
             var appPassword = string.IsNullOrWhiteSpace(request.AppPassword)
@@ -123,20 +151,23 @@ public sealed class EmailAccountService : IEmailAccountService
                 : request.AppPassword.Trim();
             if (!appPassword.IsValidOptionalString(256))
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "App password must not exceed 256 characters.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("App password must not exceed 256 characters.");
             }
 
-            var priorityOrder = request.PriorityOrder > 0 ? request.PriorityOrder : 1;
+            var priorityOrder = request.PriorityOrder > 0
+                ? request.PriorityOrder
+                : 1;
 
             var duplicateExists = await _dbContext.TblEmailAccounts
                 .AnyAsync(
-                    x => !x.DeleteFlag && x.EmailAddress == normalizedEmail,
+                    x => !x.DeleteFlag &&
+                        x.EmailAddress == normalizedEmail,
                     cancellationToken);
             if (duplicateExists)
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "An email account with this address already exists.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("An email account with this address already exists.");
             }
 
             var now = DateTime.UtcNow;
@@ -160,22 +191,34 @@ public sealed class EmailAccountService : IEmailAccountService
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             _logger.LogInformation(
-                "Created email account {AccountId} ({EmailAddress}) " +
-                "with priority {PriorityOrder} (Active={IsActive}).",
+                "Created email account {AccountId} ({EmailAddress}) with priority {PriorityOrder} (Active={IsActive}).",
                 newAccount.Id,
                 newAccount.EmailAddress,
                 newAccount.PriorityOrder,
                 newAccount.IsActive);
 
-            return Result<EmailAccountResponseModel>.Success(
-                MapToResponse(newAccount),
-                "Email account created successfully.");
+            var responseModel = new EmailAccountResponseModel
+            {
+                Id = newAccount.Id,
+                EmailAddress = newAccount.EmailAddress,
+                DisplayName = newAccount.DisplayName,
+                PriorityOrder = newAccount.PriorityOrder,
+                IsActive = newAccount.IsActive,
+                TotalEmailsSent = newAccount.TotalEmailsSent,
+                LastUsedAt = newAccount.LastUsedAt,
+                CreatedAt = newAccount.CreatedAt,
+                UpdatedAt = newAccount.ModifiedAt,
+                HasCredential = !string.IsNullOrEmpty(newAccount.EncryptedAppPassword)
+            };
+
+            return Result<EmailAccountResponseModel>
+                .Success(responseModel, "Email account created successfully.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to create email account.");
-            return Result<EmailAccountResponseModel>.SystemError(
-                "Unable to create email account.");
+            return Result<EmailAccountResponseModel>
+                .SystemError("Unable to create email account.");
         }
     }
 
@@ -185,30 +228,32 @@ public sealed class EmailAccountService : IEmailAccountService
     {
         try
         {
-            if (request == null || !request.Id.IsPositive())
+            if (request == null ||
+                !request.Id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
-                .FirstOrDefaultAsync(
-                    x => x.Id == request.Id && !x.DeleteFlag,
-                    cancellationToken);
+                .FirstOrDefaultAsync(x => x.Id == request.Id && !x.DeleteFlag, cancellationToken);
             if (account == null)
             {
-                return Result<EmailAccountResponseModel>.NotFound("Email account not found.");
+                return Result<EmailAccountResponseModel>
+                    .NotFound("Email account not found.");
             }
 
             var hasChanges = false;
 
             if (request.EmailAddress != null)
             {
-                var normalizedEmail = request.EmailAddress.Trim().ToLowerInvariant();
+                var normalizedEmail = request.EmailAddress
+                    .Trim()
+                    .ToLowerInvariant();
                 if (!normalizedEmail.IsValidEmail(255))
                 {
-                    return Result<EmailAccountResponseModel>.ValidationError(
-                        "Email address must be valid and must not exceed 255 characters.");
+                    return Result<EmailAccountResponseModel>
+                        .ValidationError("Email address must be valid and must not exceed 255 characters.");
                 }
 
                 var duplicateExists = await _dbContext.TblEmailAccounts
@@ -219,11 +264,15 @@ public sealed class EmailAccountService : IEmailAccountService
                         cancellationToken);
                 if (duplicateExists)
                 {
-                    return Result<EmailAccountResponseModel>.ValidationError(
-                        "An email account with this address already exists.");
+                    return Result<EmailAccountResponseModel>
+                        .ValidationError("An email account with this address already exists.");
                 }
 
-                if (!string.Equals(account.EmailAddress, normalizedEmail, StringComparison.Ordinal))
+                var isEmailChanged = !string.Equals(
+                    account.EmailAddress,
+                    normalizedEmail,
+                    StringComparison.Ordinal);
+                if (isEmailChanged)
                 {
                     account.EmailAddress = normalizedEmail;
                     hasChanges = true;
@@ -237,11 +286,15 @@ public sealed class EmailAccountService : IEmailAccountService
                     : request.DisplayName.Trim();
                 if (!displayName.IsValidOptionalString(150))
                 {
-                    return Result<EmailAccountResponseModel>.ValidationError(
-                        "Display name must not exceed 150 characters.");
+                    return Result<EmailAccountResponseModel>
+                        .ValidationError("Display name must not exceed 150 characters.");
                 }
 
-                if (!string.Equals(account.DisplayName, displayName, StringComparison.Ordinal))
+                var isDisplayNameChanged = !string.Equals(
+                    account.DisplayName,
+                    displayName,
+                    StringComparison.Ordinal);
+                if (isDisplayNameChanged)
                 {
                     account.DisplayName = displayName;
                     hasChanges = true;
@@ -253,8 +306,8 @@ public sealed class EmailAccountService : IEmailAccountService
                 var trimmedPassword = request.AppPassword.Trim();
                 if (!trimmedPassword.IsValidRequiredString(256))
                 {
-                    return Result<EmailAccountResponseModel>.ValidationError(
-                        "App password must not exceed 256 characters.");
+                    return Result<EmailAccountResponseModel>
+                        .ValidationError("App password must not exceed 256 characters.");
                 }
 
                 account.EncryptedAppPassword = _credentialProtector.Protect(trimmedPassword);
@@ -265,8 +318,8 @@ public sealed class EmailAccountService : IEmailAccountService
             {
                 if (!request.PriorityOrder.Value.IsPositive())
                 {
-                    return Result<EmailAccountResponseModel>.ValidationError(
-                        "Priority order must be greater than zero.");
+                    return Result<EmailAccountResponseModel>
+                        .ValidationError("Priority order must be greater than zero.");
                 }
 
                 if (account.PriorityOrder != request.PriorityOrder.Value)
@@ -276,7 +329,8 @@ public sealed class EmailAccountService : IEmailAccountService
                 }
             }
 
-            if (request.IsActive.HasValue && account.IsActive != request.IsActive.Value)
+            if (request.IsActive.HasValue &&
+                account.IsActive != request.IsActive.Value)
             {
                 account.IsActive = request.IsActive.Value;
                 hasChanges = true;
@@ -294,15 +348,28 @@ public sealed class EmailAccountService : IEmailAccountService
                     account.EmailAddress);
             }
 
-            return Result<EmailAccountResponseModel>.Success(
-                MapToResponse(account),
-                "Email account updated successfully.");
+            var responseModel = new EmailAccountResponseModel
+            {
+                Id = account.Id,
+                EmailAddress = account.EmailAddress,
+                DisplayName = account.DisplayName,
+                PriorityOrder = account.PriorityOrder,
+                IsActive = account.IsActive,
+                TotalEmailsSent = account.TotalEmailsSent,
+                LastUsedAt = account.LastUsedAt,
+                CreatedAt = account.CreatedAt,
+                UpdatedAt = account.ModifiedAt,
+                HasCredential = !string.IsNullOrEmpty(account.EncryptedAppPassword)
+            };
+
+            return Result<EmailAccountResponseModel>
+                .Success(responseModel, "Email account updated successfully.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to update email account {AccountId}.", request?.Id);
-            return Result<EmailAccountResponseModel>.SystemError(
-                "Unable to update email account.");
+            return Result<EmailAccountResponseModel>
+                .SystemError("Unable to update email account.");
         }
     }
 
@@ -315,15 +382,16 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (!id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
                 .FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag, cancellationToken);
             if (account == null)
             {
-                return Result<EmailAccountResponseModel>.NotFound("Email account not found.");
+                return Result<EmailAccountResponseModel>
+                    .NotFound("Email account not found.");
             }
 
             if (account.IsActive != isActive)
@@ -334,8 +402,7 @@ public sealed class EmailAccountService : IEmailAccountService
                 await _dbContext.SaveChangesAsync(cancellationToken);
 
                 _logger.LogInformation(
-                    "Email account {AccountId} ({EmailAddress}) status changed to " +
-                    "Active={IsActive}.",
+                    "Email account {AccountId} ({EmailAddress}) status changed to Active={IsActive}.",
                     account.Id,
                     account.EmailAddress,
                     account.IsActive);
@@ -344,13 +411,27 @@ public sealed class EmailAccountService : IEmailAccountService
             var message = isActive
                 ? "Email account enabled successfully."
                 : "Email account disabled successfully.";
-            return Result<EmailAccountResponseModel>.Success(MapToResponse(account), message);
+            var responseModel = new EmailAccountResponseModel
+            {
+                Id = account.Id,
+                EmailAddress = account.EmailAddress,
+                DisplayName = account.DisplayName,
+                PriorityOrder = account.PriorityOrder,
+                IsActive = account.IsActive,
+                TotalEmailsSent = account.TotalEmailsSent,
+                LastUsedAt = account.LastUsedAt,
+                CreatedAt = account.CreatedAt,
+                UpdatedAt = account.ModifiedAt,
+                HasCredential = !string.IsNullOrEmpty(account.EncryptedAppPassword)
+            };
+
+            return Result<EmailAccountResponseModel>.Success(responseModel, message);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to update status for email account {AccountId}.", id);
-            return Result<EmailAccountResponseModel>.SystemError(
-                "Unable to update email account status.");
+            return Result<EmailAccountResponseModel>
+                .SystemError("Unable to update email account status.");
         }
     }
 
@@ -362,15 +443,16 @@ public sealed class EmailAccountService : IEmailAccountService
         {
             if (!id.IsPositive())
             {
-                return Result<EmailAccountResponseModel>.ValidationError(
-                    "Email account ID must be greater than zero.");
+                return Result<EmailAccountResponseModel>
+                    .ValidationError("Email account ID must be greater than zero.");
             }
 
             var account = await _dbContext.TblEmailAccounts
                 .FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag, cancellationToken);
             if (account == null)
             {
-                return Result<EmailAccountResponseModel>.NotFound("Email account not found.");
+                return Result<EmailAccountResponseModel>
+                    .NotFound("Email account not found.");
             }
 
             account.DeleteFlag = true;
@@ -384,46 +466,14 @@ public sealed class EmailAccountService : IEmailAccountService
                 account.Id,
                 account.EmailAddress);
 
-            return Result<EmailAccountResponseModel>.DeleteSuccess(
-                "Email account deleted successfully.");
+            return Result<EmailAccountResponseModel>
+                .DeleteSuccess("Email account deleted successfully.");
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to delete email account {AccountId}.", id);
-            return Result<EmailAccountResponseModel>.SystemError(
-                "Unable to delete email account.");
+            return Result<EmailAccountResponseModel>
+                .SystemError("Unable to delete email account.");
         }
-    }
-
-    private static readonly Expression<Func<TblEmailAccount, EmailAccountResponseModel>>
-        ResponseProjection = account => new EmailAccountResponseModel
-        {
-            Id = account.Id,
-            EmailAddress = account.EmailAddress,
-            DisplayName = account.DisplayName,
-            PriorityOrder = account.PriorityOrder,
-            IsActive = account.IsActive,
-            TotalEmailsSent = account.TotalEmailsSent,
-            LastUsedAt = account.LastUsedAt,
-            CreatedAt = account.CreatedAt,
-            UpdatedAt = account.ModifiedAt,
-            HasCredential = !string.IsNullOrEmpty(account.EncryptedAppPassword)
-        };
-
-    private static EmailAccountResponseModel MapToResponse(TblEmailAccount account)
-    {
-        return new EmailAccountResponseModel
-        {
-            Id = account.Id,
-            EmailAddress = account.EmailAddress,
-            DisplayName = account.DisplayName,
-            PriorityOrder = account.PriorityOrder,
-            IsActive = account.IsActive,
-            TotalEmailsSent = account.TotalEmailsSent,
-            LastUsedAt = account.LastUsedAt,
-            CreatedAt = account.CreatedAt,
-            UpdatedAt = account.ModifiedAt,
-            HasCredential = !string.IsNullOrEmpty(account.EncryptedAppPassword)
-        };
     }
 }

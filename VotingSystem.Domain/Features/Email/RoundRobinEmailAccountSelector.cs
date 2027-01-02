@@ -6,7 +6,8 @@ using VotingSystem.Shared;
 
 namespace VotingSystem.Domain.Features.Email;
 
-public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
+public sealed class RoundRobinEmailAccountSelector
+    : IEmailAccountSelector
 {
     private readonly AppDbContext _dbContext;
     private readonly ILogger<RoundRobinEmailAccountSelector> _logger;
@@ -26,15 +27,21 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
         try
         {
             await using var transaction = await _dbContext.Database
-                .BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken);
+                .BeginTransactionAsync(
+                    IsolationLevel.ReadCommitted,
+                    cancellationToken);
 
             await EnsureStateRowExistsAsync(cancellationToken);
 
             var stateRows = await _dbContext.TblEmailRoundRobinStates
                 .FromSqlRaw(
                     """
-                    SELECT id, last_selected_account_id, last_selected_order, updated_at
-                    FROM dbo.Tbl_Email_Round_Robin_State WITH (UPDLOCK, HOLDLOCK, ROWLOCK)
+                    SELECT id,
+                        last_selected_account_id,
+                        last_selected_order,
+                        updated_at
+                    FROM dbo.Tbl_Email_Round_Robin_State
+                        WITH (UPDLOCK, HOLDLOCK, ROWLOCK)
                     WHERE id = 1
                     """)
                 .AsNoTracking()
@@ -49,26 +56,29 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
                     !x.DeleteFlag &&
                     !string.IsNullOrEmpty(x.EncryptedAppPassword));
 
-            if (excludedAccountIds is { Count: > 0 })
+            if (excludedAccountIds != null &&
+                excludedAccountIds.Count > 0)
             {
                 activeQuery = activeQuery.Where(x => !excludedAccountIds.Contains(x.Id));
             }
 
             var activeAccounts = await activeQuery
                 .OrderBy(x => x.Id)
-                .Select(x => new SelectedEmailAccount(
-                    x.Id,
-                    x.EmailAddress,
-                    x.DisplayName,
-                    x.EncryptedAppPassword!,
-                    x.PriorityOrder))
+                .Select(x => new SelectedEmailAccount
+                {
+                    Id = x.Id,
+                    EmailAddress = x.EmailAddress,
+                    DisplayName = x.DisplayName,
+                    EncryptedAppPassword = x.EncryptedAppPassword!,
+                    PriorityOrder = x.PriorityOrder
+                })
                 .ToListAsync(cancellationToken);
 
             if (activeAccounts.Count == 0)
             {
                 await transaction.CommitAsync(cancellationToken);
-                return Result<SelectedEmailAccount>.ValidationError(
-                    "No active configured email accounts are available for sending.");
+                return Result<SelectedEmailAccount>
+                    .ValidationError("No active configured email accounts are available for sending.");
             }
 
             var selectedAccount = DetermineNextAccount(
@@ -89,8 +99,7 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
             await transaction.CommitAsync(cancellationToken);
 
             _logger.LogDebug(
-                "Round Robin selected email account {AccountId} " +
-                "({EmailAddress}, priority {PriorityOrder}).",
+                "Round Robin selected email account {AccountId} ({EmailAddress}, priority {PriorityOrder}).",
                 selectedAccount.Id,
                 selectedAccount.EmailAddress,
                 selectedAccount.PriorityOrder);
@@ -104,8 +113,8 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to select next email account via Round Robin.");
-            return Result<SelectedEmailAccount>.SystemError(
-                "Unable to select an email account.");
+            return Result<SelectedEmailAccount>
+                .SystemError("Unable to select an email account.");
         }
     }
 
@@ -113,9 +122,19 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
     {
         return _dbContext.Database.ExecuteSqlRawAsync(
             """
-            IF NOT EXISTS (SELECT 1 FROM dbo.Tbl_Email_Round_Robin_State WITH (UPDLOCK, HOLDLOCK) WHERE id = 1)
+            IF NOT EXISTS (
+                SELECT 1
+                FROM dbo.Tbl_Email_Round_Robin_State WITH (UPDLOCK, HOLDLOCK)
+                WHERE id = 1
+            )
             BEGIN
-                INSERT INTO dbo.Tbl_Email_Round_Robin_State (id, last_selected_account_id, last_selected_order, updated_at)
+                INSERT INTO dbo.Tbl_Email_Round_Robin_State
+                    (
+                        id,
+                        last_selected_account_id,
+                        last_selected_order,
+                        updated_at
+                    )
                 VALUES (1, NULL, NULL, SYSUTCDATETIME());
             END;
             """,
@@ -139,7 +158,7 @@ public sealed class RoundRobinEmailAccountSelector : IEmailAccountSelector
             }
         }
 
-        // Wrap back to the first active account after reaching the end of the insertion order.
+        // Wrap back to the first active account after reaching the end.
         return activeAccounts[0];
     }
 }

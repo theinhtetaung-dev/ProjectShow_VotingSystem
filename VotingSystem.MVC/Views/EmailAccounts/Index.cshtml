@@ -3,9 +3,23 @@
     ViewData["Title"] = "Email Accounts";
     var selectedStatus = ViewBag.SelectedStatus as string;
     var items = Model?.Items ?? [];
-    var activeOnPage = items.Count(x => x.IsActive);
-    var disabledOnPage = items.Count(x => !x.IsActive);
-    var sentOnPage = items.Sum(x => x.TotalEmailsSent);
+    var activeOnPage = 0;
+    var disabledOnPage = 0;
+    var sentOnPage = 0;
+    foreach (var account in items)
+    {
+        if (account.IsActive)
+        {
+            activeOnPage++;
+        }
+        else
+        {
+            disabledOnPage++;
+        }
+
+        sentOnPage += account.TotalEmailsSent;
+    }
+
     var rowStart = ((Model?.PageNumber ?? 1) - 1) * (Model?.PageSize ?? 10);
     var canCreate = User.HasPermission(PermissionCodes.EmailAccountCreate);
     var canUpdate = User.HasPermission(PermissionCodes.EmailAccountUpdate);

@@ -13,7 +13,8 @@ public class ProjectTypeCreateRequestModel
     public string Code { get; set; } = string.Empty;
 }
 
-public class ProjectTypeUpdateRequestModel : ProjectTypeCreateRequestModel
+public class ProjectTypeUpdateRequestModel
+    : ProjectTypeCreateRequestModel
 {
     public int Id { get; set; }
 }

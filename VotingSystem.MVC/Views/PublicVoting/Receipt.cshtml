@@ -3,9 +3,28 @@
 @{
     ViewData["Title"] = "Ballot Confirmed";
     ViewData["IsPublicPortal"] = true;
-    var hasRemaining = Model.Categories.Any(c =>
-        c.RemainingVotes > 0 &&
-        c.Projects.Any(p => !c.VotedProjectIds.Contains(p.Id)));
+    var hasRemaining = false;
+    foreach (var category in Model.Categories)
+    {
+        if (category.RemainingVotes <= 0)
+        {
+            continue;
+        }
+
+        foreach (var project in category.Projects)
+        {
+            if (!category.VotedProjectIds.Contains(project.Id))
+            {
+                hasRemaining = true;
+                break;
+            }
+        }
+
+        if (hasRemaining)
+        {
+            break;
+        }
+    }
 }
 
 <section class="rk-public-center">

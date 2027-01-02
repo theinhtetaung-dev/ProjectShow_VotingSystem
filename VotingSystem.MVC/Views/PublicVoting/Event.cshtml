@@ -5,18 +5,35 @@
     ViewData["IsPublicPortal"] = true;
     var hasVerifiedAccess = ViewBag.HasVerifiedAccess as bool? == true;
     var now = DateTime.Now;
-    var hasProjects = Model.Categories.Any(c => c.Projects.Count > 0);
-    var statusLower = Model.Status?.ToLowerInvariant() ?? string.Empty;
-    var statusBadgeClass = statusLower switch
+    var hasProjects = false;
+    foreach (var category in Model.Categories)
     {
-        "active" => "active-b",
-        "upcoming" => "upcoming-b",
-        "published" => "published-b",
-        _ => "ended-b"
-    };
+        if (category.Projects.Count > 0)
+        {
+            hasProjects = true;
+            break;
+        }
+    }
 
-    string FormatDt(DateTime dt) =>
-        dt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+    var statusLower = Model.Status?.ToLowerInvariant() ?? string.Empty;
+    var statusBadgeClass = "ended-b";
+    switch (statusLower)
+    {
+        case "active":
+            statusBadgeClass = "active-b";
+            break;
+        case "upcoming":
+            statusBadgeClass = "upcoming-b";
+            break;
+        case "published":
+            statusBadgeClass = "published-b";
+            break;
+    }
+
+    string FormatDt(DateTime dt)
+    {
+        return dt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+    }
 }
 
 <div class="view is-active rk-public-container">

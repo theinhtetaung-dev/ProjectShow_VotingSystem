@@ -12,33 +12,60 @@
     string ResolveCategoryColor(string? categoryName, int index)
     {
         var lower = categoryName?.ToLowerInvariant() ?? string.Empty;
-        if (lower.Contains("ai")) return "#0D47A1";
-        if (lower.Contains("hard")) return "#90CAF9";
-        if (lower.Contains("cyber") || lower.Contains("sec")) return "#1976D2";
-        if (lower.Contains("soft")) return "#2196F3";
+        if (lower.Contains("ai"))
+        {
+            return "#0D47A1";
+        }
+
+        if (lower.Contains("hard"))
+        {
+            return "#90CAF9";
+        }
+
+        if (lower.Contains("cyber") ||
+            lower.Contains("sec"))
+        {
+            return "#1976D2";
+        }
+
+        if (lower.Contains("soft"))
+        {
+            return "#2196F3";
+        }
+
         var palette = new[] { "#2196F3", "#0D47A1", "#1976D2", "#90CAF9", "#42A5F5", "#1565C0" };
         return palette[index % palette.Length];
     }
 
-    var chartProjects = Model.TopProjects
-        .Select((p, idx) => new
+    var chartProjects = new List<object>();
+    for (var idx = 0; idx < Model.TopProjects.Count; idx++)
+    {
+        var project = Model.TopProjects[idx];
+        chartProjects.Add(new
         {
-            name = string.IsNullOrWhiteSpace(p.EventCode) ? p.Name : $"{p.Name} ({p.EventCode})",
-            shortName = p.Name,
-            category = string.IsNullOrWhiteSpace(p.ProjectTypeName) ? "Other" : p.ProjectTypeName,
-            color = ResolveCategoryColor(p.ProjectTypeName, idx),
-            votes = p.VoteCounts
-        })
-        .ToList();
+            name = string.IsNullOrWhiteSpace(project.EventCode)
+                ? project.Name
+                : $"{project.Name} ({project.EventCode})",
+            shortName = project.Name,
+            category = string.IsNullOrWhiteSpace(project.ProjectTypeName)
+                ? "Other"
+                : project.ProjectTypeName,
+            color = ResolveCategoryColor(project.ProjectTypeName, idx),
+            votes = project.VoteCounts
+        });
+    }
 
-    var chartCategories = Model.Categories
-        .Select((c, idx) => new
+    var chartCategories = new List<object>();
+    for (var idx = 0; idx < Model.Categories.Count; idx++)
+    {
+        var category = Model.Categories[idx];
+        chartCategories.Add(new
         {
-            name = c.ProjectTypeName,
-            value = c.ProjectCount,
-            color = ResolveCategoryColor(c.ProjectTypeName, idx)
-        })
-        .ToList();
+            name = category.ProjectTypeName,
+            value = category.ProjectCount,
+            color = ResolveCategoryColor(category.ProjectTypeName, idx)
+        });
+    }
 
     var wf = Model.Workflow;
     var step1Cls = wf.HasEvents ? "done" : "active";
@@ -272,28 +299,52 @@
             <div class="workflow">
                 <div class="step @step1Cls">
                     <span class="step-n">
-                        @if (step1Cls == "done") { <i data-lucide="check"></i> } else { @:1
+                        @if (step1Cls == "done")
+                        {
+                            <i data-lucide="check"></i>
+                        }
+                        else
+                        {
+                            @:1
                         }
                     </span>
                     <b>Configure</b>
                 </div>
                 <div class="step @step2Cls">
                     <span class="step-n">
-                        @if (step2Cls == "done") { <i data-lucide="check"></i> } else { @:2
+                        @if (step2Cls == "done")
+                        {
+                            <i data-lucide="check"></i>
+                        }
+                        else
+                        {
+                            @:2
                         }
                     </span>
                     <b>Register</b>
                 </div>
                 <div class="step @step3Cls">
                     <span class="step-n">
-                        @if (step3Cls == "done") { <i data-lucide="check"></i> } else { @:3
+                        @if (step3Cls == "done")
+                        {
+                            <i data-lucide="check"></i>
+                        }
+                        else
+                        {
+                            @:3
                         }
                     </span>
                     <b>Vote</b>
                 </div>
                 <div class="step @step4Cls">
                     <span class="step-n">
-                        @if (step4Cls == "done") { <i data-lucide="check"></i> } else { @:4
+                        @if (step4Cls == "done")
+                        {
+                            <i data-lucide="check"></i>
+                        }
+                        else
+                        {
+                            @:4
                         }
                     </span>
                     <b>Publish</b>
@@ -311,71 +362,161 @@
         const ns = "http://www.w3.org/2000/svg";
         function svg(tag, attrs = {}) {
             const n = document.createElementNS(ns, tag);
-            Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v));
+            for (const entry of Object.entries(attrs)) {
+                n.setAttribute(entry[0], entry[1]);
+            }
+
             return n;
         }
 
         function renderDashboardCharts() {
             const b = document.querySelector("#barChart");
-            if (b && projects.length > 0) {
-                const left = 170, w = 438;
-                const highestVotes = Math.max(...projects.map(p => p.votes), 0);
+            if (b &&
+                projects.length > 0) {
+                const left = 170;
+                const w = 438;
+                let highestVotes = 0;
+                for (const project of projects) {
+                    if (project.votes > highestVotes) {
+                        highestVotes = project.votes;
+                    }
+                }
+
                 const max = Math.max(4, Math.ceil((highestVotes * 1.15) / 4) * 4);
                 b.innerHTML = "";
                 const step = max / 4;
-                [0, step, step * 2, step * 3, max].forEach(v => {
+                const ticks = [0, step, step * 2, step * 3, max];
+                for (const v of ticks) {
                     const x = left + (v / max) * w;
-                    b.append(svg("line", { x1: x, y1: 8, x2: x, y2: 220, class: "gridline" }));
-                    const tx = svg("text", { x, y: 246, class: "axis", "text-anchor": "middle" });
+                    b.append(svg("line", {
+                        x1: x,
+                        y1: 8,
+                        x2: x,
+                        y2: 220,
+                        class: "gridline"
+                    }));
+                    const tx = svg("text", {
+                        x: x,
+                        y: 246,
+                        class: "axis",
+                        "text-anchor": "middle"
+                    });
                     tx.textContent = v;
                     b.append(tx);
-                });
+                }
 
-                projects.slice(0, 5).forEach((p, i) => {
-                    const y = 16 + i * 42, tw = max > 0 ? (p.votes / max) * w : 0;
-                    const l = svg("text", { x: 0, y: y + 13, class: "bar-label" });
-                    l.textContent = p.shortName.length > 20 ? p.shortName.substring(0, 19) + "..." : p.shortName;
+                const topProjects = projects.slice(0, 5);
+                for (let i = 0; i < topProjects.length; i++) {
+                    const p = topProjects[i];
+                    const y = 16 + i * 42;
+                    const tw = max > 0 ? (p.votes / max) * w : 0;
+                    const l = svg("text", {
+                        x: 0,
+                        y: y + 13,
+                        class: "bar-label"
+                    });
+                    if (p.shortName.length > 20) {
+                        l.textContent = p.shortName.substring(0, 19) + "...";
+                    } else {
+                        l.textContent = p.shortName;
+                    }
+
                     b.append(l);
-                    b.append(svg("rect", { x: left, y, width: w, height: 16, rx: 6, fill: "#E3F2FD" }));
-                    const r = svg("rect", { x: left, y, width: 0, height: 16, rx: 6, fill: p.color, class: "vote-bar", tabindex: 0 });
+                    b.append(svg("rect", {
+                        x: left,
+                        y: y,
+                        width: w,
+                        height: 16,
+                        rx: 6,
+                        fill: "#E3F2FD"
+                    }));
+                    const r = svg("rect", {
+                        x: left,
+                        y: y,
+                        width: 0,
+                        height: 16,
+                        rx: 6,
+                        fill: p.color,
+                        class: "vote-bar",
+                        tabindex: 0
+                    });
                     r.dataset.w = tw;
-                    r.addEventListener("mousemove", e => window.showTip(e, p.name, p.votes + " votes - " + p.category));
-                    r.addEventListener("focus", () => window.showTip(r, p.name, p.votes + " votes - " + p.category));
+                    r.addEventListener("mousemove", function (e) {
+                        window.showTip(e, p.name, p.votes + " votes - " + p.category);
+                    });
+                    r.addEventListener("focus", function () {
+                        window.showTip(r, p.name, p.votes + " votes - " + p.category);
+                    });
                     r.addEventListener("mouseleave", window.hideTip);
                     r.addEventListener("blur", window.hideTip);
                     b.append(r);
-                    const v = svg("text", { x: 665, y: y + 13, class: "bar-value" });
+                    const v = svg("text", {
+                        x: 665,
+                        y: y + 13,
+                        class: "bar-value"
+                    });
                     v.textContent = p.votes;
                     b.append(v);
-                });
+                }
             }
 
-            const d = document.querySelector("#donutChart"), legend = document.querySelector("#legend");
-            if (!d || !legend || categoryData.length === 0) return;
-            const total = categoryData.reduce((acc, c) => acc + c.value, 0);
-            if (total <= 0) return;
+            const d = document.querySelector("#donutChart");
+            const legend = document.querySelector("#legend");
+            if (!d ||
+                !legend ||
+                categoryData.length === 0) {
+                return;
+            }
 
-            const r = 58, c = 2 * Math.PI * r, gap = categoryData.length > 1 ? 4 : 0;
+            let total = 0;
+            for (const categoryItem of categoryData) {
+                total += categoryItem.value;
+            }
+
+            if (total <= 0) {
+                return;
+            }
+
+            const r = 58;
+            const c = 2 * Math.PI * r;
+            const gap = categoryData.length > 1 ? 4 : 0;
             let off = 0;
             d.innerHTML = "";
             legend.innerHTML = "";
-            d.append(svg("circle", { cx: 90, cy: 90, r, fill: "none", stroke: "#E3F2FD", "stroke-width": 16 }));
+            d.append(svg("circle", {
+                cx: 90,
+                cy: 90,
+                r: r,
+                fill: "none",
+                stroke: "#E3F2FD",
+                "stroke-width": 16
+            }));
 
-            categoryData.forEach(item => {
+            for (const item of categoryData) {
                 const len = Math.max(2, (item.value / total) * c - gap);
                 const seg = svg("circle", {
-                    cx: 90, cy: 90, r, fill: "none",
-                    stroke: item.color, "stroke-width": 16,
+                    cx: 90,
+                    cy: 90,
+                    r: r,
+                    fill: "none",
+                    stroke: item.color,
+                    "stroke-width": 16,
                     "stroke-linecap": categoryData.length > 1 ? "round" : "butt",
                     "stroke-dasharray": "0 " + c,
                     "stroke-dashoffset": -off,
                     transform: "rotate(-90 90 90)",
-                    class: "donut-segment", tabindex: 0
+                    class: "donut-segment",
+                    tabindex: 0
                 });
                 seg.dataset.len = len;
                 seg.dataset.c = c;
-                seg.addEventListener("mousemove", e => window.showTip(e, item.name, item.value + " projects (" + Math.round((item.value / total) * 100) + "%)"));
-                seg.addEventListener("focus", () => window.showTip(seg, item.name, item.value + " projects (" + Math.round((item.value / total) * 100) + "%)"));
+                const percent = Math.round((item.value / total) * 100);
+                seg.addEventListener("mousemove", function (e) {
+                    window.showTip(e, item.name, item.value + " projects (" + percent + "%)");
+                });
+                seg.addEventListener("focus", function () {
+                    window.showTip(seg, item.name, item.value + " projects (" + percent + "%)");
+                });
                 seg.addEventListener("mouseleave", window.hideTip);
                 seg.addEventListener("blur", window.hideTip);
                 d.append(seg);
@@ -392,27 +533,47 @@
                 countBold.textContent = item.value;
                 row.append(dot, nameSpan, countBold);
                 legend.append(row);
-            });
+            }
 
-            const value = svg("text", { x: 90, y: 88, "text-anchor": "middle", fill: "#0D47A1", "font-size": 25, "font-weight": 800 });
+            const value = svg("text", {
+                x: 90,
+                y: 88,
+                "text-anchor": "middle",
+                fill: "#0D47A1",
+                "font-size": 25,
+                "font-weight": 800
+            });
             value.textContent = total;
             d.append(value);
-            const lab = svg("text", { x: 90, y: 105, "text-anchor": "middle", fill: "#52709B", "font-size": 9, "font-weight": 700 });
+            const lab = svg("text", {
+                x: 90,
+                y: 105,
+                "text-anchor": "middle",
+                fill: "#52709B",
+                "font-size": 9,
+                "font-weight": 700
+            });
             lab.textContent = total === 1 ? "PROJECT" : "PROJECTS";
             d.append(lab);
         }
 
         function animateCharts() {
-            document.querySelectorAll(".vote-bar").forEach((r, i) => {
-                r.setAttribute("width", 0);
-                setTimeout(() => r.setAttribute("width", r.dataset.w), 80 + i * 70);
-            });
-            requestAnimationFrame(() => {
-                document.querySelectorAll(".donut-segment").forEach(s => {
-                    const len = Number(s.dataset.len);
-                    const rest = Math.max(0, Number(s.dataset.c) - len);
-                    s.setAttribute("stroke-dasharray", `${len} ${rest}`);
-                });
+            const voteBars = document.querySelectorAll(".vote-bar");
+            for (let i = 0; i < voteBars.length; i++) {
+                const bar = voteBars[i];
+                bar.setAttribute("width", 0);
+                setTimeout(function () {
+                    bar.setAttribute("width", bar.dataset.w);
+                }, 80 + i * 70);
+            }
+
+            requestAnimationFrame(function () {
+                const donutSegments = document.querySelectorAll(".donut-segment");
+                for (const segment of donutSegments) {
+                    const len = Number(segment.dataset.len);
+                    const rest = Math.max(0, Number(segment.dataset.c) - len);
+                    segment.setAttribute("stroke-dasharray", `${len} ${rest}`);
+                }
             });
         }
 

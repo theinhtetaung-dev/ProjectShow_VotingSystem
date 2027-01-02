@@ -40,7 +40,8 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
             return;
         }
 
-        if (await TryRefreshToken(context.HttpContext))
+        var isRefreshed = await TryRefreshToken(context.HttpContext);
+        if (isRefreshed)
         {
             await next();
             return;
@@ -50,7 +51,10 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
         context.Result = new RedirectToActionResult(
             "Index",
             "Account",
-            new { returnUrl = context.HttpContext.Request.Path });
+            new
+            {
+                returnUrl = context.HttpContext.Request.Path
+            });
     }
 
     private static bool IsAnonymousAction(ActionExecutingContext context)
@@ -63,13 +67,16 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
     public static bool AccessTokenIsValid(ISession session)
     {
         var value = session.GetString(AuthSession.AccessTokenExpiresAt);
-        return DateTime.TryParse(
-                value,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.RoundtripKind,
-                out var expiresAt) &&
+        var hasValidExpiry = DateTime.TryParse(
+            value,
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.RoundtripKind,
+            out var expiresAt);
+        var accessToken = session.GetString(AuthSession.AccessToken);
+
+        return hasValidExpiry &&
             expiresAt > DateTime.UtcNow.AddSeconds(30) &&
-            !string.IsNullOrWhiteSpace(session.GetString(AuthSession.AccessToken));
+            !string.IsNullOrWhiteSpace(accessToken);
     }
 
     private Task<bool> TryRefreshToken(HttpContext context)
@@ -101,7 +108,8 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
 
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<AuthResponseModel>>();
-            if (result?.IsSuccess != true || result.Data is null)
+            if (result?.IsSuccess != true ||
+                result.Data is null)
             {
                 return false;
             }
@@ -110,14 +118,18 @@ public sealed class SessionAuthenticationFilter : IAsyncActionFilter
             return true;
         }
         catch (Exception ex) when (
-            ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException)
+            ex is HttpRequestException or
+                TaskCanceledException or
+                System.Text.Json.JsonException)
         {
             logger.LogWarning(ex, "The API token could not be refreshed.");
             return false;
         }
     }
 
-    public static void SaveTokens(ISession session, AuthResponseModel authentication)
+    public static void SaveTokens(
+        ISession session,
+        AuthResponseModel authentication)
     {
         session.SetString(AuthSession.AccessToken, authentication.AccessToken);
         session.SetString(

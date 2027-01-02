@@ -21,11 +21,24 @@ public static class RbacPermissionSeeder
             .Select(x => x.Code)
             .ToListAsync(cancellationToken);
 
-        var nextCodeNumber = existingCodes
-            .Where(code => code.StartsWith("Per-", StringComparison.OrdinalIgnoreCase))
-            .Select(code => int.TryParse(code[4..], out var number) ? number : 0)
-            .DefaultIfEmpty()
-            .Max() + 1;
+        var maxCodeNumber = 0;
+        foreach (var existingCode in existingCodes)
+        {
+            var isPermissionCode = existingCode.StartsWith("Per-", StringComparison.OrdinalIgnoreCase);
+            if (!isPermissionCode)
+            {
+                continue;
+            }
+
+            var isParsed = int.TryParse(existingCode[4..], out var number);
+            if (isParsed &&
+                number > maxCodeNumber)
+            {
+                maxCodeNumber = number;
+            }
+        }
+
+        var nextCodeNumber = maxCodeNumber + 1;
 
         var usedCodes = new HashSet<string>(existingCodes, StringComparer.OrdinalIgnoreCase);
         var newlyCreated = new List<(TblPermission Entity, string[] DefaultRoles)>();
@@ -70,11 +83,7 @@ public static class RbacPermissionSeeder
         var roles = await dbContext.TblRoles
             .AsNoTracking()
             .Where(x => x.IsActive && !x.DeleteFlag)
-            .ToDictionaryAsync(
-                x => x.Name,
-                x => x.Id,
-                StringComparer.OrdinalIgnoreCase,
-                cancellationToken);
+            .ToDictionaryAsync(x => x.Name, x => x.Id, StringComparer.OrdinalIgnoreCase, cancellationToken);
 
         var addedMappings = false;
         foreach (var (permission, defaultRoles) in newlyCreated)

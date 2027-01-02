@@ -37,10 +37,8 @@ public class ProjectsController : Controller
                 query += $"&status={Uri.EscapeDataString(status)}";
             }
 
-            var statusesTask = _httpClient.GetFromJsonAsync<List<string>>(
-                $"{ProjectApiUrl}/statuses");
-            var resultTask = _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(query);
+            var statusesTask = _httpClient.GetFromJsonAsync<List<string>>($"{ProjectApiUrl}/statuses");
+            var resultTask = _httpClient.GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(query);
             await Task.WhenAll(statusesTask, resultTask);
 
             ViewBag.Statuses = statusesTask.Result ?? [];
@@ -96,17 +94,12 @@ public class ProjectsController : Controller
                 teamName: model.TeamName,
                 description: model.Description,
                 photoFile: model.PhotoFile);
-            using var response = await _httpClient.PostAsync(
-                ProjectApiUrl,
-                formData,
-                cancellationToken);
+            using var response = await _httpClient.PostAsync(ProjectApiUrl, formData, cancellationToken);
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<ProjectResponseModel>>(cancellationToken);
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to create the project.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the project.");
                 await PopulateFormOptionsAsync();
                 return View(model);
             }
@@ -117,9 +110,7 @@ public class ProjectsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Project API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Project API. Please try again.");
             await PopulateFormOptionsAsync();
             return View(model);
         }
@@ -129,7 +120,8 @@ public class ProjectsController : Controller
     public async Task<IActionResult> Edit(long id)
     {
         var result = await GetById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Project not found.");
         }
@@ -161,12 +153,12 @@ public class ProjectsController : Controller
             return BadRequest();
         }
 
+        var hasUploadedPhoto = model.PhotoFile != null &&
+            model.PhotoFile.Length > 0;
         if (string.IsNullOrWhiteSpace(model.ExistingPhotoUrl) &&
-            (model.PhotoFile == null || model.PhotoFile.Length <= 0))
+            !hasUploadedPhoto)
         {
-            ModelState.AddModelError(
-                nameof(model.PhotoFile),
-                "Please upload a project photo.");
+            ModelState.AddModelError(nameof(model.PhotoFile), "Please upload a project photo.");
         }
 
         if (!ModelState.IsValid)
@@ -195,9 +187,7 @@ public class ProjectsController : Controller
                 .ReadFromJsonAsync<ApiResult<ProjectResponseModel>>(cancellationToken);
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to update the project.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the project.");
                 await PopulateFormOptionsAsync();
                 return View(model);
             }
@@ -208,9 +198,7 @@ public class ProjectsController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Project API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Project API. Please try again.");
             await PopulateFormOptionsAsync();
             return View(model);
         }
@@ -220,7 +208,8 @@ public class ProjectsController : Controller
     public async Task<IActionResult> Delete(long id)
     {
         var result = await GetById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Project not found.");
         }
@@ -239,7 +228,9 @@ public class ProjectsController : Controller
             var response = await _httpClient.DeleteAsync($"{ProjectApiUrl}/{id}");
             var result = await response.Content
                 .ReadFromJsonAsync<ApiResult<ProjectResponseModel>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Unable to delete the project.";
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -260,10 +251,12 @@ public class ProjectsController : Controller
         {
             if (User.HasPermission(PermissionCodes.EventView))
             {
-                var eventsResult = await _httpClient.GetFromJsonAsync<ApiResult<PageResult<EventResponseModel>>>(
-                    "api/Event?pageNumber=1&pageSize=100");
-                ViewBag.Events = eventsResult?.IsSuccess == true && eventsResult.Data?.Items != null
-                    ? eventsResult.Data.Items
+                var eventsResult = await _httpClient
+                    .GetFromJsonAsync<ApiResult<PageResult<EventResponseModel>>>("api/Event?pageNumber=1&pageSize=100");
+                var hasEvents = eventsResult?.IsSuccess == true &&
+                    eventsResult.Data?.Items != null;
+                ViewBag.Events = hasEvents
+                    ? eventsResult!.Data!.Items
                     : new List<EventResponseModel>();
             }
         }
@@ -276,10 +269,12 @@ public class ProjectsController : Controller
         {
             if (User.HasPermission(PermissionCodes.ProjectTypeView))
             {
-                var typesResult = await _httpClient.GetFromJsonAsync<ApiResult<PageResult<ProjectTypeResponseModel>>>(
-                    "api/ProjectType?pageNumber=1&pageSize=100");
-                ViewBag.ProjectTypes = typesResult?.IsSuccess == true && typesResult.Data?.Items != null
-                    ? typesResult.Data.Items
+                var typesResult = await _httpClient
+                    .GetFromJsonAsync<ApiResult<PageResult<ProjectTypeResponseModel>>>("api/ProjectType?pageNumber=1&pageSize=100");
+                var hasTypes = typesResult?.IsSuccess == true &&
+                    typesResult.Data?.Items != null;
+                ViewBag.ProjectTypes = hasTypes
+                    ? typesResult!.Data!.Items
                     : new List<ProjectTypeResponseModel>();
             }
         }
@@ -309,8 +304,12 @@ public class ProjectsController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            System.Text.Json.JsonException;
+    }
 
     private void LogApiError(Exception ex)
     {

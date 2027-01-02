@@ -4,19 +4,21 @@ using VotingSystem.Shared;
 
 namespace VotingSystem.Domain.Features.Project;
 
-public sealed class LocalPhotoStorageService : IPhotoStorageService
+public sealed class LocalPhotoStorageService
+    : IPhotoStorageService
 {
     public const long MaxFileSizeBytes = 5 * 1024 * 1024;
     private const string UploadRelativeFolder = "uploads/projects";
     private const string PublicUrlPrefix = "/uploads/projects/";
 
-    private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".jpg",
-        ".jpeg",
-        ".png",
-        ".webp"
-    };
+    private static readonly HashSet<string> AllowedExtensions =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg",
+            ".jpeg",
+            ".png",
+            ".webp"
+        };
 
     private readonly IWebHostEnvironment _environment;
 
@@ -29,7 +31,8 @@ public sealed class LocalPhotoStorageService : IPhotoStorageService
         IFormFile? file,
         CancellationToken cancellationToken = default)
     {
-        if (file == null || file.Length <= 0)
+        if (file == null ||
+            file.Length <= 0)
         {
             return Result<string>.ValidationError("Project photo is required.");
         }
@@ -40,10 +43,11 @@ public sealed class LocalPhotoStorageService : IPhotoStorageService
         }
 
         var extension = Path.GetExtension(file.FileName);
-        if (string.IsNullOrWhiteSpace(extension) || !AllowedExtensions.Contains(extension))
+        if (string.IsNullOrWhiteSpace(extension) ||
+            !AllowedExtensions.Contains(extension))
         {
-            return Result<string>.ValidationError(
-                "Project photo must be a JPG, JPEG, PNG, or WEBP image.");
+            return Result<string>
+                .ValidationError("Project photo must be a JPG, JPEG, PNG, or WEBP image.");
         }
 
         await using var inputStream = file.OpenReadStream();
@@ -51,8 +55,8 @@ public sealed class LocalPhotoStorageService : IPhotoStorageService
         var bytesRead = await ReadHeaderAsync(inputStream, header, cancellationToken);
         if (!IsValidImageHeader(header, bytesRead))
         {
-            return Result<string>.ValidationError(
-                "Uploaded file is not a valid JPG, PNG, or WEBP image.");
+            return Result<string>
+                .ValidationError("Uploaded file is not a valid JPG, PNG, or WEBP image.");
         }
 
         var directoryPath = GetUploadDirectory();
@@ -93,8 +97,9 @@ public sealed class LocalPhotoStorageService : IPhotoStorageService
         string? photoUrl,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(photoUrl) ||
-            !photoUrl.StartsWith(PublicUrlPrefix, StringComparison.OrdinalIgnoreCase))
+        var isValidPrefix = !string.IsNullOrWhiteSpace(photoUrl) &&
+            photoUrl.StartsWith(PublicUrlPrefix, StringComparison.OrdinalIgnoreCase);
+        if (!isValidPrefix)
         {
             return Task.CompletedTask;
         }
@@ -107,9 +112,10 @@ public sealed class LocalPhotoStorageService : IPhotoStorageService
 
         var directoryFullPath = Path.GetFullPath(GetUploadDirectory());
         var targetFullPath = Path.GetFullPath(Path.Combine(directoryFullPath, fileName));
-        if (!targetFullPath.StartsWith(
-                directoryFullPath + Path.DirectorySeparatorChar,
-                StringComparison.OrdinalIgnoreCase))
+        var isInsideDirectory = targetFullPath.StartsWith(
+            directoryFullPath + Path.DirectorySeparatorChar,
+            StringComparison.OrdinalIgnoreCase);
+        if (!isInsideDirectory)
         {
             return Task.CompletedTask;
         }
@@ -182,6 +188,8 @@ public sealed class LocalPhotoStorageService : IPhotoStorageService
             header[10] == (byte)'B' &&
             header[11] == (byte)'P';
 
-        return isJpeg || isPng || isWebp;
+        return isJpeg ||
+            isPng ||
+            isWebp;
     }
 }

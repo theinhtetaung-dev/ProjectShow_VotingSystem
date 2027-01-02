@@ -26,16 +26,18 @@ public class VotingController : ControllerBase
         int pageSize = 10)
     {
         var response = await _votingService.GetVotinglist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpPost("vote")]
     [Permission(Permissions.VotingCast, checkFromDb: true)]
-    public async Task<ActionResult<Result<VoteResponseModel>>> Vote(
-        [FromBody] VoteRequestModel request)
+    public async Task<ActionResult<Result<VoteResponseModel>>> Vote([FromBody] VoteRequestModel request)
     {
         var subject = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        if (!long.TryParse(subject, out var userId))
+        var isValidUserId = long.TryParse(subject, out var userId);
+        if (!isValidUserId)
         {
             return Unauthorized();
         }
@@ -46,8 +48,7 @@ public class VotingController : ControllerBase
 
     [HttpPatch("limit")]
     [Permission(Permissions.VotingUpdateLimit, checkFromDb: true)]
-    public async Task<ActionResult<Result<VotingLimitResponseModel>>> UpdateVotingLimit(
-        [FromBody] VotingLimitUpdateRequestModel request)
+    public async Task<ActionResult<Result<VotingLimitResponseModel>>> UpdateVotingLimit([FromBody] VotingLimitUpdateRequestModel request)
     {
         var response = await _votingService.UpdateVotingLimitAsync(request);
         return response.ToActionResult();
@@ -59,9 +60,7 @@ public class VotingController : ControllerBase
         string eventCode,
         CancellationToken cancellationToken)
     {
-        var response = await _votingService.GetPublicEventByCodeAsync(
-            eventCode,
-            cancellationToken);
+        var response = await _votingService.GetPublicEventByCodeAsync(eventCode, cancellationToken);
         return response.ToActionResult();
     }
 
@@ -71,9 +70,7 @@ public class VotingController : ControllerBase
         [FromBody] PublicAccessVerifyRequestModel request,
         CancellationToken cancellationToken)
     {
-        var response = await _votingService.VerifyPublicAccessAsync(
-            request,
-            cancellationToken);
+        var response = await _votingService.VerifyPublicAccessAsync(request, cancellationToken);
         return response.ToActionResult();
     }
 
@@ -83,9 +80,7 @@ public class VotingController : ControllerBase
         [FromBody] PublicBallotSubmitRequestModel request,
         CancellationToken cancellationToken)
     {
-        var response = await _votingService.SubmitPublicBallotAsync(
-            request,
-            cancellationToken);
+        var response = await _votingService.SubmitPublicBallotAsync(request, cancellationToken);
         return response.ToActionResult();
     }
 }

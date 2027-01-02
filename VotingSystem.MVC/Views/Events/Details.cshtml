@@ -13,19 +13,43 @@
     var canManagePeople = canAssignEvent || canAssignAdmin;
     var hasProjectActions = canUpdateProject || canDeleteProject;
     var statusLower = ev.Status?.ToLowerInvariant() ?? "";
-    var badgeCls = statusLower switch {
-        "active" => "active-b",
-        "upcoming" => "upcoming-b",
-        "published" => "published-b",
-        _ => "ended-b"
-    };
+    var badgeCls = "ended-b";
+    switch (statusLower)
+    {
+        case "active":
+            badgeCls = "active-b";
+            break;
+        case "upcoming":
+            badgeCls = "upcoming-b";
+            break;
+        case "published":
+            badgeCls = "published-b";
+            break;
+    }
 
     var now = DateTime.Now;
-    var isVotingLive = ev.VotingStartAt <= now && now <= ev.VotingEndAt;
-    var totalParticipants = Model.People.Count(p => p.AssignmentType != "Admin");
-    var totalAdmins = Model.People.Count(p => p.AssignmentType == "Admin");
+    var isVotingLive = ev.VotingStartAt <= now &&
+        now <= ev.VotingEndAt;
+    var totalParticipants = 0;
+    var totalAdmins = 0;
+    foreach (var person in Model.People)
+    {
+        if (person.AssignmentType == "Admin")
+        {
+            totalAdmins++;
+        }
+        else
+        {
+            totalParticipants++;
+        }
+    }
+
     var totalProjects = Model.Projects.Count;
-    var totalVotesCast = Model.Projects.Sum(p => p.VoteCounts);
+    var totalVotesCast = 0;
+    foreach (var project in Model.Projects)
+    {
+        totalVotesCast += project.VoteCounts;
+    }
 }
 
 <div class="view is-active">
@@ -676,12 +700,19 @@
                                         <td><span class="tag @tagCls">@typeName</span></td>
                                         @{
                                             var pStatusLower = project.Status?.ToLowerInvariant() ?? "";
-                                            var pBadgeCls = pStatusLower switch {
-                                                "active" => "active-b",
-                                                "upcoming" => "upcoming-b",
-                                                "published" => "published-b",
-                                                _ => "ended-b"
-                                            };
+                                            var pBadgeCls = "ended-b";
+                                            switch (pStatusLower)
+                                            {
+                                                case "active":
+                                                    pBadgeCls = "active-b";
+                                                    break;
+                                                case "upcoming":
+                                                    pBadgeCls = "upcoming-b";
+                                                    break;
+                                                case "published":
+                                                    pBadgeCls = "published-b";
+                                                    break;
+                                            }
                                         }
                                         <td><span class="badge @pBadgeCls">@project.Status</span></td>
                                         <td>
@@ -807,22 +838,28 @@
 @section Scripts {
     <script>
         function setPortalTab(tabKey) {
-            if (!tabKey) tabKey = 'overview';
+            if (!tabKey) {
+                tabKey = 'overview';
+            }
+
             tabKey = tabKey.replace('pane-', '').replace('btn-', '').trim();
             const validTabs = ['overview', 'people', 'allocations', 'projects'];
-            if (!validTabs.includes(tabKey)) tabKey = 'overview';
+            if (!validTabs.includes(tabKey)) {
+                tabKey = 'overview';
+            }
 
-            document.querySelectorAll('.portal-nav-btn').forEach(btn => {
+            const navButtons = document.querySelectorAll('.portal-nav-btn');
+            for (const btn of navButtons) {
                 const btnTab = btn.getAttribute('data-portal-tab');
-                const isActive = (btnTab === tabKey);
+                const isActive = btnTab === tabKey;
                 btn.classList.toggle('active', isActive);
                 btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-            });
+            }
 
-            validTabs.forEach(t => {
-                const pane = document.getElementById('pane-' + t);
+            for (const tabName of validTabs) {
+                const pane = document.getElementById('pane-' + tabName);
                 if (pane) {
-                    if (t === tabKey) {
+                    if (tabName === tabKey) {
                         pane.style.display = 'block';
                         pane.classList.add('active');
                     } else {
@@ -830,7 +867,7 @@
                         pane.classList.remove('active');
                     }
                 }
-            });
+            }
 
             try {
                 const url = new URL(window.location.href);
@@ -840,25 +877,28 @@
                 } else {
                     url.searchParams.set('tab', tabKey);
                 }
+
                 history.replaceState(null, '', url.toString());
             } catch (e) {}
         }
         window.setPortalTab = setPortalTab;
 
         function initPortal() {
-            document.querySelectorAll('.portal-nav-btn').forEach(btn => {
+            const navButtons = document.querySelectorAll('.portal-nav-btn');
+            for (const btn of navButtons) {
                 btn.addEventListener('click', function (e) {
                     e.preventDefault();
                     const tabKey = this.getAttribute('data-portal-tab');
                     setPortalTab(tabKey);
                 });
-            });
+            }
 
             const params = new URLSearchParams(window.location.search);
             const initialTab = params.get('tab') || 'overview';
             setPortalTab(initialTab);
 
-            document.querySelectorAll('.edit-project-btn').forEach(btn => {
+            const editButtons = document.querySelectorAll('.edit-project-btn');
+            for (const btn of editButtons) {
                 btn.addEventListener('click', function () {
                     const id = this.getAttribute('data-id');
                     const name = this.getAttribute('data-name');
@@ -892,66 +932,120 @@
                     }
 
                     const typeSelect = document.getElementById('editProjectTypeId');
+                    const expectedType = (typeName || '').trim().toLowerCase();
                     for (let i = 0; i < typeSelect.options.length; i++) {
-                        if (typeSelect.options[i].text.trim().toLowerCase() === (typeName || '').trim().toLowerCase()) {
+                        const optionText = typeSelect.options[i].text.trim().toLowerCase();
+                        if (optionText === expectedType) {
                             typeSelect.selectedIndex = i;
                             break;
                         }
                     }
 
-                    if (window.bootstrap && bootstrap.Modal) {
-                        bootstrap.Modal.getOrCreateInstance(document.getElementById('editProjectModal')).show();
+                    if (window.bootstrap &&
+                        bootstrap.Modal) {
+                        const editModalElement = document.getElementById('editProjectModal');
+                        bootstrap.Modal.getOrCreateInstance(editModalElement).show();
                     }
                 });
-            });
+            }
 
-            const filterRows = (inputId, tableId, emptyId, filterId, extraFilter) => {
+            function filterRows(inputId, tableId, emptyId, filterId, extraFilter) {
                 const input = document.getElementById(inputId);
                 const table = document.getElementById(tableId);
                 const emptyEl = emptyId ? document.getElementById(emptyId) : null;
-                if (!input || !table) return { reset: () => {} };
+                if (!input ||
+                    !table) {
+                    return {
+                        reset: function () {}
+                    };
+                }
 
-                const apply = () => {
+                function apply() {
                     let visibleCount = 0;
-                    table.querySelectorAll('tbody tr').forEach(row => {
-                        const matchesText = row.textContent.toLowerCase().includes(input.value.toLowerCase().trim());
-                        const visible = matchesText && (!extraFilter || extraFilter(row));
+                    const searchValue = input.value.toLowerCase().trim();
+                    const rows = table.querySelectorAll('tbody tr');
+                    for (const row of rows) {
+                        const rowText = row.textContent.toLowerCase();
+                        const matchesText = rowText.includes(searchValue);
+                        const matchesExtra = !extraFilter ||
+                            extraFilter(row);
+                        const visible = matchesText &&
+                            matchesExtra;
                         row.hidden = !visible;
-                        if (visible) visibleCount++;
-                    });
-                    if (emptyEl) emptyEl.hidden = visibleCount > 0;
-                };
+                        if (visible) {
+                            visibleCount++;
+                        }
+                    }
+
+                    if (emptyEl) {
+                        emptyEl.hidden = visibleCount > 0;
+                    }
+                }
 
                 input.addEventListener('input', apply);
-                if (filterId) document.getElementById(filterId)?.addEventListener('change', apply);
+                if (filterId) {
+                    const filterElement = document.getElementById(filterId);
+                    if (filterElement) {
+                        filterElement.addEventListener('change', apply);
+                    }
+                }
 
                 return {
-                    reset: () => {
+                    reset: function () {
                         input.value = '';
                         if (filterId) {
                             const filterEl = document.getElementById(filterId);
-                            if (filterEl) filterEl.value = '';
+                            if (filterEl) {
+                                filterEl.value = '';
+                            }
                         }
+
                         apply();
                     }
                 };
-            };
+            }
 
-            const peopleFilter = filterRows('peopleSearch', 'peopleTable', 'peopleEmpty', 'peopleRole', row => {
-                const role = document.getElementById('peopleRole').value;
-                return !role || row.dataset.role === role;
-            });
+            const peopleFilter = filterRows(
+                'peopleSearch',
+                'peopleTable',
+                'peopleEmpty',
+                'peopleRole',
+                function (row) {
+                    const role = document.getElementById('peopleRole').value;
+                    return !role ||
+                        row.dataset.role === role;
+                });
 
-            const allocationsFilter = filterRows('allocationSearch', 'allocationsTable', 'allocationsEmpty');
+            const allocationsFilter = filterRows(
+                'allocationSearch',
+                'allocationsTable',
+                'allocationsEmpty');
 
-            const projectsFilter = filterRows('projectSearch', 'projectsTable', 'projectsEmpty', 'projectStatus', row => {
-                const status = document.getElementById('projectStatus').value;
-                return !status || row.dataset.status === status;
-            });
+            const projectsFilter = filterRows(
+                'projectSearch',
+                'projectsTable',
+                'projectsEmpty',
+                'projectStatus',
+                function (row) {
+                    const status = document.getElementById('projectStatus').value;
+                    return !status ||
+                        row.dataset.status === status;
+                });
 
-            document.querySelector('[data-clear-filter="people"]')?.addEventListener('click', peopleFilter.reset);
-            document.querySelector('[data-clear-filter="allocations"]')?.addEventListener('click', allocationsFilter.reset);
-            document.querySelector('[data-clear-filter="projects"]')?.addEventListener('click', projectsFilter.reset);
+            const clearPeopleButton = document.querySelector('[data-clear-filter="people"]');
+            if (clearPeopleButton) {
+                clearPeopleButton.addEventListener('click', peopleFilter.reset);
+            }
+
+            const clearAllocationsButton = document.querySelector('[data-clear-filter="allocations"]');
+            if (clearAllocationsButton) {
+                clearAllocationsButton.addEventListener('click', allocationsFilter.reset);
+            }
+
+            const clearProjectsButton = document.querySelector('[data-clear-filter="projects"]');
+            if (clearProjectsButton) {
+                clearProjectsButton.addEventListener('click', projectsFilter.reset);
+            }
         }
 
         if (document.readyState === 'loading') {

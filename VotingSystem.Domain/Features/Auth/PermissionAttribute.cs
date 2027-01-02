@@ -7,7 +7,9 @@ using VotingSystem.DataAccess.AppDbContextModels;
 
 namespace VotingSystem.Domain.Features.Auth;
 
-[AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = true)]
+[AttributeUsage(
+    AttributeTargets.Class | AttributeTargets.Method,
+    AllowMultiple = true)]
 public sealed class PermissionAttribute : TypeFilterAttribute
 {
     public PermissionAttribute(string permission, bool checkFromDb = false)
@@ -42,9 +44,15 @@ public sealed class PermissionFilter : IAsyncAuthorizationFilter
             return;
         }
 
-        var hasPermission = _checkFromDb
-            ? await HasDbPermissionAsync(user, context.HttpContext.RequestAborted)
-            : HasClaimPermission(user);
+        bool hasPermission;
+        if (_checkFromDb)
+        {
+            hasPermission = await HasDbPermissionAsync(user, context.HttpContext.RequestAborted);
+        }
+        else
+        {
+            hasPermission = HasClaimPermission(user);
+        }
 
         if (!hasPermission)
         {
@@ -54,18 +62,32 @@ public sealed class PermissionFilter : IAsyncAuthorizationFilter
 
     private bool HasClaimPermission(ClaimsPrincipal user)
     {
-        return user.HasClaim(c =>
-            c.Type == AuthService.PermissionClaimType &&
-            string.Equals(c.Value, _permission, StringComparison.Ordinal));
+        foreach (var claim in user.Claims)
+        {
+            var isMatchingType = claim.Type == AuthService.PermissionClaimType;
+            var isMatchingValue = string.Equals(
+                claim.Value,
+                _permission,
+                StringComparison.Ordinal);
+
+            if (isMatchingType &&
+                isMatchingValue)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private async Task<bool> HasDbPermissionAsync(
         ClaimsPrincipal user,
         CancellationToken cancellationToken)
     {
-        var userIdValue = user.FindFirstValue(JwtRegisteredClaimNames.Sub)
-            ?? user.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!long.TryParse(userIdValue, out var userId))
+        var userIdValue = user.FindFirstValue(JwtRegisteredClaimNames.Sub) ??
+            user.FindFirstValue(ClaimTypes.NameIdentifier);
+        var isValidUserId = long.TryParse(userIdValue, out var userId);
+        if (!isValidUserId)
         {
             return false;
         }

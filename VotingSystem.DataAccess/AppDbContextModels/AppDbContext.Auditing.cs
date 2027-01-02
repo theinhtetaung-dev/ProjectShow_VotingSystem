@@ -101,16 +101,33 @@ public partial class AppDbContext
     {
         ChangeTracker.DetectChanges();
 
-        return ChangeTracker.Entries()
-            .Where(entry => entry.Entity is not TblAuditLog
-                && entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
-            .Select(entry => new PendingAuditEntry(
-                entry,
-                entry.State,
-                GetAction(entry),
-                GetEntityType(entry),
-                GetValues(entry, useOriginalValues: true)))
-            .ToList();
+        var entries = new List<PendingAuditEntry>();
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.Entity is TblAuditLog)
+            {
+                continue;
+            }
+
+            var isAuditableState = entry.State == EntityState.Added ||
+                entry.State == EntityState.Modified ||
+                entry.State == EntityState.Deleted;
+            if (!isAuditableState)
+            {
+                continue;
+            }
+
+            entries.Add(new PendingAuditEntry
+            {
+                Entry = entry,
+                State = entry.State,
+                Action = GetAction(entry),
+                EntityType = GetEntityType(entry),
+                OldValues = GetValues(entry, useOriginalValues: true)
+            });
+        }
+
+        return entries;
     }
 
     private void AddAuditLogs(IEnumerable<PendingAuditEntry> auditEntries)
@@ -142,29 +159,44 @@ public partial class AppDbContext
         EntityEntry entry,
         bool useOriginalValues)
     {
-        if (entry.State == EntityState.Added && useOriginalValues)
+        if (entry.State == EntityState.Added &&
+            useOriginalValues)
         {
             return null;
         }
 
-        var properties = entry.State == EntityState.Modified
-            ? entry.Properties.Where(property => property.IsModified)
-            : entry.Properties;
+        var values = new Dictionary<string, object?>();
+        foreach (var property in entry.Properties)
+        {
+            if (entry.State == EntityState.Modified &&
+                !property.IsModified)
+            {
+                continue;
+            }
 
-        return properties.ToDictionary(
-            property => property.Metadata.Name,
-            property => IsSensitive(property.Metadata.Name)
-                ? "[REDACTED]"
-                : useOriginalValues
-                    ? property.OriginalValue
-                    : property.CurrentValue);
+            var propertyName = property.Metadata.Name;
+            if (IsSensitive(propertyName))
+            {
+                values[propertyName] = "[REDACTED]";
+                continue;
+            }
+
+            values[propertyName] = useOriginalValues
+                ? property.OriginalValue
+                : property.CurrentValue;
+        }
+
+        return values;
     }
 
     private static string GetAction(EntityEntry entry)
     {
         if (entry.State == EntityState.Added)
         {
-            if (entry.Entity is TblUserEvent or TblAdminEvent or TblRolePermission)
+            var isAssignment = entry.Entity is TblUserEvent ||
+                entry.Entity is TblAdminEvent ||
+                entry.Entity is TblRolePermission;
+            if (isAssignment)
             {
                 return "Assign";
             }
@@ -187,34 +219,53 @@ public partial class AppDbContext
             return "Delete";
         }
 
-        var deleteFlag = entry.Properties
-            .FirstOrDefault(property => property.Metadata.Name == "DeleteFlag");
-        if (deleteFlag is { IsModified: true })
+        PropertyEntry? deleteFlag = null;
+        foreach (var property in entry.Properties)
+        {
+            if (property.Metadata.Name == "DeleteFlag")
+            {
+                deleteFlag = property;
+                break;
+            }
+        }
+
+        if (deleteFlag != null &&
+            deleteFlag.IsModified)
         {
             var wasDeleted = deleteFlag.OriginalValue is true;
             var isDeleted = deleteFlag.CurrentValue is true;
-            if (!wasDeleted && isDeleted)
+            var isAssignment = entry.Entity is TblUserEvent ||
+                entry.Entity is TblAdminEvent ||
+                entry.Entity is TblRolePermission;
+
+            if (!wasDeleted &&
+                isDeleted)
             {
-                return entry.Entity is TblUserEvent or TblAdminEvent or TblRolePermission
-                    ? "Remove"
-                    : "Delete";
+                return isAssignment ? "Remove" : "Delete";
             }
 
-            if (wasDeleted
-                && !isDeleted
-                && entry.Entity is TblUserEvent or TblAdminEvent or TblRolePermission)
+            if (wasDeleted &&
+                !isDeleted &&
+                isAssignment)
             {
                 return "Assign";
             }
         }
 
-        return entry.Entity is TblVotingLimit ? "UpdateVotingLimit" : "Update";
+        return entry.Entity is TblVotingLimit
+            ? "UpdateVotingLimit"
+            : "Update";
     }
 
     private static string GetEntityType(EntityEntry entry)
     {
         var name = entry.Metadata.ClrType.Name;
-        return name.StartsWith("Tbl", StringComparison.Ordinal) ? name[3..] : name;
+        if (name.StartsWith("Tbl", StringComparison.Ordinal))
+        {
+            return name[3..];
+        }
+
+        return name;
     }
 
     private static long? GetEntityId(EntityEntry entry)
@@ -231,10 +282,15 @@ public partial class AppDbContext
 
     private static bool IsSensitive(string propertyName)
     {
-        return propertyName.Contains("Password", StringComparison.OrdinalIgnoreCase)
-            || propertyName.Contains("Token", StringComparison.OrdinalIgnoreCase)
-            || propertyName.Contains("Secret", StringComparison.OrdinalIgnoreCase)
-            || propertyName.Contains("Credential", StringComparison.OrdinalIgnoreCase);
+        var hasPassword = propertyName.Contains("Password", StringComparison.OrdinalIgnoreCase);
+        var hasToken = propertyName.Contains("Token", StringComparison.OrdinalIgnoreCase);
+        var hasSecret = propertyName.Contains("Secret", StringComparison.OrdinalIgnoreCase);
+        var hasCredential = propertyName.Contains("Credential", StringComparison.OrdinalIgnoreCase);
+
+        return hasPassword ||
+            hasToken ||
+            hasSecret ||
+            hasCredential;
     }
 
     private static string? SerializeValues(Dictionary<string, object?>? values)
@@ -242,10 +298,12 @@ public partial class AppDbContext
         return values == null ? null : JsonSerializer.Serialize(values);
     }
 
-    private sealed record PendingAuditEntry(
-        EntityEntry Entry,
-        EntityState State,
-        string Action,
-        string EntityType,
-        Dictionary<string, object?>? OldValues);
+    private sealed class PendingAuditEntry
+    {
+        public EntityEntry Entry { get; set; } = null!;
+        public EntityState State { get; set; }
+        public string Action { get; set; } = string.Empty;
+        public string EntityType { get; set; } = string.Empty;
+        public Dictionary<string, object?>? OldValues { get; set; }
+    }
 }

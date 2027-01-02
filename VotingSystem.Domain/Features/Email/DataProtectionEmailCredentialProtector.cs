@@ -2,7 +2,8 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace VotingSystem.Domain.Features.Email;
 
-public sealed class DataProtectionEmailCredentialProtector : IEmailCredentialProtector
+public sealed class DataProtectionEmailCredentialProtector
+    : IEmailCredentialProtector
 {
     private const string Purpose = "VotingSystem.EmailAccounts.AppPassword.v1";
     private readonly IDataProtector _protector;

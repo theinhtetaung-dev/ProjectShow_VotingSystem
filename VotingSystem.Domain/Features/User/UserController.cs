@@ -26,7 +26,9 @@ public class UserController : ControllerBase
         int pageSize = 10)
     {
         var response = await _userService.GetUserlist();
-        return response.ToPageResult(pageNumber, pageSize).ToActionResult();
+        return response
+            .ToPageResult(pageNumber, pageSize)
+            .ToActionResult();
     }
 
     [HttpGet("roles")]
@@ -47,8 +49,7 @@ public class UserController : ControllerBase
 
     [HttpPost]
     [Permission(Permissions.UserCreate)]
-    public async Task<ActionResult<Result<UserResponseModel>>> CreateUser(
-        [FromBody] UserCreateRequestModel request)
+    public async Task<ActionResult<Result<UserResponseModel>>> CreateUser([FromBody] UserCreateRequestModel request)
     {
         var response = await _userService.CreateUserAsync(request);
         return response.ToActionResult();
@@ -56,8 +57,7 @@ public class UserController : ControllerBase
 
     [HttpPatch]
     [Permission(Permissions.UserUpdate, checkFromDb: true)]
-    public async Task<ActionResult<Result<UserResponseModel>>> UpdateUser(
-        [FromBody] UserUpdateRequestModel request)
+    public async Task<ActionResult<Result<UserResponseModel>>> UpdateUser([FromBody] UserUpdateRequestModel request)
     {
         var response = await _userService.UpdateUser(request);
         return response.ToActionResult();
@@ -73,8 +73,7 @@ public class UserController : ControllerBase
 
     [HttpPost("assign-user-to-event")]
     [Permission(Permissions.UserAssignEvent, checkFromDb: true)]
-    public async Task<ActionResult<Result<UserEventResponseModel>>> AssignUserToEvent(
-        [FromBody] AssignUserToEventRequestModel request)
+    public async Task<ActionResult<Result<UserEventResponseModel>>> AssignUserToEvent([FromBody] AssignUserToEventRequestModel request)
     {
         var response = await _userService.AssignUserToEventAsync(request);
         return response.ToActionResult();
@@ -92,8 +91,7 @@ public class UserController : ControllerBase
 
     [HttpPost("remove-user-from-event")]
     [Permission(Permissions.UserAssignEvent, checkFromDb: true)]
-    public async Task<ActionResult<Result<UserEventResponseModel>>> RemoveUserFromEvent(
-        [FromBody] RemoveUserFromEventRequestModel request)
+    public async Task<ActionResult<Result<UserEventResponseModel>>> RemoveUserFromEvent([FromBody] RemoveUserFromEventRequestModel request)
     {
         var response = await _userService.RemoveUserFromEventAsync(request);
         return response.ToActionResult();
@@ -101,8 +99,7 @@ public class UserController : ControllerBase
 
     [HttpPost("assign-admin-to-event")]
     [Permission(Permissions.UserAssignAdmin, checkFromDb: true)]
-    public async Task<ActionResult<Result<AdminEventResponseModel>>> AssignAdminToEvent(
-        [FromBody] AssignAdminToEventRequestModel request)
+    public async Task<ActionResult<Result<AdminEventResponseModel>>> AssignAdminToEvent([FromBody] AssignAdminToEventRequestModel request)
     {
         var response = await _userService.AssignAdminToEventAsync(request);
         return response.ToActionResult();
@@ -110,8 +107,7 @@ public class UserController : ControllerBase
 
     [HttpPost("remove-admin-from-event")]
     [Permission(Permissions.UserAssignAdmin, checkFromDb: true)]
-    public async Task<ActionResult<Result<AdminEventResponseModel>>> RemoveAdminFromEvent(
-        [FromBody] RemoveAdminFromEventRequestModel request)
+    public async Task<ActionResult<Result<AdminEventResponseModel>>> RemoveAdminFromEvent([FromBody] RemoveAdminFromEventRequestModel request)
     {
         var response = await _userService.RemoveAdminFromEventAsync(request);
         return response.ToActionResult();

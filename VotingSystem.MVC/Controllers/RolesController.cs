@@ -23,13 +23,15 @@ public class RolesController : Controller
     }
 
     [Permission(PermissionCodes.RoleView)]
-    public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> Index(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         try
         {
+            var url = $"{RoleApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}";
             var result = await _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<RoleResponseModel>>>(
-                    $"{RoleApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+                .GetFromJsonAsync<ApiResult<PageResult<RoleResponseModel>>>(url);
             if (result?.IsSuccess != true)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load roles.";
@@ -47,7 +49,10 @@ public class RolesController : Controller
     }
 
     [Permission(PermissionCodes.RoleCreate)]
-    public IActionResult Create() => View(new RoleCreateRequestModel());
+    public IActionResult Create()
+    {
+        return View(new RoleCreateRequestModel());
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -62,12 +67,11 @@ public class RolesController : Controller
         try
         {
             var response = await _httpClient.PostAsJsonAsync(RoleApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<RoleResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<RoleResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to create the role.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to create the role.");
                 return View(model);
             }
 
@@ -77,9 +81,7 @@ public class RolesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Role API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Role API. Please try again.");
             return View(model);
         }
     }
@@ -88,7 +90,8 @@ public class RolesController : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var result = await GetById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Role not found.");
         }
@@ -120,12 +123,11 @@ public class RolesController : Controller
         try
         {
             var response = await _httpClient.PatchAsJsonAsync(RoleApiUrl, model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<RoleResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<RoleResponseModel>>();
             if (result?.IsSuccess != true)
             {
-                ModelState.AddModelError(
-                    string.Empty,
-                    result?.Message ?? "Unable to update the role.");
+                ModelState.AddModelError(string.Empty, result?.Message ?? "Unable to update the role.");
                 return View(model);
             }
 
@@ -135,9 +137,7 @@ public class RolesController : Controller
         catch (Exception ex) when (IsApiException(ex))
         {
             LogApiError(ex);
-            ModelState.AddModelError(
-                string.Empty,
-                "Unable to connect to the Role API. Please try again.");
+            ModelState.AddModelError(string.Empty, "Unable to connect to the Role API. Please try again.");
             return View(model);
         }
     }
@@ -146,7 +146,8 @@ public class RolesController : Controller
     public async Task<IActionResult> Delete(int id)
     {
         var result = await GetById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "Role not found.");
         }
@@ -163,8 +164,11 @@ public class RolesController : Controller
         try
         {
             var response = await _httpClient.DeleteAsync($"{RoleApiUrl}/{id}");
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<RoleResponseModel>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<RoleResponseModel>>();
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Unable to delete the role.";
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -196,8 +200,12 @@ public class RolesController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            System.Text.Json.JsonException;
+    }
 
     private void LogApiError(Exception ex)
     {

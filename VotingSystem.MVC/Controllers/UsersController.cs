@@ -24,13 +24,15 @@ public class UsersController : Controller
     }
 
     [Permission(PermissionCodes.UserView)]
-    public async Task<IActionResult> Index(int pageNumber = 1, int pageSize = 10)
+    public async Task<IActionResult> Index(
+        int pageNumber = 1,
+        int pageSize = 10)
     {
         try
         {
+            var url = $"{UserApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}";
             var result = await _httpClient
-                .GetFromJsonAsync<ApiResult<PageResult<UserResponseModel>>>(
-                    $"{UserApiUrl}?pageNumber={pageNumber}&pageSize={pageSize}");
+                .GetFromJsonAsync<ApiResult<PageResult<UserResponseModel>>>(url);
             if (result?.IsSuccess != true)
             {
                 TempData["ErrorMessage"] = result?.Message ?? "Unable to load users.";
@@ -71,7 +73,8 @@ public class UsersController : Controller
     public async Task<IActionResult> Edit(long id)
     {
         var result = await GetUserById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "User not found.");
         }
@@ -110,7 +113,8 @@ public class UsersController : Controller
     public async Task<IActionResult> Delete(long id)
     {
         var result = await GetUserById(id);
-        if (result?.IsSuccess != true || result.Data is null)
+        if (result?.IsSuccess != true ||
+            result.Data is null)
         {
             return RedirectToIndexWithError(result?.Message ?? "User not found.");
         }
@@ -127,8 +131,11 @@ public class UsersController : Controller
         try
         {
             var response = await _httpClient.DeleteAsync($"{UserApiUrl}/{id}");
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<UserResponseModel>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<UserResponseModel>>();
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "Unable to delete the user.";
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -184,16 +191,15 @@ public class UsersController : Controller
                 Content = JsonContent.Create(model)
             };
             using var response = await _httpClient.SendAsync(request);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<UserResponseModel>>();
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<UserResponseModel>>();
             if (result?.IsSuccess == true)
             {
                 TempData["SuccessMessage"] = result.Message ?? $"User {operation}d successfully.";
                 return RedirectToAction(nameof(Index));
             }
 
-            ModelState.AddModelError(
-                string.Empty,
-                result?.Message ?? $"Unable to {operation} the user.");
+            ModelState.AddModelError(string.Empty, result?.Message ?? $"Unable to {operation} the user.");
         }
         catch (Exception ex) when (IsApiException(ex))
         {
@@ -211,8 +217,10 @@ public class UsersController : Controller
         {
             var result = await _httpClient
                 .GetFromJsonAsync<ApiResult<List<RoleResponseModel>>>($"{UserApiUrl}/roles");
-            ViewBag.Roles = result?.IsSuccess == true && result.Data is not null
-                ? result.Data
+            var hasRoles = result?.IsSuccess == true &&
+                result.Data is not null;
+            ViewBag.Roles = hasRoles
+                ? result!.Data
                 : new List<RoleResponseModel>();
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -222,13 +230,18 @@ public class UsersController : Controller
         }
     }
 
-    private async Task<IActionResult> RunUserOperation(string route, object model)
+    private async Task<IActionResult> RunUserOperation(
+        string route,
+        object model)
     {
         try
         {
             var response = await _httpClient.PostAsJsonAsync($"{UserApiUrl}/{route}", model);
-            var result = await response.Content.ReadFromJsonAsync<ApiResult<JsonElement>>();
-            var messageKey = result?.IsSuccess == true ? "SuccessMessage" : "ErrorMessage";
+            var result = await response.Content
+                .ReadFromJsonAsync<ApiResult<JsonElement>>();
+            var messageKey = result?.IsSuccess == true
+                ? "SuccessMessage"
+                : "ErrorMessage";
             TempData[messageKey] = result?.Message ?? "The user operation failed.";
         }
         catch (Exception ex) when (IsApiException(ex))
@@ -260,9 +273,15 @@ public class UsersController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private static bool IsApiException(Exception ex) =>
-        ex is HttpRequestException or TaskCanceledException or JsonException;
+    private static bool IsApiException(Exception ex)
+    {
+        return ex is HttpRequestException or
+            TaskCanceledException or
+            JsonException;
+    }
 
-    private void LogApiError(Exception ex) =>
+    private void LogApiError(Exception ex)
+    {
         _logger.LogError(ex, "A User API request failed.");
+    }
 }
