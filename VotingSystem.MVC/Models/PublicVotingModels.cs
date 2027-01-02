@@ -22,7 +22,9 @@ public class PublicProjectItemModel
 {
     public long Id { get; set; }
     public string Name { get; set; } = string.Empty;
+    public string? TeamName { get; set; }
     public string? Description { get; set; }
+    public string? PhotoUrl { get; set; }
     public int ProjectTypeId { get; set; }
     public string ProjectTypeName { get; set; } = string.Empty;
     public int VoteCounts { get; set; }

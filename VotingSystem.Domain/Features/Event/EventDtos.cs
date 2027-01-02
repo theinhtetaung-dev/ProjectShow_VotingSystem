@@ -139,7 +139,9 @@ public class EventProjectResponseModel
 {
     public long Id { get; set; }
     public string Name { get; set; } = null!;
+    public string? TeamName { get; set; }
     public string? Description { get; set; }
+    public string? PhotoUrl { get; set; }
     public string ProjectTypeName { get; set; } = null!;
     public string Status { get; set; } = null!;
     public int VoteCounts { get; set; }

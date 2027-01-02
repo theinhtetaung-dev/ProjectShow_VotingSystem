@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
+
 namespace VotingSystem.Domain.Features.Project;
 
 public class ProjectDtos
@@ -6,7 +9,9 @@ public class ProjectDtos
     public long EventId { get; set; }
     public int ProjectTypeId { get; set; }
     public string Name { get; set; } = null!;
+    public string? TeamName { get; set; }
     public string? Description { get; set; }
+    public string? PhotoUrl { get; set; }
     public int VoteCounts { get; set; }
     public bool IsActive { get; set; }
     public bool DeleteFlag { get; set; }
@@ -21,7 +26,9 @@ public class ProjectCreateRequestModel
     public long EventId { get; set; }
     public int ProjectTypeId { get; set; }
     public string Name { get; set; } = null!;
+    public string TeamName { get; set; } = null!;
     public string? Description { get; set; }
+    public IFormFile? PhotoFile { get; set; }
 }
 
 public class ProjectUpdateRequestModel
@@ -31,7 +38,12 @@ public class ProjectUpdateRequestModel
     public long? EventId { get; set; }
     public int? ProjectTypeId { get; set; }
     public string? Name { get; set; }
+    public string? TeamName { get; set; }
+
+    [DisplayFormat(ConvertEmptyStringToNull = false)]
     public string? Description { get; set; }
+
+    public IFormFile? PhotoFile { get; set; }
 }
 
 public class ProjectResponseModel
@@ -43,6 +55,8 @@ public class ProjectResponseModel
     public string ProjectTypeName { get; set; } = null!;
     public string Status { get; set; } = null!;
     public string Name { get; set; } = null!;
+    public string? TeamName { get; set; }
     public string? Description { get; set; }
+    public string? PhotoUrl { get; set; }
     public int VoteCounts { get; set; }
 }

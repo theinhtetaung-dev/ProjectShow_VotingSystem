@@ -29,4 +29,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
         modal.show();
     });
+
+    document.querySelectorAll("[data-photo-input]").forEach((input) => {
+        const previewId = input.getAttribute("data-photo-preview");
+        const wrapId = input.getAttribute("data-photo-preview-wrap");
+        const previewImg = previewId ? document.getElementById(previewId) : null;
+        const previewWrap = wrapId ? document.getElementById(wrapId) : previewImg;
+        if (!previewImg) return;
+
+        let activeObjectUrl = null;
+        input.addEventListener("change", () => {
+            if (activeObjectUrl) {
+                URL.revokeObjectURL(activeObjectUrl);
+                activeObjectUrl = null;
+            }
+
+            const file = input.files && input.files[0];
+            if (file) {
+                activeObjectUrl = URL.createObjectURL(file);
+                previewImg.src = activeObjectUrl;
+                if (previewWrap) previewWrap.hidden = false;
+                return;
+            }
+
+            const fallbackSrc = previewImg.getAttribute("data-existing-src") || "";
+            if (fallbackSrc) {
+                previewImg.src = fallbackSrc;
+                if (previewWrap) previewWrap.hidden = false;
+            } else {
+                previewImg.removeAttribute("src");
+                if (previewWrap) previewWrap.hidden = true;
+            }
+        });
+    });
 });

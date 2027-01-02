@@ -46,19 +46,23 @@ public class ProjectController : ControllerBase
 
     [HttpPost]
     [Permission(Permissions.ProjectCreate)]
+    [Consumes("multipart/form-data")]
     public async Task<ActionResult<Result<ProjectResponseModel>>> CreateProject(
-        [FromBody] ProjectCreateRequestModel request)
+        [FromForm] ProjectCreateRequestModel request,
+        CancellationToken cancellationToken)
     {
-        var response = await _projectService.CreateProjectAsync(request);
+        var response = await _projectService.CreateProjectAsync(request, cancellationToken);
         return response.ToActionResult();
     }
 
     [HttpPatch]
     [Permission(Permissions.ProjectUpdate)]
+    [Consumes("multipart/form-data")]
     public async Task<ActionResult<Result<ProjectResponseModel>>> UpdateProject(
-        [FromBody] ProjectUpdateRequestModel request)
+        [FromForm] ProjectUpdateRequestModel request,
+        CancellationToken cancellationToken)
     {
-        var response = await _projectService.UpdateProject(request);
+        var response = await _projectService.UpdateProject(request, cancellationToken);
         return response.ToActionResult();
     }
 

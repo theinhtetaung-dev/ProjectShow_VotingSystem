@@ -131,6 +131,7 @@
                 {
                     var alreadyVoted = category.VotedProjectIds.Contains(project.Id);
                     var isDisabled = alreadyVoted || !canSelect;
+                    var photoUrl = ProjectMedia.ResolvePhotoUrl(project.PhotoUrl);
 
                     <label class="rk-ballot-card @(isDisabled ? "is-disabled" : null) @(alreadyVoted ? "is-already-voted" : null)">
                         <input type="checkbox"
@@ -148,7 +149,27 @@
                                 <span class="badge published-b">Already Voted</span>
                             }
                         </div>
+                        <div class="project-photo-frame mt-0 mb-2">
+                            @if (!string.IsNullOrWhiteSpace(photoUrl))
+                            {
+                                <img src="@photoUrl" alt="@project.Name photo" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="project-photo-placeholder">
+                                    <i data-lucide="image"></i>
+                                    <span>No photo</span>
+                                </div>
+                            }
+                        </div>
                         <h3>@project.Name</h3>
+                        @if (!string.IsNullOrWhiteSpace(project.TeamName))
+                        {
+                            <div class="project-team">
+                                <i data-lucide="users"></i>
+                                <span>@project.TeamName</span>
+                            </div>
+                        }
                         <p>@(string.IsNullOrWhiteSpace(project.Description) ? "No project description provided." : project.Description)</p>
                     </label>
                 }

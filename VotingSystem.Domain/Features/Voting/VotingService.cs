@@ -778,7 +778,9 @@ public class VotingService : IVotingService
                     {
                         Id = p.Id,
                         Name = p.Name,
+                        TeamName = p.TeamName,
                         Description = p.Description,
+                        PhotoUrl = p.PhotoUrl,
                         ProjectTypeId = p.ProjectTypeId,
                         ProjectTypeName = type.Name,
                         VoteCounts = p.VoteCounts

@@ -369,3 +369,6 @@ FodyWeavers.xsd
 VotingSystem_User_Credentials.txt
 /.agents/skills
 /.specify
+
+# Local uploaded test media
+VotingSystem.WebAPI/wwwroot/uploads/

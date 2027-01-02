@@ -16,7 +16,14 @@
 
     <div class="panel material" style="border-color:#E39CAC">
         <h3 class="h5 mb-2">Confirm deletion</h3>
-        <p class="text-sub mb-4"><strong>@Model.Name</strong> (@Model.ProjectTypeName, @Model.EventCode)</p>
+        <p class="text-sub mb-4">
+            <strong>@Model.Name</strong>
+            @if (!string.IsNullOrWhiteSpace(Model.TeamName))
+            {
+                <span>— Team @Model.TeamName</span>
+            }
+            (@Model.ProjectTypeName, @Model.EventCode)
+        </p>
 
         <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2"
               data-confirm-title="Delete project?"

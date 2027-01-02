@@ -16,6 +16,10 @@ try
 
     var builder = WebApplication.CreateBuilder(args);
 
+    var webRootPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+    Directory.CreateDirectory(Path.Combine(webRootPath, "uploads", "projects"));
+    builder.Environment.WebRootPath = webRootPath;
+
     builder.Host.UseSerilog((context, services, configuration) => configuration
         .ReadFrom.Configuration(context.Configuration)
         .ReadFrom.Services(services)
@@ -57,6 +61,8 @@ try
     {
         app.UseHttpsRedirection();
     }
+
+    app.UseStaticFiles();
 
     app.UseAuthentication();
     app.UseAuthorization();

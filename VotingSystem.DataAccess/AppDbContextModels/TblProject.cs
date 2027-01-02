@@ -50,6 +50,14 @@ public partial class TblProject
     [Column("modified_by")]
     public long? ModifiedBy { get; set; }
 
+    [Column("team_name")]
+    [StringLength(200)]
+    public string? TeamName { get; set; }
+
+    [Column("photo_url")]
+    [StringLength(500)]
+    public string? PhotoUrl { get; set; }
+
     [ForeignKey("CreatedBy")]
     [InverseProperty("TblProjectCreatedByNavigations")]
     public virtual TblUser? CreatedByNavigation { get; set; }

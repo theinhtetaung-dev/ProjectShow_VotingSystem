@@ -83,6 +83,7 @@ public static class FeaturesManager
         builder.Services.AddScoped<IAuditLogService, AuditLogService>();
         builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddScoped<IEventService, EventService>();
+        builder.Services.AddScoped<IPhotoStorageService, LocalPhotoStorageService>();
         builder.Services.AddScoped<IProjectService, ProjectService>();
         builder.Services.AddScoped<IProjectTypeService, ProjectTypeService>();
         builder.Services.AddScoped<IUserService, UserService>();

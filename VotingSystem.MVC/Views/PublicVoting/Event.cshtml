@@ -128,6 +128,7 @@
                         @foreach (var project in category.Projects)
                         {
                             var isHardware = category.ProjectTypeName.Contains("hard", StringComparison.OrdinalIgnoreCase);
+                            var photoUrl = ProjectMedia.ResolvePhotoUrl(project.PhotoUrl);
                             <article class="project material">
                                 <div class="project-top">
                                     <span class="project-icon" style="color:@(isHardware ? "var(--color-indigo)" : "var(--color-cobalt)")">
@@ -135,7 +136,27 @@
                                     </span>
                                     <span class="tag @(isHardware ? "hardware" : "software")">@category.ProjectTypeName</span>
                                 </div>
+                                <div class="project-photo-frame">
+                                    @if (!string.IsNullOrWhiteSpace(photoUrl))
+                                    {
+                                        <img src="@photoUrl" alt="@project.Name photo" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="project-photo-placeholder">
+                                            <i data-lucide="image"></i>
+                                            <span>No photo</span>
+                                        </div>
+                                    }
+                                </div>
                                 <h3>@project.Name</h3>
+                                @if (!string.IsNullOrWhiteSpace(project.TeamName))
+                                {
+                                    <div class="project-team">
+                                        <i data-lucide="users"></i>
+                                        <span>@project.TeamName</span>
+                                    </div>
+                                }
                                 <p>@(string.IsNullOrWhiteSpace(project.Description) ? "No project description provided." : project.Description)</p>
                             </article>
                         }

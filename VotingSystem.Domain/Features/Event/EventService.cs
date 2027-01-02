@@ -575,7 +575,9 @@ public class EventService : IEventService
                 {
                     Id = project.Id,
                     Name = project.Name,
+                    TeamName = project.TeamName,
                     Description = project.Description,
+                    PhotoUrl = project.PhotoUrl,
                     ProjectTypeName = project.ProjectType.Name,
                     Status = project.Event.Status,
                     VoteCounts = project.VoteCounts

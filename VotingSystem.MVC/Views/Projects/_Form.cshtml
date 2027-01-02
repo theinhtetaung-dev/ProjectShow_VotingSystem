@@ -1,7 +1,21 @@
-@model dynamic
+@model ProjectRequestBase
 @{
     var events = ViewBag.Events as List<EventResponseModel> ?? [];
     var projectTypes = ViewBag.ProjectTypes as List<ProjectTypeResponseModel> ?? [];
+    var updateModel = Model as ProjectUpdateRequestModel;
+    var isEdit = updateModel != null;
+    var existingPhotoUrl = ProjectMedia.ResolvePhotoUrl(updateModel?.ExistingPhotoUrl);
+    var photoRequired = !isEdit || string.IsNullOrWhiteSpace(updateModel?.ExistingPhotoUrl);
+    var hasModelOnlyErrors = !ViewData.ModelState.IsValid &&
+        (ViewData.ModelState[string.Empty]?.Errors.Count ?? 0) > 0;
+    var photoError = ViewData.ModelState.TryGetValue("PhotoFile", out var photoEntry) && photoEntry.Errors.Count > 0
+        ? photoEntry.Errors[0].ErrorMessage
+        : null;
+}
+
+@if (hasModelOnlyErrors)
+{
+    <div asp-validation-summary="ModelOnly" class="alert-clay-danger mb-3"></div>
 }
 
 <div class="row g-3">
@@ -22,6 +36,7 @@
             <input id="EventId" name="EventId" value="@(Model.EventId > 0 ? Model.EventId : "")" type="number" min="1" class="input" placeholder="Enter event ID" required />
             <span class="field-hint">Enter the numeric ID of the event this project belongs to.</span>
         }
+        <span asp-validation-for="EventId" class="text-danger small"></span>
     </div>
     <div class="col-md-6">
         <label for="ProjectTypeId" class="form-label">Category (Track)</label>
@@ -40,13 +55,44 @@
             <input id="ProjectTypeId" name="ProjectTypeId" value="@(Model.ProjectTypeId > 0 ? Model.ProjectTypeId : "")" type="number" min="1" class="input" placeholder="Enter project type ID" required />
             <span class="field-hint">Enter the numeric ID of the project track.</span>
         }
+        <span asp-validation-for="ProjectTypeId" class="text-danger small"></span>
     </div>
-    <div class="col-12">
+    <div class="col-md-6">
         <label for="Name" class="form-label">Project name</label>
-        <input id="Name" name="Name" value="@Model.Name" class="input" placeholder="e.g. NeuralCrop AI" required />
+        <input id="Name" name="Name" value="@Model.Name" maxlength="200" class="input" placeholder="e.g. NeuralCrop AI" required />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+    <div class="col-md-6">
+        <label for="TeamName" class="form-label">Team name</label>
+        <input id="TeamName" name="TeamName" value="@Model.TeamName" maxlength="200" class="input" placeholder="e.g. Team Horizon" required />
+        <span asp-validation-for="TeamName" class="text-danger small"></span>
     </div>
     <div class="col-12">
         <label for="Description" class="form-label">Project description &amp; impact</label>
-        <textarea id="Description" name="Description" class="input" rows="4" placeholder="Detail the innovation, problem addressed, and architecture.">@Model.Description</textarea>
+        <textarea id="Description" name="Description" maxlength="1000" class="input" rows="4" placeholder="Detail the innovation, problem addressed, and architecture.">@Model.Description</textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label for="PhotoFile" class="form-label">
+            Project photo @(photoRequired ? "" : "(optional — upload to replace)")
+        </label>
+        <div id="projectPhotoPreviewWrap" class="mb-2" @(string.IsNullOrWhiteSpace(existingPhotoUrl) ? "hidden" : null)>
+            <img id="projectPhotoPreview"
+                 class="project-photo-preview"
+                 src="@existingPhotoUrl"
+                 data-existing-src="@existingPhotoUrl"
+                 alt="Project photo preview" />
+        </div>
+        <input id="PhotoFile"
+               name="PhotoFile"
+               type="file"
+               accept=".jpg,.jpeg,.png,.webp"
+               class="input"
+               data-photo-input
+               data-photo-preview="projectPhotoPreview"
+               data-photo-preview-wrap="projectPhotoPreviewWrap"
+               @(photoRequired ? "required" : null) />
+        <span class="field-hint">Upload 1 image in JPG, JPEG, PNG, or WEBP format (max 5 MB).</span>
+        <span class="text-danger small d-block" data-valmsg-for="PhotoFile" data-valmsg-replace="true">@photoError</span>
     </div>
 </div>

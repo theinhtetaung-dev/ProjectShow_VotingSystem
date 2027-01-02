@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using VotingSystem.MVC.Services;
 using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
@@ -74,7 +75,9 @@ public class ProjectsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.ProjectCreate)]
-    public async Task<IActionResult> Create(ProjectCreateRequestModel model)
+    public async Task<IActionResult> Create(
+        ProjectCreateRequestModel model,
+        CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -84,9 +87,21 @@ public class ProjectsController : Controller
 
         try
         {
-            var response = await _httpClient.PostAsJsonAsync(ProjectApiUrl, model);
+            using var formData = ProjectMedia.BuildProjectFormContent(
+                id: null,
+                expectedEventId: null,
+                eventId: model.EventId,
+                projectTypeId: model.ProjectTypeId,
+                name: model.Name,
+                teamName: model.TeamName,
+                description: model.Description,
+                photoFile: model.PhotoFile);
+            using var response = await _httpClient.PostAsync(
+                ProjectApiUrl,
+                formData,
+                cancellationToken);
             var result = await response.Content
-                .ReadFromJsonAsync<ApiResult<ProjectResponseModel>>();
+                .ReadFromJsonAsync<ApiResult<ProjectResponseModel>>(cancellationToken);
             if (result?.IsSuccess != true)
             {
                 ModelState.AddModelError(
@@ -126,7 +141,9 @@ public class ProjectsController : Controller
             EventId = result.Data.EventId,
             ProjectTypeId = result.Data.ProjectTypeId,
             Name = result.Data.Name,
-            Description = result.Data.Description
+            TeamName = result.Data.TeamName ?? string.Empty,
+            Description = result.Data.Description,
+            ExistingPhotoUrl = result.Data.PhotoUrl
         };
         return View(model);
     }
@@ -134,11 +151,22 @@ public class ProjectsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.ProjectUpdate)]
-    public async Task<IActionResult> Edit(long id, ProjectUpdateRequestModel model)
+    public async Task<IActionResult> Edit(
+        long id,
+        ProjectUpdateRequestModel model,
+        CancellationToken cancellationToken)
     {
         if (id != model.Id)
         {
             return BadRequest();
+        }
+
+        if (string.IsNullOrWhiteSpace(model.ExistingPhotoUrl) &&
+            (model.PhotoFile == null || model.PhotoFile.Length <= 0))
+        {
+            ModelState.AddModelError(
+                nameof(model.PhotoFile),
+                "Please upload a project photo.");
         }
 
         if (!ModelState.IsValid)
@@ -149,9 +177,22 @@ public class ProjectsController : Controller
 
         try
         {
-            var response = await _httpClient.PatchAsJsonAsync(ProjectApiUrl, model);
+            using var formData = ProjectMedia.BuildProjectFormContent(
+                id: model.Id,
+                expectedEventId: model.ExpectedEventId,
+                eventId: model.EventId,
+                projectTypeId: model.ProjectTypeId,
+                name: model.Name,
+                teamName: model.TeamName,
+                description: model.Description,
+                photoFile: model.PhotoFile);
+            using var request = new HttpRequestMessage(HttpMethod.Patch, ProjectApiUrl)
+            {
+                Content = formData
+            };
+            using var response = await _httpClient.SendAsync(request, cancellationToken);
             var result = await response.Content
-                .ReadFromJsonAsync<ApiResult<ProjectResponseModel>>();
+                .ReadFromJsonAsync<ApiResult<ProjectResponseModel>>(cancellationToken);
             if (result?.IsSuccess != true)
             {
                 ModelState.AddModelError(

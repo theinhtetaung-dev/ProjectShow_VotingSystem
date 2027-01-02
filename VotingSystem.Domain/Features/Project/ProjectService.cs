@@ -7,10 +7,14 @@ namespace VotingSystem.Domain.Features.Project;
 public class ProjectService : IProjectService
 {
     private readonly AppDbContext _dbContext;
+    private readonly IPhotoStorageService _photoStorageService;
 
-    public ProjectService(AppDbContext dbContext)
+    public ProjectService(
+        AppDbContext dbContext,
+        IPhotoStorageService photoStorageService)
     {
         _dbContext = dbContext;
+        _photoStorageService = photoStorageService;
     }
 
     #region Get Project List
@@ -65,7 +69,9 @@ public class ProjectService : IProjectService
                     ProjectTypeName = project.ProjectType.Name,
                     Status = project.Event.Status,
                     Name = project.Name,
+                    TeamName = project.TeamName,
                     Description = project.Description,
+                    PhotoUrl = project.PhotoUrl,
                     VoteCounts = project.VoteCounts
                 })
                 .ToListAsync();
@@ -111,14 +117,22 @@ public class ProjectService : IProjectService
 
     #region Create Project
     public async Task<Result<ProjectResponseModel>> CreateProjectAsync(
-        ProjectCreateRequestModel request)
+        ProjectCreateRequestModel request,
+        CancellationToken cancellationToken = default)
     {
+        string? savedPhotoUrl = null;
         try
         {
             if (!request.Name.IsValidRequiredString(200))
             {
                 return Result<ProjectResponseModel>.ValidationError(
                     "Name is required and must not exceed 200 characters.");
+            }
+
+            if (!request.TeamName.IsValidRequiredString(200))
+            {
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Team name is required and must not exceed 200 characters.");
             }
 
             if (!request.Description.IsValidOptionalString(1000))
@@ -139,33 +153,52 @@ public class ProjectService : IProjectService
                     "Project type ID must be greater than zero.");
             }
 
+            if (request.PhotoFile == null || request.PhotoFile.Length <= 0)
+            {
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Project photo is required.");
+            }
+
             var eventExists = await _dbContext.TblEvents
-                .AnyAsync(x => x.Id == request.EventId && !x.DeleteFlag);
+                .AnyAsync(x => x.Id == request.EventId && !x.DeleteFlag, cancellationToken);
             if (!eventExists)
             {
                 return Result<ProjectResponseModel>.ValidationError("Event not found.");
             }
 
             var projectTypeExists = await _dbContext.TblProjectTypes
-                .AnyAsync(x => x.Id == request.ProjectTypeId && !x.DeleteFlag);
+                .AnyAsync(x => x.Id == request.ProjectTypeId && !x.DeleteFlag, cancellationToken);
             if (!projectTypeExists)
             {
                 return Result<ProjectResponseModel>.ValidationError("Project type not found.");
             }
 
+            var photoResult = await _photoStorageService.SaveProjectPhotoAsync(
+                request.PhotoFile,
+                cancellationToken);
+            if (!photoResult.IsSuccess || string.IsNullOrWhiteSpace(photoResult.Data))
+            {
+                return Result<ProjectResponseModel>.ValidationError(
+                    photoResult.Message ?? "Unable to save project photo.");
+            }
+
+            savedPhotoUrl = photoResult.Data;
+
             var newProject = new TblProject
             {
                 EventId = request.EventId,
                 ProjectTypeId = request.ProjectTypeId,
-                Name = request.Name,
+                Name = request.Name.Trim(),
+                TeamName = request.TeamName.Trim(),
                 Description = request.Description,
+                PhotoUrl = savedPhotoUrl,
                 VoteCounts = 0,
                 IsActive = true,
                 DeleteFlag = false,
                 CreatedAt = DateTime.UtcNow
             };
             _dbContext.TblProjects.Add(newProject);
-            await _dbContext.SaveChangesAsync();
+            await _dbContext.SaveChangesAsync(cancellationToken);
 
             var resModel = await GetResponseModelAsync(newProject.Id);
             if (resModel == null)
@@ -178,6 +211,11 @@ public class ProjectService : IProjectService
         }
         catch (Exception ex)
         {
+            if (!string.IsNullOrWhiteSpace(savedPhotoUrl))
+            {
+                await _photoStorageService.DeleteProjectPhotoAsync(savedPhotoUrl, CancellationToken.None);
+            }
+
             return Result<ProjectResponseModel>.SystemError(ex.Message);
         }
     }
@@ -185,12 +223,14 @@ public class ProjectService : IProjectService
 
     #region Update Project
     public async Task<Result<ProjectResponseModel>> UpdateProject(
-        ProjectUpdateRequestModel request)
+        ProjectUpdateRequestModel request,
+        CancellationToken cancellationToken = default)
     {
+        string? newPhotoUrl = null;
         try
         {
             var project = await _dbContext.TblProjects
-                .FirstOrDefaultAsync(x => x.Id == request.Id && !x.DeleteFlag);
+                .FirstOrDefaultAsync(x => x.Id == request.Id && !x.DeleteFlag, cancellationToken);
             if (project == null)
             {
                 return Result<ProjectResponseModel>.NotFound("Item Not Found!");
@@ -207,6 +247,13 @@ public class ProjectService : IProjectService
             {
                 return Result<ProjectResponseModel>.ValidationError(
                     "Name is required and must not exceed 200 characters.");
+            }
+
+            if ((request.TeamName != null && !request.TeamName.IsValidRequiredString(200)) ||
+                (request.TeamName == null && string.IsNullOrWhiteSpace(project.TeamName)))
+            {
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Team name is required and must not exceed 200 characters.");
             }
 
             if (request.Description != null && !request.Description.IsValidOptionalString(1000))
@@ -227,18 +274,45 @@ public class ProjectService : IProjectService
                     "Project type ID must be greater than zero.");
             }
 
-            var eventExists = await _dbContext.TblEvents
-                .AnyAsync(x => x.Id == request.EventId && !x.DeleteFlag);
-            if (request.EventId.HasValue && !eventExists)
+            if (request.EventId.HasValue)
             {
-                return Result<ProjectResponseModel>.ValidationError("Event not found.");
+                var eventExists = await _dbContext.TblEvents
+                    .AnyAsync(x => x.Id == request.EventId && !x.DeleteFlag, cancellationToken);
+                if (!eventExists)
+                {
+                    return Result<ProjectResponseModel>.ValidationError("Event not found.");
+                }
             }
 
-            var projectTypeExists = await _dbContext.TblProjectTypes
-                .AnyAsync(x => x.Id == request.ProjectTypeId && !x.DeleteFlag);
-            if (request.ProjectTypeId.HasValue && !projectTypeExists)
+            if (request.ProjectTypeId.HasValue)
             {
-                return Result<ProjectResponseModel>.ValidationError("Project type not found.");
+                var projectTypeExists = await _dbContext.TblProjectTypes
+                    .AnyAsync(x => x.Id == request.ProjectTypeId && !x.DeleteFlag, cancellationToken);
+                if (!projectTypeExists)
+                {
+                    return Result<ProjectResponseModel>.ValidationError("Project type not found.");
+                }
+            }
+
+            string? oldPhotoUrl = null;
+            if (request.PhotoFile != null && request.PhotoFile.Length > 0)
+            {
+                var photoResult = await _photoStorageService.SaveProjectPhotoAsync(
+                    request.PhotoFile,
+                    cancellationToken);
+                if (!photoResult.IsSuccess || string.IsNullOrWhiteSpace(photoResult.Data))
+                {
+                    return Result<ProjectResponseModel>.ValidationError(
+                        photoResult.Message ?? "Unable to save project photo.");
+                }
+
+                newPhotoUrl = photoResult.Data;
+                oldPhotoUrl = project.PhotoUrl;
+            }
+            else if (string.IsNullOrWhiteSpace(project.PhotoUrl))
+            {
+                return Result<ProjectResponseModel>.ValidationError(
+                    "Project photo is required.");
             }
 
             if (request.EventId.HasValue)
@@ -253,22 +327,41 @@ public class ProjectService : IProjectService
 
             if (request.Name != null)
             {
-                project.Name = request.Name;
+                project.Name = request.Name.Trim();
+            }
+
+            if (request.TeamName != null)
+            {
+                project.TeamName = request.TeamName.Trim();
             }
 
             if (request.Description != null)
             {
-                project.Description = request.Description;
+                project.Description = string.IsNullOrWhiteSpace(request.Description)
+                    ? null
+                    : request.Description.Trim();
+            }
+
+            if (newPhotoUrl != null)
+            {
+                project.PhotoUrl = newPhotoUrl;
             }
 
             var hasUpdates = request.EventId.HasValue
                 || request.ProjectTypeId.HasValue
                 || request.Name != null
-                || request.Description != null;
+                || request.TeamName != null
+                || request.Description != null
+                || newPhotoUrl != null;
             if (hasUpdates)
             {
                 project.ModifiedAt = DateTime.UtcNow;
-                await _dbContext.SaveChangesAsync();
+                await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+
+            if (!string.IsNullOrWhiteSpace(oldPhotoUrl))
+            {
+                await _photoStorageService.DeleteProjectPhotoAsync(oldPhotoUrl, CancellationToken.None);
             }
 
             var resModel = await GetResponseModelAsync(project.Id);
@@ -282,6 +375,11 @@ public class ProjectService : IProjectService
         }
         catch (Exception ex)
         {
+            if (!string.IsNullOrWhiteSpace(newPhotoUrl))
+            {
+                await _photoStorageService.DeleteProjectPhotoAsync(newPhotoUrl, CancellationToken.None);
+            }
+
             return Result<ProjectResponseModel>.SystemError(ex.Message);
         }
     }
@@ -337,7 +435,9 @@ public class ProjectService : IProjectService
                 ProjectTypeName = project.ProjectType.Name,
                 Status = project.Event.Status,
                 Name = project.Name,
+                TeamName = project.TeamName,
                 Description = project.Description,
+                PhotoUrl = project.PhotoUrl,
                 VoteCounts = project.VoteCounts
             })
             .FirstOrDefaultAsync();

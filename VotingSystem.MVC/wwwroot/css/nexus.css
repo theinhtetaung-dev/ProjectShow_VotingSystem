@@ -2854,6 +2854,94 @@ table tbody tr:hover td { background-color: rgba(227, 242, 253, 0.55); }
   line-height: 1.45;
 }
 
+.project-photo-frame {
+  margin: 12px 0 4px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  background: var(--color-frost);
+  aspect-ratio: 16 / 10;
+  display: grid;
+  place-items: center;
+}
+
+.project-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.project-photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.project-photo-placeholder svg {
+  width: 24px;
+  height: 24px;
+  opacity: 0.7;
+}
+
+.project-photo-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid var(--border-subtle);
+  background: var(--color-frost);
+  flex-shrink: 0;
+}
+
+.project-photo-thumb-empty {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--border-cool);
+  background: var(--color-frost);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.project-photo-thumb-empty svg {
+  width: 18px;
+  height: 18px;
+}
+
+.project-photo-preview {
+  width: 180px;
+  height: 112px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--border-cool);
+  background: var(--color-frost);
+  display: block;
+}
+
+.project-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-cobalt);
+  margin: 0 0 6px;
+}
+
+.project-team svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
 @media (max-width: 576px) {
   .rk-public-entry-card,
   .rk-public-receipt-card {

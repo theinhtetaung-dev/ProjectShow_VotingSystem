@@ -42,6 +42,12 @@ public partial class TblUserEvent
     [StringLength(20)]
     public string AccessStatus { get; set; } = null!;
 
+    [Column("email_sent")]
+    public bool EmailSent { get; set; }
+
+    [Column("email_sent_at")]
+    public DateTime? EmailSentAt { get; set; }
+
     [Column("removed_at")]
     public DateTime? RemovedAt { get; set; }
 
@@ -53,12 +59,6 @@ public partial class TblUserEvent
 
     [Column("delete_flag")]
     public bool DeleteFlag { get; set; }
-
-    [Column("email_sent")]
-    public bool EmailSent { get; set; }
-
-    [Column("email_sent_at")]
-    public DateTime? EmailSentAt { get; set; }
 
     [ForeignKey("AssignedBy")]
     [InverseProperty("TblUserEventAssignedByNavigations")]

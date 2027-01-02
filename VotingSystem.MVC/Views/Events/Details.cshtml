@@ -544,14 +544,18 @@
                     <div class="card-head">
                         <h3>Add Project</h3>
                     </div>
-                    <form asp-action="CreateEventProject" method="post" class="row g-3">
+                    <form asp-action="CreateEventProject" method="post" enctype="multipart/form-data" class="row g-3">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="eventId" value="@ev.Id" />
                         <div class="col-md-4">
                             <label class="form-label">Title</label>
                             <input name="name" class="input w-100" maxlength="200" required placeholder="Project name" />
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Team name</label>
+                            <input name="teamName" class="input w-100" maxlength="200" required placeholder="Team name" />
+                        </div>
+                        <div class="col-md-4">
                             <label class="form-label">Category</label>
                             <select name="projectTypeId" class="select w-100" required>
                                 <option value="">Select category</option>
@@ -561,9 +565,24 @@
                                 }
                             </select>
                         </div>
-                        <div class="col-md-5">
+                        <div class="col-md-6">
                             <label class="form-label">Description</label>
                             <input name="description" class="input w-100" maxlength="1000" placeholder="Summary" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Project photo</label>
+                            <input name="photoFile"
+                                   type="file"
+                                   accept=".jpg,.jpeg,.png,.webp"
+                                   class="input w-100"
+                                   data-photo-input
+                                   data-photo-preview="eventCreatePhotoPreview"
+                                   data-photo-preview-wrap="eventCreatePhotoPreviewWrap"
+                                   required />
+                            <span class="field-hint">JPG, JPEG, PNG, or WEBP (max 5 MB).</span>
+                            <div id="eventCreatePhotoPreviewWrap" class="mt-2" hidden>
+                                <img id="eventCreatePhotoPreview" class="project-photo-preview" alt="Project photo preview" />
+                            </div>
                         </div>
                         <div class="col-12 pt-1">
                             <button class="btn btn-primary" type="submit">
@@ -601,6 +620,7 @@
                             <thead>
                                 <tr>
                                     <th>Project</th>
+                                    <th>Team</th>
                                     <th>Category</th>
                                     <th>Status</th>
                                     <th>Votes</th>
@@ -619,13 +639,38 @@
                                     var isHard = typeLower.Contains("hard");
                                     var isCyber = typeLower.Contains("cyber") || typeLower.Contains("sec");
                                     var tagCls = isAi ? "ai" : (isHard ? "hardware" : (isCyber ? "cyber" : "software"));
+                                    var photoUrl = ProjectMedia.ResolvePhotoUrl(project.PhotoUrl);
 
                                     <tr data-status="@project.Status">
                                         <td>
-                                            <strong class="text-ink">@project.Name</strong>
-                                            @if (!string.IsNullOrWhiteSpace(project.Description))
+                                            <div class="d-flex align-items-center gap-3">
+                                                @if (!string.IsNullOrWhiteSpace(photoUrl))
+                                                {
+                                                    <img src="@photoUrl" alt="@project.Name photo" class="project-photo-thumb" loading="lazy" />
+                                                }
+                                                else
+                                                {
+                                                    <span class="project-photo-thumb-empty" aria-hidden="true">
+                                                        <i data-lucide="image"></i>
+                                                    </span>
+                                                }
+                                                <div>
+                                                    <strong class="text-ink">@project.Name</strong>
+                                                    @if (!string.IsNullOrWhiteSpace(project.Description))
+                                                    {
+                                                        <div class="text-muted small text-truncate" style="max-width:340px">@project.Description</div>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            @if (!string.IsNullOrWhiteSpace(project.TeamName))
                                             {
-                                                <div class="text-muted small text-truncate" style="max-width:360px">@project.Description</div>
+                                                <span>@project.TeamName</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">—</span>
                                             }
                                         </td>
                                         <td><span class="tag @tagCls">@typeName</span></td>
@@ -653,8 +698,10 @@
                                                         <button type="button" class="btn btn-sm btn-ghost edit-project-btn"
                                                                 data-id="@project.Id"
                                                                 data-name="@project.Name"
+                                                                data-team-name="@project.TeamName"
                                                                 data-type="@project.ProjectTypeName"
                                                                 data-desc="@project.Description"
+                                                                data-photo-url="@photoUrl"
                                                                 title="Edit project"
                                                                 aria-label="Edit project">
                                                             <i data-lucide="pencil" class="text-cobalt"></i>
@@ -703,14 +750,18 @@
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form asp-action="EditEventProject" method="post">
+            <form asp-action="EditEventProject" method="post" enctype="multipart/form-data">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="eventId" value="@ev.Id" />
                 <input type="hidden" name="id" id="editProjectId" />
                 <div class="modal-body p-4">
                     <div class="mb-3">
                         <label class="form-label">Title</label>
-                        <input type="text" name="name" id="editProjectName" class="input w-100" required />
+                        <input type="text" name="name" id="editProjectName" maxlength="200" class="input w-100" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Team name</label>
+                        <input type="text" name="teamName" id="editProjectTeamName" maxlength="200" class="input w-100" required />
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Category</label>
@@ -723,7 +774,22 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Description</label>
-                        <textarea name="description" id="editProjectDesc" class="form-control input w-100" rows="3" style="min-height:90px"></textarea>
+                        <textarea name="description" id="editProjectDesc" maxlength="1000" class="form-control input w-100" rows="3" style="min-height:90px"></textarea>
+                    </div>
+                    <div class="mb-1">
+                        <label class="form-label" id="editProjectPhotoLabel">Project photo (optional — upload to replace)</label>
+                        <div id="editProjectPhotoPreviewWrap" class="mb-2" hidden>
+                            <img id="editProjectPhotoPreview" class="project-photo-preview" alt="Project photo preview" />
+                        </div>
+                        <input type="file"
+                               name="photoFile"
+                               id="editProjectPhotoFile"
+                               accept=".jpg,.jpeg,.png,.webp"
+                               class="input w-100"
+                               data-photo-input
+                               data-photo-preview="editProjectPhotoPreview"
+                               data-photo-preview-wrap="editProjectPhotoPreviewWrap" />
+                        <span class="field-hint">JPG, JPEG, PNG, or WEBP (max 5 MB).</span>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -796,12 +862,34 @@
                 btn.addEventListener('click', function () {
                     const id = this.getAttribute('data-id');
                     const name = this.getAttribute('data-name');
+                    const teamName = this.getAttribute('data-team-name');
                     const desc = this.getAttribute('data-desc');
                     const typeName = this.getAttribute('data-type');
+                    const photoUrl = this.getAttribute('data-photo-url') || '';
 
                     document.getElementById('editProjectId').value = id;
                     document.getElementById('editProjectName').value = name;
+                    document.getElementById('editProjectTeamName').value = teamName || '';
                     document.getElementById('editProjectDesc').value = desc || '';
+
+                    const photoInput = document.getElementById('editProjectPhotoFile');
+                    const photoLabel = document.getElementById('editProjectPhotoLabel');
+                    const photoPreview = document.getElementById('editProjectPhotoPreview');
+                    const photoPreviewWrap = document.getElementById('editProjectPhotoPreviewWrap');
+                    photoInput.value = '';
+                    photoInput.required = !photoUrl;
+                    photoLabel.textContent = photoUrl
+                        ? 'Project photo (optional — upload to replace)'
+                        : 'Project photo';
+                    if (photoUrl) {
+                        photoPreview.src = photoUrl;
+                        photoPreview.setAttribute('data-existing-src', photoUrl);
+                        photoPreviewWrap.hidden = false;
+                    } else {
+                        photoPreview.removeAttribute('src');
+                        photoPreview.removeAttribute('data-existing-src');
+                        photoPreviewWrap.hidden = true;
+                    }
 
                     const typeSelect = document.getElementById('editProjectTypeId');
                     for (let i = 0; i < typeSelect.options.length; i++) {

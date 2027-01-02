@@ -78,6 +78,7 @@
                 var tagCls = isAi ? "ai" : (isHard ? "hardware" : (isCyber ? "cyber" : "software"));
                 var iconName = isAi ? "cpu" : (isHard ? "cpu" : (isCyber ? "shield" : "code"));
                 var tagColor = isAi ? "var(--purple)" : (isHard ? "var(--orange)" : (isCyber ? "var(--cyan)" : "var(--blue)"));
+                var photoUrl = ProjectMedia.ResolvePhotoUrl(item.PhotoUrl);
 
                 <article class="project material">
                     <div class="project-top">
@@ -93,7 +94,28 @@
                         </div>
                     </div>
 
+                    <div class="project-photo-frame">
+                        @if (!string.IsNullOrWhiteSpace(photoUrl))
+                        {
+                            <img src="@photoUrl" alt="@item.Name photo" loading="lazy" />
+                        }
+                        else
+                        {
+                            <div class="project-photo-placeholder">
+                                <i data-lucide="image"></i>
+                                <span>No photo</span>
+                            </div>
+                        }
+                    </div>
+
                     <h3>@item.Name</h3>
+                    @if (!string.IsNullOrWhiteSpace(item.TeamName))
+                    {
+                        <div class="project-team">
+                            <i data-lucide="users"></i>
+                            <span>@item.TeamName</span>
+                        </div>
+                    }
                     @if (!string.IsNullOrWhiteSpace(item.Description))
                     {
                         <p>@item.Description</p>
@@ -136,6 +158,7 @@
                     <thead>
                         <tr>
                             <th>Project</th>
+                            <th>Team</th>
                             <th>Category</th>
                             <th>Event</th>
                             <th>Votes</th>
@@ -155,13 +178,38 @@
                             var isHard = typeLower.Contains("hard");
                             var isCyber = typeLower.Contains("cyber") || typeLower.Contains("sec");
                             var tagCls = isAi ? "ai" : (isHard ? "hardware" : (isCyber ? "cyber" : "software"));
+                            var photoUrl = ProjectMedia.ResolvePhotoUrl(item.PhotoUrl);
 
                             <tr>
                                 <td>
-                                    <strong>@item.Name</strong>
-                                    @if (!string.IsNullOrWhiteSpace(item.Description))
+                                    <div class="d-flex align-items-center gap-3">
+                                        @if (!string.IsNullOrWhiteSpace(photoUrl))
+                                        {
+                                            <img src="@photoUrl" alt="@item.Name photo" class="project-photo-thumb" loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <span class="project-photo-thumb-empty" aria-hidden="true">
+                                                <i data-lucide="image"></i>
+                                            </span>
+                                        }
+                                        <div>
+                                            <strong>@item.Name</strong>
+                                            @if (!string.IsNullOrWhiteSpace(item.Description))
+                                            {
+                                                <div class="text-muted small text-truncate" style="max-width:300px">@item.Description</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrWhiteSpace(item.TeamName))
                                     {
-                                        <div class="text-muted small text-truncate" style="max-width:320px">@item.Description</div>
+                                        <span>@item.TeamName</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">—</span>
                                     }
                                 </td>
                                 <td>

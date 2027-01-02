@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
+using VotingSystem.MVC.Services;
 using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
@@ -142,24 +143,28 @@ public class EventsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.ProjectCreate)]
-    public Task<IActionResult> CreateEventProject(
+    public async Task<IActionResult> CreateEventProject(
         long eventId,
         int projectTypeId,
         string name,
-        string? description)
+        string teamName,
+        string? description,
+        IFormFile? photoFile)
     {
-        var model = new ProjectCreateRequestModel
-        {
-            EventId = eventId,
-            ProjectTypeId = projectTypeId,
-            Name = name,
-            Description = description
-        };
+        using var formData = ProjectMedia.BuildProjectFormContent(
+            id: null,
+            expectedEventId: null,
+            eventId: eventId,
+            projectTypeId: projectTypeId,
+            name: name,
+            teamName: teamName,
+            description: description,
+            photoFile: photoFile);
 
-        return RunDashboardOperation(
+        return await RunDashboardOperation(
             HttpMethod.Post,
             "api/Project",
-            model,
+            formData,
             eventId,
             "projects");
     }
@@ -167,27 +172,29 @@ public class EventsController : Controller
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Permission(PermissionCodes.ProjectUpdate)]
-    public Task<IActionResult> EditEventProject(
+    public async Task<IActionResult> EditEventProject(
         long eventId,
         long id,
         int projectTypeId,
         string name,
-        string? description)
+        string teamName,
+        string? description,
+        IFormFile? photoFile)
     {
-        var model = new ProjectUpdateRequestModel
-        {
-            Id = id,
-            ExpectedEventId = eventId,
-            EventId = eventId,
-            ProjectTypeId = projectTypeId,
-            Name = name,
-            Description = description
-        };
+        using var formData = ProjectMedia.BuildProjectFormContent(
+            id: id,
+            expectedEventId: eventId,
+            eventId: eventId,
+            projectTypeId: projectTypeId,
+            name: name,
+            teamName: teamName,
+            description: description,
+            photoFile: photoFile);
 
-        return RunDashboardOperation(
+        return await RunDashboardOperation(
             HttpMethod.Patch,
             "api/Project",
-            model,
+            formData,
             eventId,
             "projects");
     }
@@ -388,7 +395,11 @@ public class EventsController : Controller
         try
         {
             using var request = new HttpRequestMessage(method, url);
-            if (model != null)
+            if (model is HttpContent httpContent)
+            {
+                request.Content = httpContent;
+            }
+            else if (model != null)
             {
                 request.Content = JsonContent.Create(model);
             }
