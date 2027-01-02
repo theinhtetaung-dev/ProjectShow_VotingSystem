@@ -2,9 +2,7 @@ using System.Diagnostics;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VotingSystem.MVC.Authentication;
 using VotingSystem.MVC.Models;
-using PermissionCodes = VotingSystem.Shared.Permissions;
 
 namespace VotingSystem.MVC.Controllers;
 
@@ -23,71 +21,32 @@ public class HomeController : Controller
         CancellationToken cancellationToken)
     {
         var api = clients.CreateClient("VotingSystemApi");
-        var metrics = new List<Task<(string Label, int? Count)>>();
-        if (User.HasPermission(PermissionCodes.EventView))
-        {
-            metrics.Add(ReadTotal<EventResponseModel>("Events", "Event"));
-        }
+        var model = new DashboardSummaryViewModel();
 
-        if (User.HasPermission(PermissionCodes.ProjectView))
+        try
         {
-            metrics.Add(ReadTotal<ProjectResponseModel>("Projects", "Project"));
-        }
-
-        if (User.HasPermission(PermissionCodes.VotingView))
-        {
-            metrics.Add(ReadTotal<VotingResponseModel>("Voting records", "Voting"));
-        }
-
-        if (User.HasPermission(PermissionCodes.ResultView))
-        {
-            metrics.Add(ReadTotal<ResultResponseModel>("Results", "Result"));
-        }
-
-        ViewData["Metrics"] = await Task.WhenAll(metrics);
-
-        if (User.HasPermission(PermissionCodes.ProjectView))
-        {
-            try
+            var result = await api.GetFromJsonAsync<ApiResult<DashboardSummaryViewModel>>(
+                "api/Dashboard",
+                cancellationToken);
+            if (result?.IsSuccess == true && result.Data != null)
             {
-                var projectResult = await api
-                    .GetFromJsonAsync<ApiResult<PageResult<ProjectResponseModel>>>(
-                        "api/Project?pageNumber=1&pageSize=6",
-                        cancellationToken);
-                if (projectResult?.IsSuccess == true && projectResult.Data?.Items?.Count > 0)
-                {
-                    ViewData["TopProjects"] = projectResult.Data.Items;
-                }
+                model = result.Data;
             }
-            catch (Exception ex) when (
-                ex is HttpRequestException or
-                    System.Text.Json.JsonException or
-                    TaskCanceledException)
+            else if (result != null && !string.IsNullOrWhiteSpace(result.Message))
             {
-                _logger.LogWarning(ex, "Could not load top projects for dashboard");
+                TempData["ErrorMessage"] = result.Message;
             }
         }
-
-        return View();
-
-        async Task<(string Label, int? Count)> ReadTotal<T>(string label, string endpoint)
+        catch (Exception ex) when (
+            ex is HttpRequestException or
+                System.Text.Json.JsonException or
+                TaskCanceledException)
         {
-            try
-            {
-                var result = await api.GetFromJsonAsync<ApiResult<PageResult<T>>>(
-                    $"api/{endpoint}?pageNumber=1&pageSize=10",
-                    cancellationToken);
-                return (label, result?.IsSuccess == true ? result.Data?.TotalCount : null);
-            }
-            catch (Exception ex) when (
-                ex is HttpRequestException or
-                    System.Text.Json.JsonException or
-                    TaskCanceledException)
-            {
-                _logger.LogWarning(ex, "Could not load dashboard metric {Metric}", label);
-                return (label, null);
-            }
+            _logger.LogWarning(ex, "Could not load dashboard summary");
+            TempData["ErrorMessage"] = "Unable to connect to the Voting API. Please try again.";
         }
+
+        return View(model);
     }
 
     public IActionResult Privacy()

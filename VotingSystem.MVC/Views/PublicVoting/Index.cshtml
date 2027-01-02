@@ -14,11 +14,16 @@
                 <img class="rk-logo-img" src="@logoUrl" data-default-src="@logoUrl" alt="Rway Hkyaal Logo" />
             </div>
             <h1>Rway Hkyaal</h1>
-            <p class="rk-gate-subtitle">Enter an event code to view projects &amp; vote</p>
+            <p class="rk-gate-subtitle">Sign in with your event code, email, and access code to check your voting profile &amp; cast votes</p>
         </div>
 
         <form asp-action="Index" method="post" class="login-form">
             @Html.AntiForgeryToken()
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+            {
+                <div asp-validation-summary="ModelOnly" class="alert-clay-danger mb-1"></div>
+            }
 
             <div class="field">
                 <label asp-for="EventCode">Event Code</label>
@@ -34,8 +39,42 @@
                 <span asp-validation-for="EventCode" class="text-danger small"></span>
             </div>
 
+            <div class="field">
+                <label asp-for="Email">Email</label>
+                <div class="input-wrap">
+                    <i data-lucide="mail"></i>
+                    <input asp-for="Email"
+                           type="email"
+                           class="input"
+                           placeholder="you@example.com"
+                           autocomplete="email"
+                           required />
+                </div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="field">
+                <label asp-for="AccessCode">Access Code</label>
+                <div class="input-wrap input-wrap-secret">
+                    <i data-lucide="key"></i>
+                    <input asp-for="AccessCode"
+                           type="password"
+                           class="input"
+                           placeholder="Enter your access code"
+                           autocomplete="one-time-code"
+                           required />
+                    <button type="button"
+                            class="secret-inline-btn toggle-secret-btn"
+                            data-target="AccessCode"
+                            aria-label="Show or hide access code">
+                        <i data-lucide="eye"></i>
+                    </button>
+                </div>
+                <span asp-validation-for="AccessCode" class="text-danger small"></span>
+            </div>
+
             <button type="submit" class="clay-btn clay-btn-cobalt w-100 login-submit-btn">
-                <span>Enter Event</span>
+                <span>Enter Voting Portal</span>
                 <i data-lucide="arrow-right"></i>
             </button>
         </form>

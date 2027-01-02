@@ -2671,6 +2671,14 @@ table tbody tr:hover td { background-color: rgba(227, 242, 253, 0.55); }
   border-radius: 13px;
   border: 1px solid var(--border-subtle);
   background: var(--color-frost);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rk-category-tab:hover {
+  border-color: var(--color-cobalt);
+  background: #FFFFFF;
 }
 
 .rk-wizard-step.is-active {

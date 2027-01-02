@@ -1,8 +1,11 @@
+@using System.Globalization
 @model PublicBallotSubmitResponseModel
 @{
     ViewData["Title"] = "Ballot Confirmed";
     ViewData["IsPublicPortal"] = true;
-    var hasRemaining = Model.Categories.Any(c => c.RemainingVotes > 0);
+    var hasRemaining = Model.Categories.Any(c =>
+        c.RemainingVotes > 0 &&
+        c.Projects.Any(p => !c.VotedProjectIds.Contains(p.Id)));
 }
 
 <section class="rk-public-center">
@@ -13,9 +16,10 @@
             </span>
             <h1>Votes Recorded</h1>
             <p>
-                Thank you, <strong>@Model.ParticipantName</strong>.
+                Thank you, <strong>@Model.ParticipantName</strong> (@Model.ParticipantEmail).
                 Recorded <strong>@Model.VotesRecorded</strong> vote@(Model.VotesRecorded == 1 ? "" : "s") for
-                <strong>@Model.EventName</strong> (<code>@Model.EventCode</code>).
+                <strong>@Model.EventName</strong> (<code>@Model.EventCode</code>)
+                on @Model.VotedAt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture).
             </p>
         </div>
 
@@ -46,22 +50,26 @@
         </div>
 
         <div class="d-flex flex-wrap gap-2">
+            <a asp-action="Profile" asp-route-code="@Model.EventCode" class="btn btn-primary flex-grow-1">
+                <i data-lucide="user-check"></i>
+                <span>My Profile &amp; History</span>
+            </a>
             @if (hasRemaining)
             {
-                <a asp-action="Ballot" asp-route-code="@Model.EventCode" asp-route-step="0" class="btn btn-primary flex-grow-1">
+                <a asp-action="Ballot" asp-route-code="@Model.EventCode" class="btn btn-ghost flex-grow-1">
                     <i data-lucide="vote"></i>
-                    <span>Vote Remaining Categories</span>
+                    <span>Vote Remaining</span>
                 </a>
             }
             <a asp-action="Event" asp-route-code="@Model.EventCode" class="btn btn-ghost flex-grow-1">
                 <i data-lucide="layers"></i>
-                <span>View Event Projects</span>
+                <span>View Projects</span>
             </a>
             <form asp-action="ExitVoting" asp-route-code="@Model.EventCode" method="post" class="m-0">
                 @Html.AntiForgeryToken()
                 <button type="submit" class="btn btn-outline-secondary">
                     <i data-lucide="log-out"></i>
-                    <span>Done</span>
+                    <span>Sign Out</span>
                 </button>
             </form>
         </div>

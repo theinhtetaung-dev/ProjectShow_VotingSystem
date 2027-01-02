@@ -14,6 +14,7 @@ using VotingSystem.DataAccess.Auditing;
 using VotingSystem.DataAccess.AppDbContextModels;
 using VotingSystem.Domain.Features.Auth;
 using VotingSystem.Domain.Features.AuditLog;
+using VotingSystem.Domain.Features.Dashboard;
 using VotingSystem.Domain.Features.Email;
 using VotingSystem.Domain.Features.Event;
 using VotingSystem.Domain.Features.Permission;
@@ -80,6 +81,7 @@ public static class FeaturesManager
         builder.Services.AddScoped<IAuthService, AuthService>();
         builder.Services.AddScoped<IAuditActorProvider, HttpContextAuditActorProvider>();
         builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+        builder.Services.AddScoped<IDashboardService, DashboardService>();
         builder.Services.AddScoped<IEventService, EventService>();
         builder.Services.AddScoped<IProjectService, ProjectService>();
         builder.Services.AddScoped<IProjectTypeService, ProjectTypeService>();

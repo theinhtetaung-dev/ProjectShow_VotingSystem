@@ -7,12 +7,11 @@ public class PublicEventLookupModel
     [Required(ErrorMessage = "Please enter an event code.")]
     [StringLength(100)]
     public string EventCode { get; set; } = string.Empty;
-}
 
-public class PublicAccessFormModel
-{
-    public string EventCode { get; set; } = string.Empty;
-    public string EventName { get; set; } = string.Empty;
+    [Required(ErrorMessage = "Please enter your email address.")]
+    [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+    [StringLength(255)]
+    public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Please enter your access code.")]
     [StringLength(256)]
@@ -58,17 +57,39 @@ public class PublicEventShowcaseResponseModel
     public List<PublicProjectCategoryModel> Categories { get; set; } = [];
 }
 
+public class PublicVoteRecordModel
+{
+    public long VoteId { get; set; }
+    public long ProjectId { get; set; }
+    public string ProjectName { get; set; } = string.Empty;
+    public int ProjectTypeId { get; set; }
+    public string ProjectTypeName { get; set; } = string.Empty;
+    public DateTime VotedAt { get; set; }
+}
+
 public class PublicVoterSessionResponseModel
 {
+    public long UserId { get; set; }
     public long UserEventId { get; set; }
     public string ParticipantName { get; set; } = string.Empty;
+    public string ParticipantEmail { get; set; } = string.Empty;
     public long EventId { get; set; }
     public string EventName { get; set; } = string.Empty;
     public string EventCode { get; set; } = string.Empty;
+    public string EventStatus { get; set; } = string.Empty;
+    public bool IsVotingOpen { get; set; }
+    public bool IsAccessExpired { get; set; }
+    public DateTime EventStartAt { get; set; }
+    public DateTime EventEndAt { get; set; }
     public DateTime VotingStartAt { get; set; }
     public DateTime VotingEndAt { get; set; }
+    public DateTime AccessExpiresAt { get; set; }
+    public string AccessStatus { get; set; } = string.Empty;
+    public int TotalVoteLimit { get; set; }
+    public int TotalVoteUsed { get; set; }
     public int TotalRemainingVotes { get; set; }
     public List<PublicProjectCategoryModel> Categories { get; set; } = [];
+    public List<PublicVoteRecordModel> VoteRecords { get; set; } = [];
 }
 
 public class PublicVotedProjectSummaryModel
@@ -81,25 +102,17 @@ public class PublicVotedProjectSummaryModel
 public class PublicBallotSubmitResponseModel
 {
     public string ParticipantName { get; set; } = string.Empty;
+    public string ParticipantEmail { get; set; } = string.Empty;
     public string EventName { get; set; } = string.Empty;
     public string EventCode { get; set; } = string.Empty;
     public int VotesRecorded { get; set; }
+    public DateTime VotedAt { get; set; }
     public List<PublicVotedProjectSummaryModel> VotedProjects { get; set; } = [];
     public List<PublicProjectCategoryModel> Categories { get; set; } = [];
 }
 
-public class PublicBallotReviewGroup
-{
-    public PublicProjectCategoryModel Category { get; set; } = null!;
-    public List<PublicProjectItemModel> SelectedProjects { get; set; } = [];
-}
-
-public class PublicBallotWizardViewModel
+public class PublicBallotViewModel
 {
     public PublicVoterSessionResponseModel Session { get; set; } = null!;
-    public int StepIndex { get; set; }
-    public PublicProjectCategoryModel? CurrentCategory { get; set; }
-    public Dictionary<int, List<long>> SelectedByType { get; set; } = new();
-    public List<PublicBallotReviewGroup> ReviewGroups { get; set; } = [];
-    public int TotalSelectedCount { get; set; }
+    public PublicProjectCategoryModel ActiveCategory { get; set; } = null!;
 }

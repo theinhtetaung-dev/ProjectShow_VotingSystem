@@ -1,0 +1,275 @@
+@using System.Globalization
+@model PublicVoterSessionResponseModel
+@{
+    ViewData["Title"] = $"Voter Profile — {Model.EventName}";
+    ViewData["IsPublicPortal"] = true;
+    var now = DateTime.Now;
+    var hasSelectableProjects = Model.Categories.Any(c =>
+        c.RemainingVotes > 0 &&
+        c.Projects.Any(p => !c.VotedProjectIds.Contains(p.Id)));
+    var canStartVoting = Model.IsVotingOpen &&
+        !Model.IsAccessExpired &&
+        hasSelectableProjects;
+    var statusLower = Model.EventStatus?.ToLowerInvariant() ?? string.Empty;
+    var statusBadgeClass = statusLower switch
+    {
+        "active" => "active-b",
+        "upcoming" => "upcoming-b",
+        "published" => "published-b",
+        _ => "ended-b"
+    };
+
+    string FormatDt(DateTime dt) =>
+        dt.ToString("dd MMM yyyy, hh:mm tt", CultureInfo.InvariantCulture);
+}
+
+<div class="view is-active rk-public-container">
+    <div class="portal-hero material mb-4">
+        <div class="portal-hero-top">
+            <div>
+                <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+                    <span class="badge @statusBadgeClass">@Model.EventStatus</span>
+                    <span class="badge badge-code">@Model.EventCode</span>
+                    @if (Model.IsVotingOpen)
+                    {
+                        <span class="badge active-b">Voting Open</span>
+                    }
+                    else if (now < Model.VotingStartAt)
+                    {
+                        <span class="badge upcoming-b">Opens @FormatDt(Model.VotingStartAt)</span>
+                    }
+                    else
+                    {
+                        <span class="badge ended-b">Voting Closed</span>
+                    }
+
+                    @if (Model.IsAccessExpired)
+                    {
+                        <span class="badge ended-b">Access Expired</span>
+                    }
+                    else
+                    {
+                        <span class="badge published-b">Access Verified</span>
+                    }
+                </div>
+                <h1 class="portal-hero-title">@Model.ParticipantName</h1>
+                <p class="portal-hero-desc mb-2">@Model.EventName</p>
+                <div class="portal-hero-chips mt-2">
+                    <span class="portal-chip">
+                        <i data-lucide="mail"></i>
+                        <span>@Model.ParticipantEmail</span>
+                    </span>
+                    <span class="portal-chip">
+                        <i data-lucide="check-square"></i>
+                        <span>Voting: @FormatDt(Model.VotingStartAt) – @FormatDt(Model.VotingEndAt)</span>
+                    </span>
+                    <span class="portal-chip">
+                        <i data-lucide="key"></i>
+                        <span>Access Valid Until: @FormatDt(Model.AccessExpiresAt)</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                @if (canStartVoting)
+                {
+                    <a asp-action="Ballot" asp-route-code="@Model.EventCode" class="btn btn-primary">
+                        <i data-lucide="vote"></i>
+                        <span>@(Model.TotalVoteUsed > 0 ? "Continue Voting" : "Start Voting")</span>
+                    </a>
+                }
+                <a asp-action="Event" asp-route-code="@Model.EventCode" class="btn btn-ghost">
+                    <i data-lucide="layers"></i>
+                    <span>View Projects</span>
+                </a>
+                <form asp-action="ExitVoting" asp-route-code="@Model.EventCode" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i data-lucide="log-out"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.IsVotingOpen || Model.IsAccessExpired || Model.TotalRemainingVotes == 0)
+    {
+        <div class="panel material mb-4 d-flex align-items-center gap-3">
+            <span class="stat-icon"><i data-lucide="info"></i></span>
+            <div>
+                <strong class="text-indigo d-block">
+                    @if (Model.IsAccessExpired)
+                    {
+                        @:Your voting access has expired
+                    }
+                    else if (!Model.IsVotingOpen)
+                    {
+                        @(now < Model.VotingStartAt ? "Voting has not opened yet" : "Voting window has closed")
+                    }
+                    else
+                    {
+                        @:All allocated votes have been used
+                    }
+                </strong>
+                <span class="text-muted" style="font-size:13px">
+                    You can review your remaining limits and past vote records below.
+                </span>
+            </div>
+        </div>
+    }
+
+    <!-- Summary KPIs -->
+    <div class="portal-kpi-grid mb-4">
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon blue">
+                <i data-lucide="sliders"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val">@Model.TotalVoteLimit</span>
+                <span class="kpi-lbl">Total Limit</span>
+            </div>
+        </div>
+
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon purple">
+                <i data-lucide="check-square"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val">@Model.TotalVoteUsed</span>
+                <span class="kpi-lbl">Votes Used</span>
+            </div>
+        </div>
+
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon green">
+                <i data-lucide="vote"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val">@Model.TotalRemainingVotes</span>
+                <span class="kpi-lbl">Remaining Votes</span>
+            </div>
+        </div>
+
+        <div class="portal-kpi-card material">
+            <div class="kpi-icon amber">
+                <i data-lucide="layers"></i>
+            </div>
+            <div class="kpi-content">
+                <span class="kpi-val">@Model.Categories.Count</span>
+                <span class="kpi-lbl">Categories</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remaining Voting Limits by Category -->
+    <div class="panel material mb-4">
+        <div class="card-head">
+            <div>
+                <h2 class="h4 mb-1">Remaining Voting Limits</h2>
+                <p class="text-muted mb-0" style="font-size:13px">Allocation and remaining allowance per project category.</p>
+            </div>
+            <span class="badge badge-soft-cobalt">@Model.TotalRemainingVotes remaining total</span>
+        </div>
+
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="text-center py-4 text-muted">
+                No voting categories are available for this event yet.
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-2">
+                @for (var i = 0; i < Model.Categories.Count; i++)
+                {
+                    var cat = Model.Categories[i];
+                    var canVoteCategory = Model.IsVotingOpen &&
+                        !Model.IsAccessExpired &&
+                        cat.RemainingVotes > 0 &&
+                        cat.Projects.Any(p => !cat.VotedProjectIds.Contains(p.Id));
+                    <div class="rk-review-card d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <strong class="text-indigo">@cat.ProjectTypeName</strong>
+                                <span class="badge badge-soft-neutral">@cat.ProjectTypeCode</span>
+                            </div>
+                            <span class="text-muted" style="font-size:13px">
+                                Used @cat.VoteUsed of @cat.VoteLimit vote@(cat.VoteLimit == 1 ? "" : "s")
+                            </span>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge @(cat.RemainingVotes > 0 ? "active-b" : "badge-soft-neutral")">
+                                @cat.RemainingVotes remaining
+                            </span>
+                            @if (canVoteCategory)
+                            {
+                                <a asp-action="Ballot"
+                                   asp-route-code="@Model.EventCode"
+                                   asp-route-projectTypeId="@cat.ProjectTypeId"
+                                   class="btn btn-primary btn-sm">
+                                    <i data-lucide="arrow-right"></i>
+                                    <span>Vote</span>
+                                </a>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <!-- Vote History Records -->
+    <div class="card-head mb-2">
+        <div>
+            <h2 class="h4 mb-0">Vote History</h2>
+        </div>
+        <span class="badge badge-soft-indigo">@Model.VoteRecords.Count record@(Model.VoteRecords.Count == 1 ? "" : "s")</span>
+    </div>
+
+    @if (Model.VoteRecords.Count == 0)
+    {
+        <div class="panel material text-center p-5">
+            <i data-lucide="archive" class="mb-3 text-muted" style="width:32px;height:32px"></i>
+            <h3 class="h5 mb-1">No votes recorded yet</h3>
+            <p class="text-muted mb-0">Projects you vote for in this event will appear here with timestamps.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-shell material">
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Project</th>
+                            <th>Category</th>
+                            <th>Voted At</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var idx = 0; idx < Model.VoteRecords.Count; idx++)
+                        {
+                            var record = Model.VoteRecords[idx];
+                            <tr>
+                                <td><span class="badge badge-soft-neutral">@(idx + 1)</span></td>
+                                <td><strong>@record.ProjectName</strong></td>
+                                <td><span class="badge badge-soft-cobalt">@record.ProjectTypeName</span></td>
+                                <td>@FormatDt(record.VotedAt)</td>
+                                <td>
+                                    <span class="badge active-b">
+                                        <i data-lucide="check"></i>
+                                        <span>Voted</span>
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

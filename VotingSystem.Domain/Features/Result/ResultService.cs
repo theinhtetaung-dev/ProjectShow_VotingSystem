@@ -19,7 +19,8 @@ public class ResultService : IResultService
         try
         {
             var results = await _dbContext.TblResults
-                .Where(x => !x.DeleteFlag)
+                .AsNoTracking()
+                .Where(x => !x.DeleteFlag && !x.Event.DeleteFlag && !x.Project.DeleteFlag)
                 .ToListAsync();
             var resModel = new List<ResultResponseModel>();
 
@@ -59,7 +60,12 @@ public class ResultService : IResultService
         try
         {
             var result = await _dbContext.TblResults
-                .FirstOrDefaultAsync(x => x.Id == id && !x.DeleteFlag);
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x =>
+                    x.Id == id &&
+                    !x.DeleteFlag &&
+                    !x.Event.DeleteFlag &&
+                    !x.Project.DeleteFlag);
             if (result == null)
             {
                 return Result<ResultResponseModel>.NotFound("Item Not Found!");
